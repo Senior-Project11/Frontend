@@ -1,0 +1,293 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background-color: #f2f2f2;
+}
+
+/* en ustteki logonun yer aldigi bar */
+.topbar {
+    background: white;
+    padding: 20px 40px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+/* layout */
+.layout {
+    display: grid;
+    grid-template-columns: 300px 1fr 350px;
+    gap: 25px;
+    padding: 30px 40px;
+}
+
+/* soldaki bar konteynir */
+.sidebar {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.profile-circle {
+    width: 50px;
+    height: 50px;
+    background: #dcdcdc;
+    border-radius: 50%;
+    margin-bottom: 20px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    margin-bottom: 20px;
+}
+
+.classes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.create-btn {
+    background: black;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.class-card {
+    background: #f5f5f5;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    cursor: pointer;
+}
+
+/* ortadaki bar konteynir */
+.content .card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+}
+
+.assignment {
+    background: #f7f7f7;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.grading-btn {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid #333;
+    background: white;
+    cursor: pointer;
+}
+
+.completed {
+    background: #f7f7f7;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+/* sagdaki bar konteynir */
+.rightbar .card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 15px 0;
+}
+
+.nav-btn {
+    background: #2f3b4a;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.calendar div {
+    padding: 6px 0;
+}
+
+.day {
+    background: #f2f2f2;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.notification {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+.notification.danger {
+    background: #ffe5e5;
+}
+
+.notification.success {
+    background: #e4ffe5;
+}
+
+.logo-img {
+    height: 100px;
+    width: auto;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* overlay  */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    display: none; /* başlangıçta gizli */
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+/* acilir pencerenin kendisi */
+
+.modal-box {
+    background: white;
+    width: 500px;
+    max-width: 90%;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    animation: fadeIn 0.2s ease-in-out;
+}
+
+.modal-box h2 {
+    margin-bottom: 20px;
+}
+
+/*  acilir pencerenin icindeki parametreler  */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group select {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+/* yan yana alan */
+.form-row {
+    display: flex;
+    gap: 15px;
+}
+
+.form-row .form-group {
+    flex: 1;
+}
+
+/* butonlar  */
+
+.modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.cancel-btn {
+    background: #ddd;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.save-btn {
+    background: purple;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.draft-btn {
+    background: white;
+    border: 1px solid #333;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* arka plani opaklastirmak icin */
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.large-modal {
+    width: 800px;
+    max-width: 95%;
+}
+
+textarea {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    resize: none;
+}

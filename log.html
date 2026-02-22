@@ -43,7 +43,7 @@
 
     <div class="login-card text-center">
 
-        <img src="images/logo.png" alt="IntelliRate Logo" class="login-logo">
+        <img src="assets/images/logo.png"  alt="IntelliRate Logo" class="login-logo">
 
         <h5 class="mb-3 fw-semibold">Welcome to IntelliRate</h5>
 
@@ -99,8 +99,16 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
         }
 
         const data = await response.json();
-        console.log("Login başarılı:", data);
-        alert("Login başarılı!");
+console.log("LOGIN RESPONSE:", data);
+if (data.role === "Teacher" && data.loginControl === 0) {
+    window.location.href = "set-password.html";
+}
+else if (data.role === "Teacher") {
+    window.location.href = "teacher-dashboard.html";
+}
+else if (data.role === "Student") {
+    window.location.href = "student-dashboard.html";
+}
 
     } catch (error) {
         console.error("Hata:", error);
