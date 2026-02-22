@@ -48,23 +48,23 @@ document.addEventListener("DOMContentLoaded", function () {
     renderCalendar();
 
 
-    /* class modal icin yani classtaki create e basildiginda pencere acilmasi icin */
+    
 
     const openBtn = document.getElementById("openCreateClass");
     const modal = document.getElementById("createClassModal");
     const cancelBtn = document.getElementById("cancelModal");
 
-    // create butonuna bastigimda modal acilmasi icin
+    
     openBtn.addEventListener("click", function () {
         modal.style.display = "flex";
     });
 
-    // cancel butonuna basildiginda overlay kalkar ve ana sayfada istedigim islem yapilir
+   
     cancelBtn.addEventListener("click", function () {
         modal.style.display = "none";
     });
 
-    // overlay kısmına tıklayınca kapanmasi icin fonksiyon
+   
     window.addEventListener("click", function (e) {
         if (e.target === modal) {
             modal.style.display = "none";
@@ -73,25 +73,83 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
-/*create new assignment icin butonların falan fonksiyonu */
+
 
 const openAssignmentBtn = document.getElementById("openCreateAssignment");
 const assignmentModal = document.getElementById("createAssignmentModal");
 const cancelAssignmentBtn = document.getElementById("cancelAssignmentModal");
 
-// create e tıklatinca pencerenin acilmasi icin
+
 openAssignmentBtn.addEventListener("click", function () {
     assignmentModal.style.display = "flex";
 });
 
-// cancela tiklayinca klapanmasi icin
+
 cancelAssignmentBtn.addEventListener("click", function () {
     assignmentModal.style.display = "none";
 });
 
-// overlay alanina tiklayinca da kapanmasi icin
+
 window.addEventListener("click", function (e) {
     if (e.target === assignmentModal) {
         assignmentModal.style.display = "none";
     }
 });
+
+// Sayfa yüklendiğinde çalışacak ana fonksiyon
+document.addEventListener("DOMContentLoaded", async () => {
+    const token = localStorage.getItem("token");
+
+    // 1. Güvenlik Kontrolü
+    if (!token) {
+        alert("Oturum bulunamadı, lütfen giriş yapın.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    // 2. Veri Çekme Başlat
+    await fetchInstructorData(token);
+});
+
+async function fetchInstructorData(token) {
+    try {
+        const response = await fetch("https://localhost:7007/api/teacher/teacher%20home%20page", {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json"
+            }
+        });
+
+        if (response.status === 401) {
+            alert("Oturum süresi dolmuş.");
+            window.location.href = "login.html";
+            return;
+        }
+
+        if (!response.ok) throw new Error("Veri çekilemedi.");
+
+        const data = await response.json();
+        console.log("Backend Verisi:", data);
+
+        
+        renderDashboard(data);
+
+    } catch (error) {
+        console.error("Hata:", error);
+    }
+}
+
+function renderDashboard(data) {
+   
+    const sidebar = document.querySelector(".sidebar");
+    
+    
+    
+    
+    if(data.fullName) {
+        
+        console.log("Hoş geldin, " + data.fullName);
+    }
+}
+
