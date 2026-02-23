@@ -3,77 +3,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IntellIRate | Register</title>
+    <title>IntelliRate | Register</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #ffffff;
-            --card-bg: #ffffff; 
-            --primary-dark: #212529;
-            --border-color: #e5e7eb;
-            --muted-label: #6b7280; 
+            --primary-turquoise: rgb(100, 199, 203);
+            --deep-blue: rgb(36, 44, 123);
+            --bg-soft: #f8fafc;
+            --white: #ffffff;
         }
 
-        /* 1. DÜZELTME: Kaydırmayı aktif ettik ve sayfa yapısını esnettik */
-        html, body {
-            min-height: 100%;
-            margin: 0;
-            padding: 0;
-        }
+        html, body { min-height: 100%; margin: 0; padding: 0; }
 
         body { 
-            background-color: var(--bg-color); 
+            background: radial-gradient(circle at top right, rgba(100, 199, 203, 0.12), transparent),
+                        radial-gradient(circle at bottom left, rgba(36, 44, 123, 0.08), var(--bg-soft));
             font-family: 'Inter', sans-serif; 
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px 0; /* Küçük ekranlarda üst-alt boşluk */
+            display: flex; align-items: center; justify-content: center;
+            padding: 40px 15px;
         }
 
-        /* 2. DÜZELTME: Kart yüksekliğini esnek hale getirdik */
         .register-card { 
-            background: var(--card-bg); 
-            padding: 30px 45px; 
-            border-radius: 12px; 
-            width: 95%; 
+            background: rgba(255, 255, 255, 0.98); 
+            padding: 45px; 
+            border-radius: 24px; 
+            width: 100%; 
             max-width: 540px; 
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05); 
-            border: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            margin: auto; /* Dikeyde ortalamaya yardımcı olur */
+            box-shadow: 0 25px 50px -12px rgba(36, 44, 123, 0.15); 
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: transform 0.3s ease;
         }
 
         .logo-box { text-align: center; margin-bottom: 15px; flex-shrink: 0; }
-        .logo-box img { width: 180px; height: auto; margin-bottom: 5px; } /* Logo biraz küçültüldü */
-        .logo-box h2 { font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 700; color: var(--primary-dark); margin-bottom: 0; }
+        .logo-box img { width: 180px; height: auto; margin-bottom: 5px; }
+        .logo-box h2 { font-family: 'Outfit', sans-serif; font-weight: 800; 
+            color: var(--deep-blue); font-size: 28px; letter-spacing: -0.02em; }
 
         .form-label { 
             font-weight: 600; font-size: 11px; margin-bottom: 4px; 
-            color: var(--muted-label); text-transform: uppercase; letter-spacing: 0.03em;
+            color: var(--deep-blue); text-transform: uppercase; letter-spacing: 0.03em;
         }
 
         .input-group-text {
-            background-color: #f9fafb; border-color: var(--border-color);
-            color: #9ca3af; border-radius: 8px 0 0 8px; padding-left: 15px;
+            background-color: #f1f5f9; 
+            border: 1.5px solid #e2e8f0; 
+            border-right: none; 
+            color: var(--primary-turquoise); 
+            border-radius: 12px 0 0 12px; 
+            padding-left: 18px;
         }
 
         .form-control, .form-select { 
-            border-radius: 10px; border: 1px solid var(--border-color); 
-            padding: 10px 14px; font-size: 14px; background-color: #f9fafb;
+            border-radius: 0 12px 12px 0; 
+            border: 1.5px solid #e2e8f0; 
+            border-left: 1.5px solid #e2e8f0; 
+            padding: 10px 14px; 
+            font-size: 14px; 
+            background-color: #f1f5f9;
+            transition: 0.2s ease;
         }
 
-        .input-group .form-control { border-radius: 0 10px 10px 0; }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-turquoise) !important;
+            border-left: 1.5px solid var(--primary-turquoise) !important;
+            background-color: var(--white) !important;
+            outline: none !important;
+            box-shadow: 0 0 0 3px rgba(100, 199, 203, 0.1) !important;
+        }
 
         .btn-register { 
-            background-color: var(--primary-dark) !important; 
-            color: white !important; border: none !important; 
-            padding: 14px !important; border-radius: 10px !important; 
-            font-weight: 600 !important; width: 100% !important; 
-            margin-top: 10px !important; transition: 0.3s !important;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); 
+             background: linear-gradient(135deg, var(--deep-blue), var(--primary-turquoise)) !important; 
+            color: white !important; border: none !important; padding: 16px !important;
+            border-radius: 14px !important; font-weight: 700 !important; font-size: 16px !important;
+            width: 100% !important; margin-top: 20px !important; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-shadow: 0 10px 20px -5px rgba(100, 199, 203, 0.4);
         }
 
         .btn-register:hover { 
@@ -81,27 +86,21 @@
             box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2); 
         }
 
-        .pw-requirements { font-size: 11px; color: #6b7280; margin-top: 8px; list-style: none; padding-left: 0; }
+        .pw-requirements { font-size: 11px; color: #64748b; margin-top: 8px; list-style: none; padding-left: 0; }
         .pw-requirements li::before { content: "•"; margin-right: 5px; }
         .pw-requirements li.met { color: #198754; font-weight: 600; }
         .pw-requirements li.not-met { color: #dc3545; }
 
-        /* Mobil Cihazlar İçin Özel Ayar */
         @media (max-width: 576px) {
-            .register-card {
-                padding: 20px 25px;
-            }
-            .logo-box img {
-                width: 150px;
-            }
+            .register-card { padding: 20px 25px; }
+            .logo-box img { width: 150px; }
         }
 
-        .checkmark-svg { width: 80px; height: 80px; stroke-width: 3; stroke: #212529; fill: none; margin: 0 auto 20px; }
-        .checkmark-circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke: #212529; animation: stroke 0.6s forwards; }
-        .checkmark-check { stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s 0.6s forwards; }
-        @keyframes stroke { to { stroke-dashoffset: 0; } }
-
-        .login-link { text-align: center; margin-top: 15px; font-size: 13px; color: #6b7280; padding-bottom: 5px; }
+        .login-link { text-align: center; margin-top: 15px; font-size: 13px; color: #64748b; padding-bottom: 5px; }
+        .login-link a { color: var(--deep-blue); text-decoration: none; font-weight: 700; transition: 0.2s; }
+        .login-link a:hover { color: var(--primary-turquoise); }
+        .modal-content { border-radius: 24px; border: none; }
+        .checkmark-circle { stroke: var(--primary-turquoise); }    
     </style>
 </head>
 <body>
@@ -109,7 +108,7 @@
 <div class="register-card">
     <div class="logo-box">
         <img src="assets/images/logo.jpeg" alt="IntellIRate Logo">
-        <h2>Join IntellIRate</h2> 
+        <h2>Join IntelliRate</h2> 
         <p class="text-muted small">Establish your academic presence</p>
     </div>
 
@@ -144,9 +143,7 @@
             <div class="input-group">
                 <span class="input-group-text"><i class="bi bi-building"></i></span>
                 <select id="institutionId" class="form-select" required>
-                    <option value="" disabled selected>Select Institution</option>
-                    <option value="1">Ankara Yıldırım Beyazıt University</option>
-                    <option value="2">Other Academic Institution</option>
+                    <option value="" disabled selected>Loading institutions...</option>
                 </select>
             </div>
         </div>
@@ -179,7 +176,7 @@
 
         <button type="submit" class="btn btn-register" id="submitBtn">
             <span id="btnText">Get Started</span>
-            <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+            <span id="btnSpinner" class="spinner-border spinner-border-sm d-none"></span>
         </button>
         
         <div class="login-link">
@@ -190,9 +187,110 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // ... JavaScript içeriğin aynı şekilde buraya gelecek ...
-    // (Önceki başarılı yönlendirme kodun dahil)
-</script>
+    (() => {
+        'use strict'
+        const form = document.getElementById('registerForm');
+        const institutionSelect = document.getElementById('institutionId');
+        const password = document.getElementById('password');
+        const confirmPassword = document.getElementById('confirm_password');
+        const passwordError = document.getElementById('passwordError');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
 
+        // kurumları db den çekereken endpoint
+        async function fetchInstitutions() {
+            try {
+                // endpoint
+                const response = await fetch('https://localhost:7007/api/Instution');
+                if (response.ok) {
+                    const institutions = await response.json();
+                    institutionSelect.innerHTML = '<option value="" disabled selected>Select Institution</option>';
+                    
+                    institutions.forEach(inst => {
+                        const option = document.createElement('option');
+                        
+                        option.value = inst.instution_id;
+                        
+                        option.textContent = inst.instution_name;
+                        institutionSelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error("Institution load error:", error);
+                institutionSelect.innerHTML = '<option value="" disabled>Error loading institutions</option>';
+            }
+        }
+
+        // sayfa geldiğinde kurumları slectbox a yükler
+        document.addEventListener('DOMContentLoaded', fetchInstitutions);
+
+        function validatePassword(pw) {
+            return {
+                length: pw.length >= 8,
+                upperLower: /[a-z]/.test(pw) && /[A-Z]/.test(pw),
+                number: /[0-9]/.test(pw),
+                special: /[!@#$%^&*(),.?":{}|<>]/.test(pw)
+            };
+        }
+
+        password.addEventListener('input', () => {
+            const res = validatePassword(password.value);
+            document.getElementById('req-length').className = res.length ? 'met' : 'not-met';
+            document.getElementById('req-upper').className = res.upperLower ? 'met' : 'not-met';
+            document.getElementById('req-number').className = res.number ? 'met' : 'not-met';
+            document.getElementById('req-special').className = res.special ? 'met' : 'not-met';
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const pwStatus = validatePassword(password.value);
+            const isPwStrong = Object.values(pwStatus).every(v => v);
+            const isMatch = (password.value === confirmPassword.value) && password.value !== "";
+
+            if (!isMatch) passwordError.classList.remove('d-none');
+            else passwordError.classList.add('d-none');
+
+            if (form.checkValidity() && isPwStrong && isMatch) {
+                submitBtn.disabled = true;
+                btnSpinner.classList.remove('d-none');
+                btnText.textContent = "Processing...";
+
+                // db ye veri
+                const studentData = {
+                    user_name: document.getElementById('firstName').value,    
+                    user_surname: document.getElementById('lastName').value, 
+                    user_email: document.getElementById('email').value,      
+                    password: password.value,                                
+                    instution_id: parseInt(institutionSelect.value),         
+                    role_id: 4                                               
+                };
+
+                try {
+                    const response = await fetch('https://localhost:7007/api/UserAuth/register-student', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(studentData)
+                    });
+
+                    if (response.ok) {
+                        alert("Success!");
+                        window.location.href = 'log.html';
+                    } else {
+                        const msg = await response.text();
+                        alert("Error: " + msg);
+                    }
+                } catch (error) {
+                    alert("Connection error.");
+                } finally {
+                    submitBtn.disabled = false;
+                    btnSpinner.classList.add('d-none');
+                    btnText.textContent = "Get Started";
+                }
+            }
+            form.classList.add('was-validated');
+        }, false);
+    })()
+</script>
 </body>
 </html>
