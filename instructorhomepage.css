@@ -453,6 +453,53 @@ textarea {
     }
 }
 
+/* --- GRADING WEIGHTS (2x2 GRID) TASARIMI --- */
+
+.weight-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* 2 yan yana sütun */
+    gap: 12px;
+    background-color: #f9fafb; /* Çok hafif gri arka plan */
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+.weight-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.weight-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1A1F51; /* Ana lacivert rengimiz */
+}
+
+/* Yüzde girilecek kutucukların tasarımı */
+.weight-input {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    color: #1A1F51;
+    background-color: white;
+    transition: 0.3s border-color;
+}
+
+/* Kutuya tıklanınca etrafında çıkan mavi çerçeve efekti */
+.weight-input:focus {
+    outline: none;
+    border-color: #52B6BD; /* Turkuaz tonumuz */
+    box-shadow: 0 0 0 2px rgba(82, 182, 189, 0.2);
+}
+
+/* Uyarı mesajı varsayılan olarak gizli (Display: none) başlar */
+#weightErrorMessage {
+    display: none; 
+}
+
 @media (max-width: 850px) {
     .eval-grid {
         flex-direction: column;
