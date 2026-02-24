@@ -189,8 +189,10 @@
 <script>
     (() => {
         'use strict'
+        
+        // element tanımalamalaı
         const form = document.getElementById('registerForm');
-        const institutionSelect = document.getElementById('institutionId');
+        const instSelect = document.getElementById('institutionId'); 
         const password = document.getElementById('password');
         const confirmPassword = document.getElementById('confirm_password');
         const passwordError = document.getElementById('passwordError');
@@ -198,31 +200,45 @@
         const btnText = document.getElementById('btnText');
         const btnSpinner = document.getElementById('btnSpinner');
 
-        // Kurumları db den çeken fonksiyon
-        async function fetchInstitutions() {
+        // kurum verileriini çekme
+        async function fetchInstution() {
+            if (!instSelect) return;
+
             try {
+                // Backend endpoint adresi
                 const response = await fetch('https://localhost:7007/api/Instution');
                 if (response.ok) {
-                    const institutions = await response.json();
-                    institutionSelect.innerHTML = '<option value="" disabled selected>Select Institution</option>';
+                    const data = await response.json();
                     
-                    institutions.forEach(inst => {
+                    instSelect.innerHTML = '';
+                    const placeholder = document.createElement('option');
+                    placeholder.value = "";
+                    placeholder.textContent = "Select Institution";
+                    placeholder.selected = true;
+                    placeholder.style.display = "none"; 
+                    instSelect.appendChild(placeholder);
+                    
+                    data.forEach(item => {
                         const option = document.createElement('option');
+                        option.value = item.institutionId; 
+                        option.textContent = item.institutionName;
                         
-                        option.value = inst.instutionId; 
-                        option.textContent = inst.instutionName;
-                        
-                        institutionSelect.appendChild(option);
+                        if (option.value && option.textContent) {
+                            instSelect.appendChild(option);
+                        }
                     });
+                    console.log("RADAR: Kurum listesi güncellendi.");
                 }
             } catch (error) {
-                console.error("Institution load error:", error);
-                institutionSelect.innerHTML = '<option value="" disabled>Error loading institutions</option>';
+                console.error("API Hatası ->", error);
+                instSelect.innerHTML = '<option value="">Error loading institutions</option>';
             }
         }
 
-        document.addEventListener('DOMContentLoaded', fetchInstitutions);
+        // sayfa yüklendiğinde kurumları getiriyo
+        window.addEventListener('load', fetchInstution);
 
+        // şifre doğrulama kısmı
         function validatePassword(pw) {
             return {
                 length: pw.length >= 8,
@@ -240,6 +256,7 @@
             document.getElementById('req-special').className = res.special ? 'met' : 'not-met';
         });
 
+        // kayıt olma (POST)
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
             const pwStatus = validatePassword(password.value);
@@ -259,7 +276,7 @@
                     Surname: document.getElementById('lastName').value, 
                     Email: document.getElementById('email').value,      
                     Password: password.value,                                
-                    InstitutionId: parseInt(institutionSelect.value)         
+                    InstitutionId: parseInt(instSelect.value) 
                 };
 
                 try {
