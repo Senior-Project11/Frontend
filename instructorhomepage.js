@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    /* takvimin butonlarının vs calismasi icin ve 2027,2028 gozukmesi icin */
+    /* Takvim sistemi */
 
     const calendar = document.querySelector(".calendar");
     const monthYear = document.getElementById("monthYear");
@@ -47,92 +47,91 @@ document.addEventListener("DOMContentLoaded", function () {
 
     renderCalendar();
 
-
-    /* class modal icin yani classtaki create e basildiginda pencere acilmasi icin */
+    /* Create Class Modal */
 
     const openBtn = document.getElementById("openCreateClass");
     const modal = document.getElementById("createClassModal");
     const cancelBtn = document.getElementById("cancelModal");
 
-    // create butonuna bastigimda modal acilmasi icin
-    openBtn.addEventListener("click", function () {
-        modal.style.display = "flex";
-    });
+    if (openBtn) {
+        openBtn.addEventListener("click", function () {
+            modal.style.display = "flex";
+        });
+    }
 
-    // cancel butonuna basildiginda overlay kalkar ve ana sayfada istedigim islem yapilir
-    cancelBtn.addEventListener("click", function () {
-        modal.style.display = "none";
-    });
+    if (cancelBtn) {
+        cancelBtn.addEventListener("click", function () {
+            modal.style.display = "none";
+        });
+    }
 
-    // overlay kısmına tıklayınca kapanmasi icin fonksiyon
     window.addEventListener("click", function (e) {
         if (e.target === modal) {
             modal.style.display = "none";
         }
     });
 
-});
+    /* Create Assignment Modal */
 
-/*create new assignment icin butonların falan fonksiyonu */
+    const openAssignmentBtn = document.getElementById("openCreateAssignment");
+    const assignmentModal = document.getElementById("createAssignmentModal");
+    const cancelAssignmentBtn = document.getElementById("cancelAssignmentModal");
 
-const openAssignmentBtn = document.getElementById("openCreateAssignment");
-const assignmentModal = document.getElementById("createAssignmentModal");
-const cancelAssignmentBtn = document.getElementById("cancelAssignmentModal");
-
-// create e tıklatinca pencerenin acilmasi icin
-openAssignmentBtn.addEventListener("click", function () {
-    assignmentModal.style.display = "flex";
-});
-
-// cancela tiklayinca klapanmasi icin
-cancelAssignmentBtn.addEventListener("click", function () {
-    assignmentModal.style.display = "none";
-});
-
-// overlay alanina tiklayinca da kapanmasi icin
-window.addEventListener("click", function (e) {
-    if (e.target === assignmentModal) {
-        assignmentModal.style.display = "none";
+    if (openAssignmentBtn) {
+        openAssignmentBtn.addEventListener("click", function () {
+            assignmentModal.style.display = "flex";
+        });
     }
-});
 
-const openEvalBtn = document.getElementById("openEvaluationModal");
-const evalModal = document.getElementById("evaluationModal");
-const cancelEvalBtn = document.getElementById("cancelEvalModal");
-
-// Start Grading butonuna tiklayinca evaluation penceresi acilsin
-if(openEvalBtn) {
-    openEvalBtn.addEventListener("click", function () {
-        evalModal.style.display = "flex";
-    });
-}
-
-// Cancel butonuna basinca kapansin
-if(cancelEvalBtn) {
-    cancelEvalBtn.addEventListener("click", function () {
-        evalModal.style.display = "none";
-    });
-}
-
-// Modal disina (overlay alanina) tiklayinca kapansin
-window.addEventListener("click", function (e) {
-    if (e.target === evalModal) {
-        evalModal.style.display = "none";
+    if (cancelAssignmentBtn) {
+        cancelAssignmentBtn.addEventListener("click", function () {
+            assignmentModal.style.display = "none";
+        });
     }
+
+    window.addEventListener("click", function (e) {
+        if (e.target === assignmentModal) {
+            assignmentModal.style.display = "none";
+        }
+    });
+
+    /* Evaluation Modal */
+
+    const openEvalBtn = document.getElementById("openEvaluationModal");
+    const evalModal = document.getElementById("evaluationModal");
+    const cancelEvalBtn = document.getElementById("cancelEvalModal");
+
+    if (openEvalBtn) {
+        openEvalBtn.addEventListener("click", function () {
+            evalModal.style.display = "flex";
+        });
+    }
+
+    if (cancelEvalBtn) {
+        cancelEvalBtn.addEventListener("click", function () {
+            evalModal.style.display = "none";
+        });
+    }
+
+    window.addEventListener("click", function (e) {
+        if (e.target === evalModal) {
+            evalModal.style.display = "none";
+        }
+    });
 });
 
-// Sayfa yüklendiğinde çalışacak ana fonksiyon
+
+/* Backend bağlantı kısmı */
+
 document.addEventListener("DOMContentLoaded", async () => {
     const token = localStorage.getItem("token");
 
-    // 1. Güvenlik Kontrolü
     if (!token) {
         alert("Oturum bulunamadı, lütfen giriş yapın.");
         window.location.href = "login.html";
         return;
     }
 
-    // 2. Veri Çekme Başlat
     await fetchInstructorData(token);
 });
 
@@ -157,7 +156,6 @@ async function fetchInstructorData(token) {
         const data = await response.json();
         console.log("Backend Verisi:", data);
 
-
         renderDashboard(data);
 
     } catch (error) {
@@ -169,11 +167,7 @@ function renderDashboard(data) {
 
     const sidebar = document.querySelector(".sidebar");
 
-
-
-
-    if(data.fullName) {
-
+    if (data.fullName) {
         console.log("Hoş geldin, " + data.fullName);
     }
 }
