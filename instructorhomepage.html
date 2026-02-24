@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Instructor Home</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntelliRate | Instructor Home</title>
     <link rel="stylesheet" href="instructorhomepage.css">
 </head>
 <body>
 
-<!-- logonun yer aldigi ustteki bar -->
 <header class="topbar">
     <div class="logo">
         <img src="assets/images/logo.png" alt="IntelliRate Logo" class="logo-img">
@@ -15,66 +15,54 @@
     </div>
 </header>
 
-<!--konteynır olusturma -->
 <div class="layout">
 
-    <!-- sol tarafın bari buraya pp icin bisi eklenicek gibi  -->
     <aside class="sidebar">
         <div class="profile-circle"></div>
-
         <input type="text" placeholder="Search classes" class="search-input">
-
-            <!-- surdaki opencreate sayesinde pencere aciliyo  -->
 
         <div class="classes-header">
             <h3>My Classes</h3>
             <button class="create-btn" id="openCreateClass">+ Create</button>
-
         </div>
 
-        <div class="class-card">
+        <div class="class-card" onclick="window.location.href='classdetail.html'" style="cursor: pointer;">
             <div>
-                <strong>ENG 102 - A</strong>
+                <strong>ENG 102</strong>
                 <p>Fall 2026</p>
             </div>
-            <span>+</span>
+            <span style="font-size: 13px; font-weight: bold; color: #52B6BD;">View ›</span>
         </div>
 
-        <div class="class-card">
+        <div class="class-card" onclick="window.location.href='classdetail.html'" style="cursor: pointer;">
             <div>
-                <strong>ADV 301 - G2</strong>
+                <strong>ADV 301</strong>
                 <p>Fall 2026</p>
             </div>
-            <span>+</span>
+            <span style="font-size: 13px; font-weight: bold; color: #52B6BD;">View ›</span>
         </div>
 
-        <div class="class-card">
+        <div class="class-card" onclick="window.location.href='classdetail.html'" style="cursor: pointer;">
             <div>
-                <strong>PREP 201 - G3</strong>
+                <strong>PREP 201</strong>
                 <p>Fall 2026</p>
             </div>
-            <span>+</span>
+            <span style="font-size: 13px; font-weight: bold; color: #52B6BD;">View ›</span>
         </div>
     </aside>
 
-    <!-- ortadaki konteynir -->
     <main class="content">
-
         <section class="card">
-
             <div class="section-header">
                 <h2>Active Assignments</h2>
                 <button class="create-btn" id="openCreateAssignment">+ Create</button>
             </div>
-        
             
-
             <div class="assignment">
                 <div>
                     <strong>ENG 102 Assignment 2</strong>
                     <p>Due: 15 Jan</p>
                 </div>
-                <button class="grading-btn">Start Grading</button>
             </div>
 
             <div class="assignment">
@@ -82,124 +70,85 @@
                     <strong>PREP 201 Assignment 1</strong>
                     <p>Due: 18 Dec</p>
                 </div>
-                <button class="grading-btn">Start Grading</button>
             </div>
         </section>
 
         <section class="card">
             <h2>Completed Assignments</h2>
-
             <div class="completed">
-                ✅ ADV 301 Assignment 1 – Completed
+                <div>✅ ADV 301 Assignment 1 – Completed</div>
+                <button class="grading-btn" id="openEvaluationModal" onclick="window.location.href='blind-grading.html'">Start Grading</button>
             </div>
         </section>
-
     </main>
 
-    <!-- sagdaki ust konteynir takvim de burada -->
     <aside class="rightbar">
-
         <div class="card">
             <h2>Calendar & Notifications</h2>
-
             <div class="calendar-header">
                 <button class="nav-btn" id="prevMonth">‹</button>
                 <h3 id="monthYear"></h3>
                 <button class="nav-btn" id="nextMonth">›</button>
             </div>
             
+            <div class="calendar" id="calendarGrid">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                </div>
 
-            <div class="calendar">
-                <div>Sun</div>
-                <div>Mon</div>
-                <div>Tue</div>
-                <div>Wed</div>
-                <div>Thu</div>
-                <div>Fri</div>
-                <div>Sat</div>
-            </div>
-
-            <div class="notification danger">
-                📌 ADV 301 Assignment due today
-            </div>
-
-            <div class="notification success">
-                ✅ PREP 201 – Everyone submitted
-            </div>
-
+            <div class="notification danger">📌 ADV 301 Assignment due today</div>
+            <div class="notification success">✅ PREP 201 – Everyone submitted</div>
         </div>
-
     </aside>
-
 </div>
-<!-- acilan "new class" pencerenin icindeki parametreler -->
+
 <div id="createClassModal" class="modal-overlay">
-
     <div class="modal-box">
-
         <h2>Create a New Class</h2>
-
         <div class="form-group">
-            <label>Class Details</label>
-            <input type="text" placeholder="Enter the course name/code">
+            <label>Class Name</label>
+            <input type="text" placeholder="Enter the course name">
         </div>
-
         <div class="form-row">
-
             <div class="form-group">
                 <label>Enrollment Code</label>
                 <input type="text" placeholder="*password*">
             </div>
-
             <div class="form-group">
                 <label>CEFR Level</label>
                 <select>
-                    <option>A1</option>
-                    <option>A2</option>
-                    <option>B1</option>
-                    <option>B2</option>
-                    <option>C1</option>
-                    <option>C2</option>
+                    <option>A1</option><option>A2</option><option>B1</option>
+                    <option>B2</option><option>C1</option><option>C2</option>
                 </select>
             </div>
-
         </div>
-
         <div class="form-group">
-            <label>Semester / Year</label>
-            <input type="text" placeholder="Semester/Year">
+            <label>Status</label>
+            <select>
+                <option value="active">Active</option>
+                <option value="passive">Passive</option>
+            </select>
         </div>
-
         <div class="modal-buttons">
             <button id="cancelModal" class="cancel-btn">Cancel</button>
             <button class="save-btn">Save Class</button>
             <button class="draft-btn">Save as Draft</button>
         </div>
-
     </div>
 </div>
 
-<!-- bu da new assignment penceresindeki parametreler -->
 <div id="createAssignmentModal" class="modal-overlay">
-
     <div class="modal-box large-modal">
-
         <h2>Create a New Assignment Package</h2>
-
         <div class="form-group">
             <label>Assignment Title</label>
             <input type="text" placeholder="Enter the assignment title">
         </div>
-
         <div class="form-row">
-
             <div class="form-group" style="flex:2;">
                 <label>Assignment Description</label>
                 <textarea rows="6" placeholder="Write assignment description..."></textarea>
             </div>
-
             <div style="flex:1; display:flex; flex-direction:column; gap:15px;">
-
                 <div class="form-group">
                     <label>Word Count</label>
                     <div style="display:flex; gap:10px;">
@@ -207,31 +156,82 @@
                         <input type="number" placeholder="Max">
                     </div>
                 </div>
-
                 <div class="form-group">
                     <label>CEFR Level</label>
                     <select>
-                        <option>A1</option>
-                        <option>A2</option>
-                        <option>B1</option>
-                        <option>B2</option>
-                        <option>C1</option>
-                        <option>C2</option>
+                        <option>A1</option><option>A2</option><option>B1</option>
+                        <option>B2</option><option>C1</option><option>C2</option>
                     </select>
                 </div>
-
-                <button class="draft-btn">Select Grading Rubric</button>
-
+                <div class="form-group">
+                    <label>Grading Weights (%)</label>
+                    <div class="weight-grid">
+                        <div class="weight-item">
+                            <span class="weight-label">Grammar</span>
+                            <input type="number" id="weightGrammar" class="weight-input" placeholder="0" min="0" max="100">
+                        </div>
+                        <div class="weight-item">
+                            <span class="weight-label">Vocab</span>
+                            <input type="number" id="weightVocab" class="weight-input" placeholder="0" min="0" max="100">
+                        </div>
+                        <div class="weight-item">
+                            <span class="weight-label">Org.</span>
+                            <input type="number" id="weightOrg" class="weight-input" placeholder="0" min="0" max="100">
+                        </div>
+                        <div class="weight-item">
+                            <span class="weight-label">Content</span>
+                            <input type="number" id="weightContent" class="weight-input" placeholder="0" min="0" max="100">
+                        </div>
+                    </div>
+                    <div class="weight-status" style="margin-top: 10px;">
+                        <strong id="weightTotalDisplay" style="color: #1A1F51; font-size: 14px;">Total: 0%</strong>
+                        <p id="weightErrorMessage" style="color: red; font-size: 12px; margin-top: 5px;">Total weight must be 100%!</p>
+                    </div>
+                </div>
             </div>
-
         </div>
-
         <div class="modal-buttons">
             <button id="cancelAssignmentModal" class="cancel-btn">Cancel</button>
-            <button class="save-btn">Save Assignment</button>
+            <button id="saveAssignmentBtn" class="save-btn" disabled style="opacity: 0.5; cursor: not-allowed;">Save Assignment</button>
             <button class="draft-btn">Save as Draft</button>
         </div>
+    </div>
+</div>
 
+<div id="evaluationModal" class="modal-overlay">
+    <div class="modal-box evaluation-modal-box">
+        <div class="eval-grid">
+            <div class="eval-left">
+                <h3>Student Assignment:</h3>
+                <div class="assignment-text-box" id="studentAssignmentContent" style="background: #f9f9f9; padding: 15px; border-radius: 8px; min-height: 200px;">
+                    </div>
+            </div>
+            <div class="eval-right">
+                <h3>Evaluation & Feedback:</h3>
+                <div class="info-row">
+                    <label>Anonymous Student ID:</label>
+                    <input type="text" class="info-box" readonly placeholder="Auto-generated">
+                </div>
+                <div class="info-row">
+                    <label>AI Score:</label>
+                    <input type="text" class="info-box" readonly placeholder="AI calculating...">
+                </div>
+                <div class="info-row">
+                    <label>Instructor Score:</label>
+                    <input type="text" class="info-box">
+                </div>
+                <h4>Feedback:</h4>
+                <textarea rows="7" placeholder="Write your feedback here..."></textarea>
+                <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; margin: 10px 0;">
+                    <input type="checkbox"> See AI Feedbacks
+                </label>
+                <div class="eval-actions-right" style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button class="draft-btn">Save as Draft</button>
+                    <button class="save-btn">Save & Send</button>
+                    <button id="cancelEvalModal" class="cancel-btn">Cancel</button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 

@@ -1,7 +1,15 @@
-document.addEventListener("DOMContentLoaded", function () {
 
-    /* takvimin butonlarının vs calismasi icin ve 2027,2028 gozukmesi icin */
+const isLocalhost =
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1" ||
+    location.protocol === "file:";
 
+const DEV_MODE = isLocalhost;
+console.log("DEV MODE:", DEV_MODE);
+
+document.addEventListener("DOMContentLoaded", async function () {
+
+    // ================= 1. TAKVİM MANTIĞI =================
     const calendar = document.querySelector(".calendar");
     const monthYear = document.getElementById("monthYear");
     const prevBtn = document.getElementById("prevMonth");
@@ -10,6 +18,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let currentDate = new Date();
 
     function renderCalendar() {
+        if (!calendar || !monthYear) return;
 
         const days = calendar.querySelectorAll(".day");
         days.forEach(day => day.remove());
@@ -18,9 +27,9 @@ document.addEventListener("DOMContentLoaded", function () {
         const month = currentDate.getMonth();
 
         const monthNames = [
-            "January", "February", "March", "April",
-            "May", "June", "July", "August",
-            "September", "October", "November", "December"
+            "January","February","March","April",
+            "May","June","July","August",
+            "September","October","November","December"
         ];
 
         monthYear.textContent = `${monthNames[month]} ${year}`;
@@ -35,91 +44,134 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    prevBtn.addEventListener("click", function () {
+    prevBtn?.addEventListener("click", () => {
         currentDate.setMonth(currentDate.getMonth() - 1);
         renderCalendar();
     });
 
-    nextBtn.addEventListener("click", function () {
+    nextBtn?.addEventListener("click", () => {
         currentDate.setMonth(currentDate.getMonth() + 1);
         renderCalendar();
     });
 
     renderCalendar();
 
-
+    // ================= 2. MODAL AÇMA/KAPAMA MANTIĞI =================
     
-
-    const openBtn = document.getElementById("openCreateClass");
-    const modal = document.getElementById("createClassModal");
-    const cancelBtn = document.getElementById("cancelModal");
-
-    
-    openBtn.addEventListener("click", function () {
-        modal.style.display = "flex";
-    });
-
-   
-    cancelBtn.addEventListener("click", function () {
-        modal.style.display = "none";
-    });
-
-   
-    window.addEventListener("click", function (e) {
-        if (e.target === modal) {
-            modal.style.display = "none";
+    // Element Seçicileri
+    const modals = {
+        class: {
+            btn: document.getElementById("openCreateClass"),
+            modal: document.getElementById("createClassModal"),
+            cancel: document.getElementById("cancelModal")
+        },
+        assignment: {
+            btn: document.getElementById("openCreateAssignment"),
+            modal: document.getElementById("createAssignmentModal"),
+            cancel: document.getElementById("cancelAssignmentModal")
+        },
+        evaluation: {
+            btn: document.getElementById("openEvaluationModal"),
+            modal: document.getElementById("evaluationModal"),
+            cancel: document.getElementById("cancelEvalModal")
         }
+    };
+
+    // Modal Fonksiyonlarını Tanımla
+    function setupModal(modalObj) {
+        modalObj.btn?.addEventListener("click", (e) => {
+            // Eğer butonda bir href varsa (Start Grading gibi) ve biz modal istiyorsak preventDefault gerekebilir.
+            // Ama biz hem link hem modal istiyorsak burayı projenin akışına göre yönetebilirsin.
+            modalObj.modal.style.display = "flex";
+        });
+
+        modalObj.cancel?.addEventListener("click", () => {
+            modalObj.modal.style.display = "none";
+        });
+    }
+
+    // Modalları Kur
+    setupModal(modals.class);
+    setupModal(modals.assignment);
+    setupModal(modals.evaluation);
+
+    // Dışarı tıklayınca kapatma (Global)
+    window.addEventListener("click", (e) => {
+        if (e.target === modals.class.modal) modals.class.modal.style.display = "none";
+        if (e.target === modals.assignment.modal) modals.assignment.modal.style.display = "none";
+        if (e.target === modals.evaluation.modal) modals.evaluation.modal.style.display = "none";
     });
 
-});
+    // ================= 3. GRADING WEIGHTS (YÜZDE KONTROLÜ) =================
+    const weightGrammar = document.getElementById("weightGrammar");
+    const weightVocab = document.getElementById("weightVocab");
+    const weightOrg = document.getElementById("weightOrg");
+    const weightContent = document.getElementById("weightContent");
+    
+    const weightTotalDisplay = document.getElementById("weightTotalDisplay");
+    const weightErrorMessage = document.getElementById("weightErrorMessage");
+    const saveAssignmentBtn = document.getElementById("saveAssignmentBtn");
 
+    function calculateTotalWeight() {
+        if (!weightGrammar) return;
 
+        const g = parseInt(weightGrammar.value) || 0;
+        const v = parseInt(weightVocab.value) || 0;
+        const o = parseInt(weightOrg.value) || 0;
+        const c = parseInt(weightContent.value) || 0;
 
-const openAssignmentBtn = document.getElementById("openCreateAssignment");
-const assignmentModal = document.getElementById("createAssignmentModal");
-const cancelAssignmentBtn = document.getElementById("cancelAssignmentModal");
+        const total = g + v + o + c;
+        weightTotalDisplay.textContent = `Total: ${total}%`;
 
-
-openAssignmentBtn.addEventListener("click", function () {
-    assignmentModal.style.display = "flex";
-});
-
-
-cancelAssignmentBtn.addEventListener("click", function () {
-    assignmentModal.style.display = "none";
-});
-
-
-window.addEventListener("click", function (e) {
-    if (e.target === assignmentModal) {
-        assignmentModal.style.display = "none";
+        if (total === 100) {
+            weightTotalDisplay.style.color = "#1A1F51";
+            weightErrorMessage.style.display = "none";
+            saveAssignmentBtn.disabled = false;
+            saveAssignmentBtn.style.opacity = "1";
+            saveAssignmentBtn.style.cursor = "pointer";
+        } else {
+            weightTotalDisplay.style.color = "red";
+            weightErrorMessage.style.display = "block";
+            saveAssignmentBtn.disabled = true;
+            saveAssignmentBtn.style.opacity = "0.5";
+            saveAssignmentBtn.style.cursor = "not-allowed";
+        }
     }
-});
 
-// Sayfa yüklendiğinde çalışacak ana fonksiyon
-document.addEventListener("DOMContentLoaded", async () => {
+    [weightGrammar, weightVocab, weightOrg, weightContent].forEach(input => {
+        input?.addEventListener("input", calculateTotalWeight);
+    });
+
+    // ================= 4. AUTH + DATA LOAD =================
     const token = localStorage.getItem("token");
 
-    // 1. Güvenlik Kontrolü
-    if (!token) {
+    if (!token && !DEV_MODE) {
         alert("Oturum bulunamadı, lütfen giriş yapın.");
         window.location.href = "login.html";
         return;
     }
 
-    // 2. Veri Çekme Başlat
-    await fetchInstructorData(token);
+    if (DEV_MODE) {
+        console.log("DEV ortamı — backend çağrısı yapılmadı");
+        renderDashboard({ fullName: "Dev Instructor" });
+    } else {
+        await fetchInstructorData(token);
+    }
 });
 
+// ================= 5. API VE RENDER FONKSİYONLARI =================
 async function fetchInstructorData(token) {
     try {
-        const response = await fetch("https://localhost:7007/api/teacher/teacher%20home%20page", {
-            method: "GET",
-            headers: {
-                "Authorization": "Bearer " + token,
-                "Content-Type": "application/json"
+        const response = await fetch(
+            "https://localhost:7007/api/teacher/teacher%20home%20page",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                }
             }
-        });
+        );
 
         if (response.status === 401) {
             alert("Oturum süresi dolmuş.");
@@ -131,8 +183,6 @@ async function fetchInstructorData(token) {
 
         const data = await response.json();
         console.log("Backend Verisi:", data);
-
-        
         renderDashboard(data);
 
     } catch (error) {
@@ -141,15 +191,8 @@ async function fetchInstructorData(token) {
 }
 
 function renderDashboard(data) {
-   
-    const sidebar = document.querySelector(".sidebar");
-    
-    
-    
-    
-    if(data.fullName) {
-        
+    if (data.fullName) {
         console.log("Hoş geldin, " + data.fullName);
+        // İleride UI'da bir yere isim yazdırmak istersen burayı doldurabilirsin
     }
 }
-

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Blind Grading - IntelliRate</title>
+    <link rel="stylesheet" href="instructorhomepage.css">
+    
+    <style>
+        /* Bu sayfaya özel tablo ve istatistik tasarımları */
+        .grading-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 25px;
+            padding: 30px 40px;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            flex: 1;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border-left: 5px solid #52B6BD;
+        }
+
+        .stat-card h4 {
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+            font-weight: normal;
+        }
+
+        .stat-card .number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1A1F51;
+            margin-top: 5px;
+        }
+
+        .assignment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .assignment-header h2 {
+            color: #1A1F51;
+        }
+
+        .grading-table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .grading-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .grading-table th {
+            background: #f9fafb;
+            color: #1A1F51;
+            padding: 15px;
+            font-size: 13px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #e5e7eb;
+            text-align: left;
+        }
+
+        .grading-table td {
+            padding: 16px 15px;
+            color: #1A1F51;
+            font-size: 14px;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: middle;
+        }
+
+        .anon-id {
+            font-family: monospace;
+            font-size: 15px;
+            font-weight: bold;
+            color: #2B3B8B;
+            background: #f4f7f8;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-graded { background: #e4ffe5; color: #28a745; }
+
+        .evaluate-btn {
+            background: #1A1F51;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        .evaluate-btn:hover { background: #52B6BD; }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="logo">
+        <img src="assets/images/logo.png" alt="IntelliRate Logo" class="logo-img">
+        <span class="logo-text">IntelliRate</span>
+    </div>
+</header>
+
+<div class="grading-layout">
+
+    <aside class="sidebar">
+        <div class="profile-circle"></div>
+        <div class="classes-header">
+            <h3>Back to Home</h3>
+            <button class="create-btn" onclick="window.location.href='instructorhomepage.html'" style="background: transparent; border: 1px solid #1A1F51; color: #1A1F51;">← Return</button>
+        </div>
+        <div style="margin-top: 20px; padding: 15px; background: #f9fafb; border-radius: 8px; border-left: 4px solid #1A1F51;">
+            <strong>Current Task:</strong><br>
+            <span style="font-size: 14px; color: #666;">Blind Grading Mode is Active. Student identities are hidden.</span>
+        </div>
+    </aside>
+
+    <main class="content">
+
+        <div class="assignment-header">
+            <div>
+                <h2>ADV 301 - Assignment 1</h2>
+                <p style="color: #666; margin-top: 5px;">Due: 18 Dec 2026 | Word Count: 500-700 | Level: B2</p>
+            </div>
+            <button class="draft-btn" style="border: 2px solid #28a745; color: #28a745;">Publish All Grades</button>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <h4>Total Submissions</h4>
+                <div class="number">24 / 24</div>
+            </div>
+            <div class="stat-card">
+                <h4>Pending Evaluations</h4>
+                <div class="number" style="color: #dc3545;">3</div>
+            </div>
+            <div class="stat-card">
+                <h4>Average AI Score</h4>
+                <div class="number" style="color: #52B6BD;">82%</div>
+            </div>
+        </div>
+
+        <div class="grading-table-container">
+            <table class="grading-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Submission Date</th>
+                        <th>AI Score</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="anon-id">#8492A</span></td>
+                        <td>16 Dec, 14:30</td>
+                        <td><strong>88%</strong></td>
+                        <td><span class="status-badge status-pending">Pending</span></td>
+                        <td><button class="evaluate-btn open-eval-modal">Evaluate</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="anon-id">#4419X</span></td>
+                        <td>17 Dec, 09:15</td>
+                        <td><strong>75%</strong></td>
+                        <td><span class="status-badge status-pending">Pending</span></td>
+                        <td><button class="evaluate-btn open-eval-modal">Evaluate</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="anon-id">#9920C</span></td>
+                        <td>15 Dec, 22:10</td>
+                        <td><strong>92%</strong></td>
+                        <td><span class="status-badge status-graded">Graded (95%)</span></td>
+                        <td><button class="draft-btn open-eval-modal">Review</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        </div>
+        </div>
+
+    </main>
+</div>
+
+<div id="evaluationModal" class="modal-overlay">
+    <div class="modal-box evaluation-modal-box">
+        <div class="eval-grid">
+            <div class="eval-left">
+                <h3>Student Assignment:</h3>
+                <div class="assignment-text-box" id="studentAssignmentContent">
+                    In today's globalized world, the importance of effective communication cannot be overstated...
+                    <br><br>
+                    (Student essay content goes here...)
+                </div>
+            </div>
+            <div class="eval-right">
+                <h3>Evaluation & Feedback:</h3>
+                <div class="info-row">
+                    <label>Anonymous Student ID:</label>
+                    <input type="text" class="info-box" value="#8492A" readonly>
+                </div>
+                <div class="info-row">
+                    <label>AI Score:</label>
+                    <input type="text" class="info-box" value="88%" readonly>
+                </div>
+                <div class="info-row">
+                    <label>Instructor Score:</label>
+                    <input type="text" class="info-box" placeholder="Enter score">
+                </div>
+                <h4>Feedback:</h4>
+                <textarea rows="7" placeholder="Write your feedback here..."></textarea>
+                <label class="checkbox-label">
+                    <input type="checkbox"> See AI Feedbacks
+                </label>
+                <div class="eval-actions-right">
+                    <button class="draft-btn">Save as Draft</button>
+                    <button class="save-btn">Save & Send</button>
+                    <button id="cancelEvalModal" class="cancel-btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const evalModal = document.getElementById("evaluationModal");
+        const cancelEvalBtn = document.getElementById("cancelEvalModal");
+        
+        // Tablodaki tüm "Evaluate" butonlarını seç
+        const evaluateButtons = document.querySelectorAll(".open-eval-modal");
+
+        // Her bir butona tıklama olayı ekle
+        evaluateButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                evalModal.style.display = "flex";
+            });
+        });
+
+        // Cancel ile kapatma
+        cancelEvalBtn.addEventListener("click", () => {
+            evalModal.style.display = "none";
+        });
+
+        // Dışarı tıklayınca kapatma
+        window.addEventListener("click", function (e) {
+            if (e.target === evalModal) {
+                evalModal.style.display = "none";
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
