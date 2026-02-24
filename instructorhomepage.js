@@ -1,7 +1,5 @@
-document.addEventListener("DOMContentLoaded", function () {
-
-    /* Takvim sistemi */
-
+document.addEventListener("DOMContentLoaded", async function () {
+    // --- 1. TAKVİM MANTIĞI ---
     const calendar = document.querySelector(".calendar");
     const monthYear = document.getElementById("monthYear");
     const prevBtn = document.getElementById("prevMonth");
@@ -10,21 +8,17 @@ document.addEventListener("DOMContentLoaded", function () {
     let currentDate = new Date();
 
     function renderCalendar() {
-
         const days = calendar.querySelectorAll(".day");
         days.forEach(day => day.remove());
 
         const year = currentDate.getFullYear();
         const month = currentDate.getMonth();
-
         const monthNames = [
-            "January", "February", "March", "April",
-            "May", "June", "July", "August",
-            "September", "October", "November", "December"
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
         ];
 
         monthYear.textContent = `${monthNames[month]} ${year}`;
-
         const daysInMonth = new Date(year, month + 1, 0).getDate();
 
         for (let i = 1; i <= daysInMonth; i++) {
@@ -35,95 +29,51 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    prevBtn.addEventListener("click", function () {
-        currentDate.setMonth(currentDate.getMonth() - 1);
-        renderCalendar();
-    });
-
-    nextBtn.addEventListener("click", function () {
-        currentDate.setMonth(currentDate.getMonth() + 1);
-        renderCalendar();
-    });
-
+    if (prevBtn && nextBtn) {
+        prevBtn.addEventListener("click", () => { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); });
+        nextBtn.addEventListener("click", () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); });
+    }
     renderCalendar();
 
-    /* Create Class Modal */
+    // --- 2. MODAL (PENCERE) KONTROLLERİ ---
+    const modals = {
+        class: {
+            btn: document.getElementById("openCreateClass"),
+            modal: document.getElementById("createClassModal"),
+            cancel: document.getElementById("cancelModal")
+        },
+        assignment: {
+            btn: document.getElementById("openCreateAssignment"),
+            modal: document.getElementById("createAssignmentModal"),
+            cancel: document.getElementById("cancelAssignmentModal")
+        },
+        evaluation: {
+            btn: document.getElementById("openEvaluationModal"),
+            modal: document.getElementById("evaluationModal"),
+            cancel: document.getElementById("cancelEvalModal")
+        }
+    };
 
-    const openBtn = document.getElementById("openCreateClass");
-    const modal = document.getElementById("createClassModal");
-    const cancelBtn = document.getElementById("cancelModal");
-
-    if (openBtn) {
-        openBtn.addEventListener("click", function () {
-            modal.style.display = "flex";
-        });
-    }
-
-    if (cancelBtn) {
-        cancelBtn.addEventListener("click", function () {
-            modal.style.display = "none";
-        });
-    }
-
-    window.addEventListener("click", function (e) {
-        if (e.target === modal) {
-            modal.style.display = "none";
+    // Modal açma ve kapama olaylarını bağla
+    Object.values(modals).forEach(item => {
+        if (item.btn) {
+            item.btn.addEventListener("click", () => item.modal.style.display = "flex");
+        }
+        if (item.cancel) {
+            item.cancel.addEventListener("click", () => item.modal.style.display = "none");
         }
     });
 
-    /* Create Assignment Modal */
-
-    const openAssignmentBtn = document.getElementById("openCreateAssignment");
-    const assignmentModal = document.getElementById("createAssignmentModal");
-    const cancelAssignmentBtn = document.getElementById("cancelAssignmentModal");
-
-    if (openAssignmentBtn) {
-        openAssignmentBtn.addEventListener("click", function () {
-            assignmentModal.style.display = "flex";
+    // Dışarıya tıklandığında tüm açık modalları kapat (Tek bir event listener yeterli)
+    window.addEventListener("click", (e) => {
+        Object.values(modals).forEach(item => {
+            if (e.target === item.modal) {
+                item.modal.style.display = "none";
+            }
         });
-    }
-
-    if (cancelAssignmentBtn) {
-        cancelAssignmentBtn.addEventListener("click", function () {
-            assignmentModal.style.display = "none";
-        });
-    }
-
-    window.addEventListener("click", function (e) {
-        if (e.target === assignmentModal) {
-            assignmentModal.style.display = "none";
-        }
     });
 
-    /* Evaluation Modal */
-
-    const openEvalBtn = document.getElementById("openEvaluationModal");
-    const evalModal = document.getElementById("evaluationModal");
-    const cancelEvalBtn = document.getElementById("cancelEvalModal");
-
-    if (openEvalBtn) {
-        openEvalBtn.addEventListener("click", function () {
-            evalModal.style.display = "flex";
-        });
-    }
-
-    if (cancelEvalBtn) {
-        cancelEvalBtn.addEventListener("click", function () {
-            evalModal.style.display = "none";
-        });
-    }
-
-    window.addEventListener("click", function (e) {
-        if (e.target === evalModal) {
-            evalModal.style.display = "none";
-        }
-    });
-});
-
-
-/* Backend bağlantı kısmı */
-
-document.addEventListener("DOMContentLoaded", async () => {
+    // --- 3. BACKEND ENTEGRASYONU ---
     const token = localStorage.getItem("token");
 
     if (!token) {
@@ -155,7 +105,6 @@ async function fetchInstructorData(token) {
 
         const data = await response.json();
         console.log("Backend Verisi:", data);
-
         renderDashboard(data);
 
     } catch (error) {
@@ -164,10 +113,8 @@ async function fetchInstructorData(token) {
 }
 
 function renderDashboard(data) {
-
-    const sidebar = document.querySelector(".sidebar");
-
     if (data.fullName) {
         console.log("Hoş geldin, " + data.fullName);
+        // İleride buraya profil ismini sayfaya basacak kodları ekleyebiliriz
     }
 }

@@ -64,14 +64,14 @@
                     <strong>ENG 102 Assignment 2</strong>
                     <p>Due: 15 Jan</p>
                 </div>
-                </div>
+            </div>
 
             <div class="assignment">
                 <div>
                     <strong>PREP 201 Assignment 1</strong>
                     <p>Due: 18 Dec</p>
                 </div>
-                </div>
+            </div>
         </section>
 
         <section class="card">
@@ -120,12 +120,10 @@
 <div id="createClassModal" class="modal-overlay">
     <div class="modal-box">
         <h2>Create a New Class</h2>
-        
         <div class="form-group">
             <label>Class Name</label>
             <input type="text" placeholder="Enter the course name">
         </div>
-        
         <div class="form-row">
             <div class="form-group">
                 <label>Enrollment Code</label>
@@ -134,16 +132,11 @@
             <div class="form-group">
                 <label>CEFR Level</label>
                 <select>
-                    <option>A1</option>
-                    <option>A2</option>
-                    <option>B1</option>
-                    <option>B2</option>
-                    <option>C1</option>
-                    <option>C2</option>
+                    <option>A1</option><option>A2</option><option>B1</option>
+                    <option>B2</option><option>C1</option><option>C2</option>
                 </select>
             </div>
         </div>
-        
         <div class="form-group">
             <label>Status</label>
             <select>
@@ -151,7 +144,6 @@
                 <option value="passive">Passive</option>
             </select>
         </div>
-        
         <div class="modal-buttons">
             <button id="cancelModal" class="cancel-btn">Cancel</button>
             <button class="save-btn">Save Class</button>
@@ -200,21 +192,13 @@
 
 <div id="evaluationModal" class="modal-overlay">
     <div class="modal-box evaluation-modal-box">
-        
         <div class="eval-grid">
             <div class="eval-left">
                 <h3>Student Assignment:</h3>
-                
-                <div class="assignment-text-box" id="studentAssignmentContent">
-                    
-                </div>
-                
-                
+                <div class="assignment-text-box" id="studentAssignmentContent"></div>
             </div>
-
             <div class="eval-right">
                 <h3>Evaluation & Feedback:</h3>
-                
                 <div class="info-row">
                     <label>Anonymous Student ID:</label>
                     <input type="text" class="info-box" readonly>
@@ -227,14 +211,11 @@
                     <label>Instructor Score:</label>
                     <input type="text" class="info-box">
                 </div>
-
                 <h4>Feedback:</h4>
                 <textarea rows="7" placeholder="Write your feedback here..."></textarea>
-
                 <label class="checkbox-label">
                     <input type="checkbox"> See AI Feedbacks
                 </label>
-
                 <div class="eval-actions-right">
                     <button class="draft-btn">Save as Draft</button>
                     <button class="save-btn">Save & Send</button>
@@ -242,10 +223,6 @@
                 </div>
             </div>
         </div>
-
-    </div>
-</div>
-
     </div>
 </div>
 
