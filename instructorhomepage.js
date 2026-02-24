@@ -95,3 +95,85 @@ window.addEventListener("click", function (e) {
         assignmentModal.style.display = "none";
     }
 });
+
+const openEvalBtn = document.getElementById("openEvaluationModal");
+const evalModal = document.getElementById("evaluationModal");
+const cancelEvalBtn = document.getElementById("cancelEvalModal");
+
+// Start Grading butonuna tiklayinca evaluation penceresi acilsin
+if(openEvalBtn) {
+    openEvalBtn.addEventListener("click", function () {
+        evalModal.style.display = "flex";
+    });
+}
+
+// Cancel butonuna basinca kapansin
+if(cancelEvalBtn) {
+    cancelEvalBtn.addEventListener("click", function () {
+        evalModal.style.display = "none";
+    });
+}
+
+// Modal disina (overlay alanina) tiklayinca kapansin
+window.addEventListener("click", function (e) {
+    if (e.target === evalModal) {
+        evalModal.style.display = "none";
+    }
+});
+
+// Sayfa yüklendiğinde çalışacak ana fonksiyon
+document.addEventListener("DOMContentLoaded", async () => {
+    const token = localStorage.getItem("token");
+
+    // 1. Güvenlik Kontrolü
+    if (!token) {
+        alert("Oturum bulunamadı, lütfen giriş yapın.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    // 2. Veri Çekme Başlat
+    await fetchInstructorData(token);
+});
+
+async function fetchInstructorData(token) {
+    try {
+        const response = await fetch("https://localhost:7007/api/teacher/teacher%20home%20page", {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json"
+            }
+        });
+
+        if (response.status === 401) {
+            alert("Oturum süresi dolmuş.");
+            window.location.href = "login.html";
+            return;
+        }
+
+        if (!response.ok) throw new Error("Veri çekilemedi.");
+
+        const data = await response.json();
+        console.log("Backend Verisi:", data);
+
+
+        renderDashboard(data);
+
+    } catch (error) {
+        console.error("Hata:", error);
+    }
+}
+
+function renderDashboard(data) {
+
+    const sidebar = document.querySelector(".sidebar");
+
+
+
+
+    if(data.fullName) {
+
+        console.log("Hoş geldin, " + data.fullName);
+    }
+}

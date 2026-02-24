@@ -7,12 +7,13 @@
 
 body {
     background-color: #f2f2f2;
+    color: #1A1F51; 
 }
 
 /* en ustteki logonun yer aldigi bar */
 .topbar {
     background: white;
-    padding: 20px 40px;
+    padding: 8px 40px; /* Üst ve alt boşluk daraltıldı, logo boyutu sabit kaldı */
 }
 
 .logo {
@@ -21,6 +22,7 @@ body {
     gap: 10px;
     font-weight: bold;
     font-size: 18px;
+    color: #1A1F51; 
 }
 
 /* layout */
@@ -52,6 +54,7 @@ body {
     border-radius: 6px;
     border: 1px solid #ccc;
     margin-bottom: 20px;
+    color: #1A1F51;
 }
 
 .classes-header {
@@ -62,12 +65,19 @@ body {
 }
 
 .create-btn {
-    background: black;
+    background: linear-gradient(90deg, #2B3B8B 0%, #52B6BD 100%);
     color: white;
     border: none;
     padding: 6px 12px;
     border-radius: 6px;
     cursor: pointer;
+    transition: 0.3s;
+}
+
+.create-btn:hover {
+    background: linear-gradient(90deg, #233072 0%, #43969c 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
 
 .class-card {
@@ -101,9 +111,15 @@ body {
 .grading-btn {
     padding: 8px 14px;
     border-radius: 6px;
-    border: 1px solid #333;
+    border: 1px solid #1A1F51; 
     background: white;
+    color: #1A1F51;
     cursor: pointer;
+    transition: 0.3s;
+}
+
+.grading-btn:hover {
+    background: #f2f2f2;
 }
 
 .completed {
@@ -111,8 +127,10 @@ body {
     padding: 15px;
     border-radius: 8px;
     margin-top: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
-
 /* sagdaki bar konteynir */
 .rightbar .card {
     background: white;
@@ -128,12 +146,17 @@ body {
 }
 
 .nav-btn {
-    background: #2f3b4a;
+    background: #1A1F51; 
     color: white;
     border: none;
     padding: 5px 10px;
     border-radius: 5px;
     cursor: pointer;
+    transition: 0.3s;
+}
+
+.nav-btn:hover {
+    background: #121538;
 }
 
 .calendar {
@@ -188,7 +211,7 @@ body {
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.4);
-    display: none; /* başlangıçta gizli */
+    display: none; 
     justify-content: center;
     align-items: center;
     z-index: 1000;
@@ -208,9 +231,10 @@ body {
 
 .modal-box h2 {
     margin-bottom: 20px;
+    color: #1A1F51;
 }
 
-/*  acilir pencerenin icindeki parametreler  */
+/* acilir pencerenin icindeki parametreler  */
 
 .form-group {
     display: flex;
@@ -221,6 +245,7 @@ body {
 .form-group label {
     font-size: 14px;
     margin-bottom: 6px;
+    color: #1A1F51;
 }
 
 .form-group input,
@@ -228,6 +253,7 @@ body {
     padding: 10px;
     border-radius: 6px;
     border: 1px solid #ccc;
+    color: #1A1F51;
 }
 
 /* yan yana alan */
@@ -251,6 +277,7 @@ body {
 
 .cancel-btn {
     background: #ddd;
+    color: #1A1F51;
     border: none;
     padding: 8px 14px;
     border-radius: 6px;
@@ -258,20 +285,33 @@ body {
 }
 
 .save-btn {
-    background: purple;
+    background: linear-gradient(90deg, #2B3B8B 0%, #52B6BD 100%);
     color: white;
     border: none;
     padding: 8px 14px;
     border-radius: 6px;
     cursor: pointer;
+    transition: 0.3s;
+}
+
+.save-btn:hover {
+    background: linear-gradient(90deg, #233072 0%, #43969c 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
 
 .draft-btn {
     background: white;
-    border: 1px solid #333;
+    border: 1px solid #1A1F51;
+    color: #1A1F51;
     padding: 8px 14px;
     border-radius: 6px;
     cursor: pointer;
+    transition: 0.3s;
+}
+
+.draft-btn:hover {
+    background: #f2f2f2;
 }
 
 /* arka plani opaklastirmak icin */
@@ -290,4 +330,141 @@ textarea {
     border-radius: 6px;
     border: 1px solid #ccc;
     resize: none;
+    color: #1A1F51;
+}
+
+.evaluation-modal-box {
+    width: 900px; /* Cizimdeki gibi genis bir ekran */
+    max-width: 95%;
+}
+
+.eval-grid {
+    display: flex;
+    gap: 30px;
+}
+
+.eval-left, .eval-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.eval-left h3, .eval-right h3 {
+    color: #1A1F51;
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+/* Ogrenci odevinin okunacagi metin kutusu */
+.assignment-text-box {
+    border: 1px solid #ccc;
+    padding: 15px;
+    border-radius: 6px;
+    background: white;
+    height: 350px;
+    overflow-y: auto; /* Metin uzunsa scroll cikar */
+    font-size: 13px;
+    line-height: 1.6;
+    color: #1A1F51;
+}
+
+.eval-right p {
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #1A1F51;
+}
+
+.eval-right h4 {
+    color: #1A1F51;
+    margin-top: 20px;
+    margin-bottom: 10px;
+    font-size: 15px;
+}
+
+/* Checkbox tasarimi */
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+    font-size: 14px;
+    color: #1A1F51;
+    cursor: pointer;
+}
+
+.eval-actions-left {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.eval-actions-right {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* Sağ taraftaki yeni bilgi kutucuklarının tasarımı */
+.info-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.info-row label {
+    font-weight: bold;
+    color: #1A1F51;
+    font-size: 14px;
+    width: 170px; /* Kutucukların alt alta hizalı durması için sabit genişlik */
+}
+
+.info-box {
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    width: 120px;
+    color: #1A1F51;
+    background-color: #f9fafb;
+    font-size: 14px;
+}
+
+/* readonly olan kutucukların arka planı biraz daha gri olsun ki değiştirilemediği anlaşılsın */
+.info-box[readonly] {
+    background-color: #e5e7eb;
+    cursor: not-allowed;
+}
+
+/* --- RESPONSIVE AYARLARI --- */
+
+@media (max-width: 1100px) {
+    .layout {
+        grid-template-columns: 1fr;
+        padding: 15px 20px;
+    }
+
+    .sidebar, .rightbar {
+        width: 100%;
+    }
+
+    .topbar {
+        padding: 10px 20px;
+    }
+}
+
+@media (max-width: 850px) {
+    .eval-grid {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .assignment-text-box {
+        height: 200px; 
+    }
+
+    .eval-actions-right {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
 }

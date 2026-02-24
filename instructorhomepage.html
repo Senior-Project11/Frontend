@@ -7,7 +7,6 @@
 </head>
 <body>
 
-<!-- logonun yer aldigi ustteki bar -->
 <header class="topbar">
     <div class="logo">
         <img src="assets/images/logo.png" alt="IntelliRate Logo" class="logo-img">
@@ -15,21 +14,16 @@
     </div>
 </header>
 
-<!--konteynır olusturma -->
 <div class="layout">
 
-    <!-- sol tarafın bari buraya pp icin bisi eklenicek gibi  -->
     <aside class="sidebar">
         <div class="profile-circle"></div>
 
         <input type="text" placeholder="Search classes" class="search-input">
 
-            <!-- surdaki opencreate sayesinde pencere aciliyo  -->
-
         <div class="classes-header">
             <h3>My Classes</h3>
             <button class="create-btn" id="openCreateClass">+ Create</button>
-
         </div>
 
         <div class="class-card">
@@ -57,48 +51,41 @@
         </div>
     </aside>
 
-    <!-- ortadaki konteynir -->
     <main class="content">
 
         <section class="card">
-
             <div class="section-header">
                 <h2>Active Assignments</h2>
                 <button class="create-btn" id="openCreateAssignment">+ Create</button>
             </div>
-        
             
-
             <div class="assignment">
                 <div>
                     <strong>ENG 102 Assignment 2</strong>
                     <p>Due: 15 Jan</p>
                 </div>
-                <button class="grading-btn">Start Grading</button>
-            </div>
+                </div>
 
             <div class="assignment">
                 <div>
                     <strong>PREP 201 Assignment 1</strong>
                     <p>Due: 18 Dec</p>
                 </div>
-                <button class="grading-btn">Start Grading</button>
-            </div>
+                </div>
         </section>
 
         <section class="card">
             <h2>Completed Assignments</h2>
 
             <div class="completed">
-                ✅ ADV 301 Assignment 1 – Completed
+                <div>✅ ADV 301 Assignment 1 – Completed</div>
+                <button class="grading-btn" id="openEvaluationModal">Start Grading</button>
             </div>
         </section>
 
     </main>
 
-    <!-- sagdaki ust konteynir takvim de burada -->
     <aside class="rightbar">
-
         <div class="card">
             <h2>Calendar & Notifications</h2>
 
@@ -108,7 +95,6 @@
                 <button class="nav-btn" id="nextMonth">›</button>
             </div>
             
-
             <div class="calendar">
                 <div>Sun</div>
                 <div>Mon</div>
@@ -126,31 +112,25 @@
             <div class="notification success">
                 ✅ PREP 201 – Everyone submitted
             </div>
-
         </div>
-
     </aside>
 
 </div>
-<!-- acilan "new class" pencerenin icindeki parametreler -->
+
 <div id="createClassModal" class="modal-overlay">
-
     <div class="modal-box">
-
         <h2>Create a New Class</h2>
-
+        
         <div class="form-group">
-            <label>Class Details</label>
-            <input type="text" placeholder="Enter the course name/code">
+            <label>Class Name</label>
+            <input type="text" placeholder="Enter the course name">
         </div>
-
+        
         <div class="form-row">
-
             <div class="form-group">
                 <label>Enrollment Code</label>
                 <input type="text" placeholder="*password*">
             </div>
-
             <div class="form-group">
                 <label>CEFR Level</label>
                 <select>
@@ -162,44 +142,37 @@
                     <option>C2</option>
                 </select>
             </div>
-
         </div>
-
+        
         <div class="form-group">
-            <label>Semester / Year</label>
-            <input type="text" placeholder="Semester/Year">
+            <label>Status</label>
+            <select>
+                <option value="active">Active</option>
+                <option value="passive">Passive</option>
+            </select>
         </div>
-
+        
         <div class="modal-buttons">
             <button id="cancelModal" class="cancel-btn">Cancel</button>
             <button class="save-btn">Save Class</button>
             <button class="draft-btn">Save as Draft</button>
         </div>
-
     </div>
 </div>
 
-<!-- bu da new assignment penceresindeki parametreler -->
 <div id="createAssignmentModal" class="modal-overlay">
-
     <div class="modal-box large-modal">
-
         <h2>Create a New Assignment Package</h2>
-
         <div class="form-group">
             <label>Assignment Title</label>
             <input type="text" placeholder="Enter the assignment title">
         </div>
-
         <div class="form-row">
-
             <div class="form-group" style="flex:2;">
                 <label>Assignment Description</label>
                 <textarea rows="6" placeholder="Write assignment description..."></textarea>
             </div>
-
             <div style="flex:1; display:flex; flex-direction:column; gap:15px;">
-
                 <div class="form-group">
                     <label>Word Count</label>
                     <div style="display:flex; gap:10px;">
@@ -207,30 +180,71 @@
                         <input type="number" placeholder="Max">
                     </div>
                 </div>
-
                 <div class="form-group">
                     <label>CEFR Level</label>
                     <select>
-                        <option>A1</option>
-                        <option>A2</option>
-                        <option>B1</option>
-                        <option>B2</option>
-                        <option>C1</option>
-                        <option>C2</option>
+                        <option>A1</option><option>A2</option><option>B1</option>
+                        <option>B2</option><option>C1</option><option>C2</option>
                     </select>
                 </div>
-
                 <button class="draft-btn">Select Grading Rubric</button>
-
             </div>
-
         </div>
-
         <div class="modal-buttons">
             <button id="cancelAssignmentModal" class="cancel-btn">Cancel</button>
             <button class="save-btn">Save Assignment</button>
             <button class="draft-btn">Save as Draft</button>
         </div>
+    </div>
+</div>
+
+<div id="evaluationModal" class="modal-overlay">
+    <div class="modal-box evaluation-modal-box">
+        
+        <div class="eval-grid">
+            <div class="eval-left">
+                <h3>Student Assignment:</h3>
+                
+                <div class="assignment-text-box" id="studentAssignmentContent">
+                    
+                </div>
+                
+                
+            </div>
+
+            <div class="eval-right">
+                <h3>Evaluation & Feedback:</h3>
+                
+                <div class="info-row">
+                    <label>Anonymous Student ID:</label>
+                    <input type="text" class="info-box" readonly>
+                </div>
+                <div class="info-row">
+                    <label>AI Score:</label>
+                    <input type="text" class="info-box" readonly>
+                </div>
+                <div class="info-row">
+                    <label>Instructor Score:</label>
+                    <input type="text" class="info-box">
+                </div>
+
+                <h4>Feedback:</h4>
+                <textarea rows="7" placeholder="Write your feedback here..."></textarea>
+
+                <label class="checkbox-label">
+                    <input type="checkbox"> See AI Feedbacks
+                </label>
+
+                <div class="eval-actions-right">
+                    <button class="draft-btn">Save as Draft</button>
+                    <button class="save-btn">Save & Send</button>
+                    <button id="cancelEvalModal" class="cancel-btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
 
     </div>
 </div>
