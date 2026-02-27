@@ -91,6 +91,31 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (e.target === evalModal) {
             evalModal.style.display = "none";
         }
+    };
+
+    // Modal Fonksiyonlarını Tanımla
+    function setupModal(modalObj) {
+        modalObj.btn?.addEventListener("click", (e) => {
+            // Eğer butonda bir href varsa (Start Grading gibi) ve biz modal istiyorsak preventDefault gerekebilir.
+            // Ama biz hem link hem modal istiyorsak burayı projenin akışına göre yönetebilirsin.
+            modalObj.modal.style.display = "flex";
+        });
+
+        modalObj.cancel?.addEventListener("click", () => {
+            modalObj.modal.style.display = "none";
+        });
+    }
+
+    // Modalları Kur
+    setupModal(modals.class);
+    setupModal(modals.assignment);
+    setupModal(modals.evaluation);
+
+    // Dışarı tıklayınca kapatma (Global)
+    window.addEventListener("click", (e) => {
+        if (e.target === modals.class.modal) modals.class.modal.style.display = "none";
+        if (e.target === modals.assignment.modal) modals.assignment.modal.style.display = "none";
+        if (e.target === modals.evaluation.modal) modals.evaluation.modal.style.display = "none";
     });
 
     // ================= CREATE ASSIGNMENT MODAL =================
@@ -192,6 +217,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     await fetchInstructorData(token);
 });
 
+// ================= 5. API VE RENDER FONKSİYONLARI =================
 async function fetchInstructorData(token) {
     try {
         const response = await fetch(
@@ -229,5 +255,6 @@ function renderDashboard(data) {
 
     if (data.fullName) {
         console.log("Hoş geldin, " + data.fullName);
+        // İleride UI'da bir yere isim yazdırmak istersen burayı doldurabilirsin
     }
 }
