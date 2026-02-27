@@ -131,53 +131,31 @@
             </div>
             <div class="form-group">
                 <label>CEFR Level</label>
-                <select>
-                    <option>A1</option><option>A2</option><option>B1</option>
-                    <option>B2</option><option>C1</option><option>C2</option>
-                </select>
+                <input type="text" placeholder="e.g. B2">
             </div>
-        </div>
-        <div class="form-group">
-            <label>Status</label>
-            <select>
-                <option value="active">Active</option>
-                <option value="passive">Passive</option>
-            </select>
         </div>
         <div class="modal-buttons">
             <button id="cancelModal" class="cancel-btn">Cancel</button>
             <button class="save-btn">Save Class</button>
-            <button class="draft-btn">Save as Draft</button>
-        </div>
+            </div>
     </div>
 </div>
 
 <div id="createAssignmentModal" class="modal-overlay">
     <div class="modal-box large-modal">
         <h2>Create a New Assignment Package</h2>
-        <div class="form-group">
+        
+        <div class="form-group" style="margin-bottom: 20px;">
             <label>Assignment Title</label>
             <input type="text" placeholder="Enter the assignment title">
         </div>
-        <div class="form-row">
-            <div class="form-group" style="flex:2;">
-                <label>Assignment Description</label>
-                <textarea rows="6" placeholder="Write assignment description..."></textarea>
-            </div>
-            <div style="flex:1; display:flex; flex-direction:column; gap:15px;">
+
+        <div class="form-row" style="align-items: flex-start; gap: 30px;">
+            
+            <div style="flex: 2; display: flex; flex-direction: column; gap: 25px;">
                 <div class="form-group">
-                    <label>Word Count</label>
-                    <div style="display:flex; gap:10px;">
-                        <input type="number" placeholder="Min">
-                        <input type="number" placeholder="Max">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>CEFR Level</label>
-                    <select>
-                        <option>A1</option><option>A2</option><option>B1</option>
-                        <option>B2</option><option>C1</option><option>C2</option>
-                    </select>
+                    <label>Assignment Description</label>
+                    <textarea rows="6" placeholder="Write assignment description..."></textarea>
                 </div>
                 
                 <div class="form-group">
@@ -208,13 +186,32 @@
                         </p>
                     </div>
                 </div>
+            </div>
+            
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 25px;">
+                <div class="form-group">
+                    <label>Deadline (Date & Time)</label>
+                    <input type="datetime-local" style="cursor: pointer;">
+                </div>
 
+                <div class="form-group">
+                    <label>Word Count</label>
+                    <div style="display:flex; gap:10px;">
+                        <input type="number" placeholder="Min">
+                        <input type="number" placeholder="Max">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>CEFR Level</label>
+                    <input type="text" placeholder="e.g. B2">
+                </div>
             </div>
         </div>
-        <div class="modal-buttons">
+        
+        <div class="modal-buttons" style="margin-top: 30px;">
             <button id="cancelAssignmentModal" class="cancel-btn">Cancel</button>
             <button id="saveAssignmentBtn" class="save-btn" disabled style="opacity: 0.5; cursor: not-allowed;">Save Assignment</button>
-            <button class="draft-btn">Save as Draft</button>
         </div>
     </div>
 </div>
