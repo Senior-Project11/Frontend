@@ -26,28 +26,28 @@
             <button class="create-btn" id="openCreateClass">+ Create</button>
         </div>
 
-        <div class="class-card">
+        <div class="class-card" onclick="window.location.href='classdetail.html'" style="cursor: pointer;">
             <div>
-                <strong>ENG 102 - A</strong>
+                <strong>ENG 102 </strong>
                 <p>Fall 2026</p>
             </div>
-            <span>+</span>
+            <span style="font-size: 13px; font-weight: bold; color: #52B6BD;">View ›</span>
         </div>
 
-        <div class="class-card">
+        <div class="class-card" onclick="window.location.href='classdetail.html'" style="cursor: pointer;">
             <div>
-                <strong>ADV 301 - G2</strong>
+                <strong>ADV 301 </strong>
                 <p>Fall 2026</p>
             </div>
-            <span>+</span>
+            <span style="font-size: 13px; font-weight: bold; color: #52B6BD;">View ›</span>
         </div>
 
-        <div class="class-card">
+        <div class="class-card" onclick="window.location.href='classdetail.html'" style="cursor: pointer;">
             <div>
-                <strong>PREP 201 - G3</strong>
+                <strong>PREP 201 </strong>
                 <p>Fall 2026</p>
             </div>
-            <span>+</span>
+            <span style="font-size: 13px; font-weight: bold; color: #52B6BD;">View ›</span>
         </div>
     </aside>
 
@@ -79,7 +79,7 @@
 
             <div class="completed">
                 <div>✅ ADV 301 Assignment 1 – Completed</div>
-                <button class="grading-btn" id="openEvaluationModal">Start Grading</button>
+                <button class="grading-btn" onclick="window.location.href='blind-grading.html'">Start Grading</button>
             </div>
         </section>
 
@@ -131,40 +131,69 @@
             </div>
             <div class="form-group">
                 <label>CEFR Level</label>
-                <select>
-                    <option>A1</option><option>A2</option><option>B1</option>
-                    <option>B2</option><option>C1</option><option>C2</option>
-                </select>
+                <input type="text" placeholder="e.g. B2">
             </div>
-        </div>
-        <div class="form-group">
-            <label>Status</label>
-            <select>
-                <option value="active">Active</option>
-                <option value="passive">Passive</option>
-            </select>
         </div>
         <div class="modal-buttons">
             <button id="cancelModal" class="cancel-btn">Cancel</button>
             <button class="save-btn">Save Class</button>
-            <button class="draft-btn">Save as Draft</button>
-        </div>
+            </div>
     </div>
 </div>
 
 <div id="createAssignmentModal" class="modal-overlay">
     <div class="modal-box large-modal">
         <h2>Create a New Assignment Package</h2>
-        <div class="form-group">
+        
+        <div class="form-group" style="margin-bottom: 20px;">
             <label>Assignment Title</label>
             <input type="text" placeholder="Enter the assignment title">
         </div>
-        <div class="form-row">
-            <div class="form-group" style="flex:2;">
-                <label>Assignment Description</label>
-                <textarea rows="6" placeholder="Write assignment description..."></textarea>
+
+        <div class="form-row" style="align-items: flex-start; gap: 30px;">
+            
+            <div style="flex: 2; display: flex; flex-direction: column; gap: 25px;">
+                <div class="form-group">
+                    <label>Assignment Description</label>
+                    <textarea rows="6" placeholder="Write assignment description..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Grading Weights (%)</label>
+                    <div class="weight-grid">
+                        <div class="weight-item">
+                            <span class="weight-label">Grammar</span>
+                            <input type="number" id="weightGrammar" class="weight-input" placeholder="0" min="0" max="100">
+                        </div>
+                        <div class="weight-item">
+                            <span class="weight-label">Vocabulary</span>
+                            <input type="number" id="weightVocab" class="weight-input" placeholder="0" min="0" max="100">
+                        </div>
+                        <div class="weight-item">
+                            <span class="weight-label">Organization</span>
+                            <input type="number" id="weightOrg" class="weight-input" placeholder="0" min="0" max="100">
+                        </div>
+                        <div class="weight-item">
+                            <span class="weight-label">Content</span>
+                            <input type="number" id="weightContent" class="weight-input" placeholder="0" min="0" max="100">
+                        </div>
+                    </div>
+                    
+                    <div class="weight-status" style="margin-top: 10px;">
+                        <strong id="weightTotalDisplay" style="color: #1A1F51; font-size: 14px;">Total: 0%</strong>
+                        <p id="weightErrorMessage" style="color: red; font-size: 12px; margin-top: 5px;">
+                            The total weight must be exactly 100%!
+                        </p>
+                    </div>
+                </div>
             </div>
-            <div style="flex:1; display:flex; flex-direction:column; gap:15px;">
+            
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 25px;">
+                <div class="form-group">
+                    <label>Deadline (Date & Time)</label>
+                    <input type="datetime-local" style="cursor: pointer;">
+                </div>
+
                 <div class="form-group">
                     <label>Word Count</label>
                     <div style="display:flex; gap:10px;">
@@ -172,56 +201,17 @@
                         <input type="number" placeholder="Max">
                     </div>
                 </div>
+                
                 <div class="form-group">
                     <label>CEFR Level</label>
-                    <select>
-                        <option>A1</option><option>A2</option><option>B1</option>
-                        <option>B2</option><option>C1</option><option>C2</option>
-                    </select>
+                    <input type="text" placeholder="e.g. B2">
                 </div>
-                <button class="draft-btn">Select Grading Rubric</button>
             </div>
         </div>
-        <div class="modal-buttons">
+        
+        <div class="modal-buttons" style="margin-top: 30px;">
             <button id="cancelAssignmentModal" class="cancel-btn">Cancel</button>
-            <button class="save-btn">Save Assignment</button>
-            <button class="draft-btn">Save as Draft</button>
-        </div>
-    </div>
-</div>
-
-<div id="evaluationModal" class="modal-overlay">
-    <div class="modal-box evaluation-modal-box">
-        <div class="eval-grid">
-            <div class="eval-left">
-                <h3>Student Assignment:</h3>
-                <div class="assignment-text-box" id="studentAssignmentContent"></div>
-            </div>
-            <div class="eval-right">
-                <h3>Evaluation & Feedback:</h3>
-                <div class="info-row">
-                    <label>Anonymous Student ID:</label>
-                    <input type="text" class="info-box" readonly>
-                </div>
-                <div class="info-row">
-                    <label>AI Score:</label>
-                    <input type="text" class="info-box" readonly>
-                </div>
-                <div class="info-row">
-                    <label>Instructor Score:</label>
-                    <input type="text" class="info-box">
-                </div>
-                <h4>Feedback:</h4>
-                <textarea rows="7" placeholder="Write your feedback here..."></textarea>
-                <label class="checkbox-label">
-                    <input type="checkbox"> See AI Feedbacks
-                </label>
-                <div class="eval-actions-right">
-                    <button class="draft-btn">Save as Draft</button>
-                    <button class="save-btn">Save & Send</button>
-                    <button id="cancelEvalModal" class="cancel-btn">Cancel</button>
-                </div>
-            </div>
+            <button id="saveAssignmentBtn" class="save-btn" disabled style="opacity: 0.5; cursor: not-allowed;">Save Assignment</button>
         </div>
     </div>
 </div>
