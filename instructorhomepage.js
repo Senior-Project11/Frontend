@@ -242,6 +242,7 @@ async function fetchInstructorData(token) {
 
         const data = await response.json();
         console.log("Backend Verisi:", data);
+
         renderDashboard(data);
 
     } catch (error) {
