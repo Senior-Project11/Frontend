@@ -287,8 +287,8 @@
                     });
 
                     if (response.ok) {
-
-                        window.location.href = 'log.html';
+                        const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                        successModal.show();
                     } else {
                         const msg = await response.text();
                         alert("Error: " + msg);

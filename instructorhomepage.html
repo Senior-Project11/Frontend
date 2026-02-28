@@ -8,12 +8,12 @@
 </head>
 <body>
 
-<header class="topbar">
-    <div class="logo">
-        <img src="assets/images/logo.png" alt="IntelliRate Logo" class="logo-img">
-        <span class="logo-text">IntelliRate</span>
-    </div>
-</header>
+    <header class="topbar">
+        <div class="logo">
+            <img src="assets/images/logo.png" alt="IntelliRate Logo" class="logo-img">
+            <span class="logo-text">IntelliRate</span>
+        </div>
+    </header>
 
 <div class="layout">
 
@@ -63,13 +63,18 @@
                     <strong>ENG 102 Assignment 2</strong>
                     <p>Due: 15 Jan</p>
                 </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="draft-btn" style="padding: 5px 10px; font-size: 13px;" onclick="document.getElementById('updateAssignmentModal').style.display='flex';">✏️ Update</button>
+                    <button class="draft-btn" style="padding: 5px 10px; font-size: 13px; color: #dc3545; border-color: #dc3545;" onclick="confirm('Are you sure you want to close this assignment early?')">🛑 Close</button>
+                </div>
             </div>
-
+    
             <div class="assignment">
                 <div>
                     <strong>PREP 201 Assignment 1</strong>
                     <p>Due: 18 Dec</p>
                 </div>
+<<<<<<< Updated upstream
             </div>
         </section>
 
@@ -78,6 +83,12 @@
             <div class="completed">
                 <div>✅ ADV 301 Assignment 1 – Completed</div>
                 <button class="grading-btn" onclick="window.location.href='blind-grading.html'">Start Grading</button>
+=======
+                <div style="display: flex; gap: 10px;">
+                    <button class="draft-btn" style="padding: 5px 10px; font-size: 13px;" onclick="document.getElementById('updateAssignmentModal').style.display='flex';">✏️ Update</button>
+                    <button class="draft-btn" style="padding: 5px 10px; font-size: 13px; color: #dc3545; border-color: #dc3545;" onclick="confirm('Are you sure you want to close this assignment early?')">🛑 Close</button>
+                </div>
+>>>>>>> Stashed changes
             </div>
         </section>
     </main>
@@ -210,7 +221,73 @@
         </div>
     </div>
 </div>
+<div id="updateAssignmentModal" class="modal-overlay">
+    <div class="modal-box large-modal">
+        <h2>Update Assignment Package</h2>
+        
+        <div class="form-group" style="margin-bottom: 20px;">
+            <label>Assignment Title</label>
+            <input type="text" value="ENG 102 Assignment 2">
+        </div>
 
+        <div class="form-row" style="align-items: flex-start; gap: 30px;">
+            
+            <div style="flex: 2; display: flex; flex-direction: column; gap: 25px;">
+                <div class="form-group">
+                    <label>Assignment Description</label>
+                    <textarea rows="6">Please write an essay about the impacts of global warming...</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Grading Weights (%)</label>
+                    <div class="weight-grid">
+                        <div class="weight-item">
+                            <span class="weight-label">Grammar</span>
+                            <input type="number" class="weight-input" value="25" min="0" max="100">
+                        </div>
+                        <div class="weight-item">
+                            <span class="weight-label">Vocabulary</span>
+                            <input type="number" class="weight-input" value="25" min="0" max="100">
+                        </div>
+                        <div class="weight-item">
+                            <span class="weight-label">Organization</span>
+                            <input type="number" class="weight-input" value="25" min="0" max="100">
+                        </div>
+                        <div class="weight-item">
+                            <span class="weight-label">Content</span>
+                            <input type="number" class="weight-input" value="25" min="0" max="100">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 25px;">
+                <div class="form-group">
+                    <label>Deadline (Date & Time)</label>
+                    <input type="datetime-local" style="cursor: pointer;">
+                </div>
+
+                <div class="form-group">
+                    <label>Word Count</label>
+                    <div style="display:flex; gap:10px;">
+                        <input type="number" value="300">
+                        <input type="number" value="500">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>CEFR Level</label>
+                    <input type="text" value="B2">
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-buttons" style="margin-top: 30px;">
+            <button class="cancel-btn" onclick="document.getElementById('updateAssignmentModal').style.display='none'">Cancel</button>
+            <button class="save-btn">Update Assignment</button>
+        </div>
+    </div>
+</div>
 <script src="instructorhomepage.js"></script>
 </body>
 </html>
