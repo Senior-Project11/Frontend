@@ -266,8 +266,13 @@
                     });
 
                     if (response.ok) {
+<<<<<<< Updated upstream
                         const successModal = new bootstrap.Modal(document.getElementById('successModal'));
                         successModal.show();
+=======
+                        alert("Success!");
+                        window.location.href = 'log.html';
+>>>>>>> Stashed changes
                     } else {
                         const errorData = await response.text();
                         alert("Error: " + errorData);
