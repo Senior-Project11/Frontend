@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             // Update butonları dinamik olduğu için açma işlemini HTML içindeki onclick hallediyor
             modal: document.getElementById("updateAssignmentModal")
         }
-    };
+    });
 
     // Modal açma/kapama fonksiyonu (Garantili yöntem)
     function bindModalEvents(m) {
