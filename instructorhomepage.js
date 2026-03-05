@@ -1,560 +1,412 @@
-const isLocalhost =
-    location.hostname === "localhost" ||
-    location.hostname === "127.0.0.1" ||
-    location.protocol === "file:";
+const API_BASE_URL = "https://localhost:7007/api/teacher";
+const isLocalhost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+const DEV_MODE = isLocalhost && window.location.protocol === "file:"; 
+let globalToken = localStorage.getItem("token");
 
-const DEV_MODE = isLocalhost; // Macbook M3'ünde yereldeyken true döner
-
-console.log("DEV MODE:", DEV_MODE);
+// takvim kayarsa bu orijinal hali 
+const calendar = document.querySelector(".calendar");
+const monthYear = document.getElementById("monthYear");
+const prevBtn = document.getElementById("prevMonth");
+const nextBtn = document.getElementById("nextMonth");
+let currentDate = new Date();
+const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+let activeAssignmentsGlobal = [];
 
 document.addEventListener("DOMContentLoaded", async function () {
-
-    // ================= TAKVİM MANTIĞI =================
-    const calendar = document.querySelector(".calendar");
-    const monthYear = document.getElementById("monthYear");
-    const prevBtn = document.getElementById("prevMonth");
-    const nextBtn = document.getElementById("nextMonth");
-
-    let currentDate = new Date();
-
-    function renderCalendar() {
-        if(!calendar) return; 
-
-        const days = calendar.querySelectorAll(".day");
-        days.forEach(day => day.remove());
-
-        const year = currentDate.getFullYear();
-        const month = currentDate.getMonth();
-
-        const monthNames = [
-            "January","February","March","April",
-            "May","June","July","August",
-            "September","October","November","December"
-        ];
-
-        if(monthYear) monthYear.textContent = `${monthNames[month]} ${year}`;
-
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-        for (let i = 1; i <= daysInMonth; i++) {
-            const day = document.createElement("div");
-            day.classList.add("day");
-            day.textContent = i;
-            calendar.appendChild(day);
-        }
+    if (!globalToken && !DEV_MODE) {
+        alert("Oturum bulunamadı, lütfen giriş yapın.");
+        window.location.href = "login.html";
+        return;
     }
 
-    prevBtn?.addEventListener("click", () => {
-        currentDate.setMonth(currentDate.getMonth() - 1);
-        renderCalendar();
-    });
-
-    nextBtn?.addEventListener("click", () => {
-        currentDate.setMonth(currentDate.getMonth() + 1);
-        renderCalendar();
-    });
-
-    renderCalendar();
-
-<<<<<<< Updated upstream
-    // ================= MODAL YÖNETİMİ =================
-    const modals = {
-        class: {
-            btn: document.getElementById("openCreateClass"),
-            modal: document.getElementById("createClassModal"),
-            cancel: document.getElementById("cancelModal")
-        },
-        assignment: {
-            btn: document.getElementById("openCreateAssignment"),
-            modal: document.getElementById("createAssignmentModal"),
-            cancel: document.getElementById("cancelAssignmentModal")
-        },
-        evaluation: {
-            btn: document.getElementById("openEvaluationModal"),
-            modal: document.getElementById("evaluationModal"),
-            cancel: document.getElementById("cancelEvalModal")
-        },
-        update: {
-            // Update butonları dinamik olduğu için açma işlemini HTML içindeki onclick hallediyor
-            modal: document.getElementById("updateAssignmentModal")
-        }
-    });
-
-    // Modal açma/kapama fonksiyonu (Garantili yöntem)
-    function bindModalEvents(m) {
-        m.btn?.addEventListener("click", () => { if(m.modal) m.modal.style.display = "flex"; });
-        m.cancel?.addEventListener("click", () => { if(m.modal) m.modal.style.display = "none"; });
+    if (!DEV_MODE) {
+        await fetchHomePageData();
     }
 
-    bindModalEvents(modals.class);
-    bindModalEvents(modals.assignment);
-    bindModalEvents(modals.evaluation);
+    setupEventListeners();
+    renderCalendar(); 
+});
 
-    // Modal dışı tıklama kontrolü
-    window.addEventListener("click", function (e) {
-        if (e.target === modals.class.modal) modals.class.modal.style.display = "none";
-        if (e.target === modals.assignment.modal) modals.assignment.modal.style.display = "none";
-        if (e.target === modals.evaluation?.modal) modals.evaluation.modal.style.display = "none";
-        if (e.target === modals.update.modal) modals.update.modal.style.display = "none";
+function setupEventListeners() {
+    // --- pop-up acma butonları ---
+    document.getElementById("openCreateClass")?.addEventListener("click", () => openModal("createClassModal"));
+    document.getElementById("openCreateAssignment")?.addEventListener("click", () => {
+        resetForm("createAssignmentModal");
+        openModal("createAssignmentModal");
     });
 
-    // ================= GRADING WEIGHTS MANTIĞI =================
-
-    // ================= CREATE CLASS MODAL =================
-    const openClassBtn = document.getElementById("openCreateClass");
-    const classModal = document.getElementById("createClassModal");
-    const cancelClassBtn = document.getElementById("cancelModal");
-
-    openClassBtn?.addEventListener("click", () => {
-        if(classModal) classModal.style.display = "flex";
-    });
-
-    cancelClassBtn?.addEventListener("click", () => {
-        classModal.style.display = "none";
-    });
-
-    // ================= EVALUATION MODAL =================
-    const openEvalBtn = document.getElementById("openEvaluationModal");
-    const evalModal = document.getElementById("evaluationModal");
-    const cancelEvalBtn = document.getElementById("cancelEvalModal");
-
-    // Start Grading butonuna basınca değerlendirme penceresi açılsın
-    if (openEvalBtn) {
-        openEvalBtn.addEventListener("click", () => {
-            evalModal.style.display = "flex";
+    // --- bu da pop-up kapama ---
+    document.getElementById("cancelModal")?.addEventListener("click", () => closeModal("createClassModal"));
+    document.getElementById("cancelCreateClass")?.addEventListener("click", () => closeModal("createClassModal"));
+    document.getElementById("cancelAssignmentModal")?.addEventListener("click", () => closeModal("createAssignmentModal"));
+    
+    document.querySelectorAll(".modal-overlay .cancel-btn").forEach(btn => {
+        btn.addEventListener("click", function() {
+             this.closest(".modal-overlay").style.display = "none";
         });
-    }
+    });
 
-    // Cancel butonuna basınca pencere kapansın
-    if (cancelEvalBtn) {
-        cancelEvalBtn.addEventListener("click", () => {
-            evalModal.style.display = "none";
-        });
-    }
-
-    // Modalın dışına (gri alana) tıklayınca da kapansın istersen şu kısmı da ekle:
+    // --- overlay ---
     window.addEventListener("click", (e) => {
-        if (e.target === evalModal) {
-            evalModal.style.display = "none";
+        if (e.target.classList.contains("modal-overlay")) {
+            e.target.style.display = "none";
         }
+    });
+
+    prevBtn?.addEventListener("click", () => { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); });
+    nextBtn?.addEventListener("click", () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); });
+
+    // --- save ve update butonları ---
+    document.getElementById("saveClassBtn")?.addEventListener("click", createNewClass);
+    document.getElementById("saveAssignmentBtn")?.addEventListener("click", createNewAssignment);
+    document.getElementById("updateAssignmentBtn")?.addEventListener("click", sendUpdateAssignment);
+}
+
+async function fetchHomePageData() {
+    try {
+        const dashResponse = await fetch(`${API_BASE_URL}/dashboard`, {
+            headers: { "Authorization": "Bearer " + globalToken }
+        });
+        if (dashResponse.ok) {
+            const dashData = await dashResponse.json();
+            renderDashboard(dashData);
+        } else if (dashResponse.status === 401) {
+            handleUnauthorized();
+            return;
+        }
+
+        const classesResponse = await fetch(`${API_BASE_URL}/classes`, {
+            headers: { "Authorization": "Bearer " + globalToken }
+        });
+        if (classesResponse.ok) {
+            const classesData = await classesResponse.json();
+            renderClasses(classesData); 
+            
+            // --- REVİZE: Create Assignment Modalındaki Sınıf Listesini Doldur ---
+            const assignSelect = document.getElementById("assignClassSelect");
+            if (assignSelect) {
+                assignSelect.innerHTML = classesData.map(c => 
+                    `<option value="${c.classId}">${c.className}</option>`
+                ).join('');
+            }
+        }
+    } catch (error) {
+        console.error("Veri çekme hatası:", error);
+    }
+}
+
+async function createNewClass() {
+    const payload = {
+        className: document.getElementById("classNameInput")?.value || document.getElementById("className")?.value,
+        enrollmentCode: document.getElementById("enrollmentCodeInput")?.value || document.getElementById("classCode")?.value,
+        cefrLevel: document.getElementById("cefrLevelInput")?.value || document.getElementById("classLevel")?.value
     };
 
-    // Modal Fonksiyonlarını Tanımla
-    function setupModal(modalObj) {
-        modalObj.btn?.addEventListener("click", (e) => {
-            // Eğer butonda bir href varsa (Start Grading gibi) ve biz modal istiyorsak preventDefault gerekebilir.
-            // Ama biz hem link hem modal istiyorsak burayı projenin akışına göre yönetebilirsin.
-            modalObj.modal.style.display = "flex";
-        });
-
-        modalObj.cancel?.addEventListener("click", () => {
-            modalObj.modal.style.display = "none";
-        });
+    if (!payload.className || !payload.enrollmentCode) {
+        alert("Please fill in all required fields.");
+        return;
     }
 
-    // Modalları Kur
-    setupModal(modals.class);
-    setupModal(modals.assignment);
-    setupModal(modals.evaluation);
+    try {
+        const response = await fetch(`${API_BASE_URL}/class`, {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + globalToken, "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
 
-    // Dışarı tıklayınca kapatma (Global)
-    window.addEventListener("click", (e) => {
-        if (e.target === modals.class.modal) modals.class.modal.style.display = "none";
-        if (e.target === modals.assignment.modal) modals.assignment.modal.style.display = "none";
-        if (e.target === modals.evaluation.modal) modals.evaluation.modal.style.display = "none";
-    });
-
-    // ================= CREATE ASSIGNMENT MODAL =================
-    const openAssignmentBtn = document.getElementById("openCreateAssignment");
-    const assignmentModal = document.getElementById("createAssignmentModal");
-    const cancelAssignmentBtn = document.getElementById("cancelAssignmentModal");
-
-    openAssignmentBtn?.addEventListener("click", () => {
-        if(assignmentModal) assignmentModal.style.display = "flex";
-    });
-
-    cancelAssignmentBtn?.addEventListener("click", () => {
-        if(assignmentModal) assignmentModal.style.display = "none";
-    });
-
-    // ================= MODAL DIŞI TIKLAMA KONTROLÜ =================
-    window.addEventListener("click", function (e) {
-        if (e.target === classModal) {
-            classModal.style.display = "none";
-        }
-        if (e.target === assignmentModal) {
-            assignmentModal.style.display = "none";
-        }
-        const updateModal = document.getElementById("updateAssignmentModal");
-        if (e.target === updateModal) {
-            updateModal.style.display = "none";
-        }
-    });
-
-    // --- GRADING WEIGHTS (YÜZDE KONTROLÜ) MANTIĞI ---
->>>>>>> Stashed changes
-    const weightGrammar = document.getElementById("weightGrammar");
-    const weightVocab = document.getElementById("weightVocab");
-    const weightOrg = document.getElementById("weightOrg");
-    const weightContent = document.getElementById("weightContent");
-    const weightTotalDisplay = document.getElementById("weightTotalDisplay");
-    const weightErrorMessage = document.getElementById("weightErrorMessage");
-    const saveAssignmentBtn = document.getElementById("saveAssignmentBtn");
-
-    function calculateTotalWeight() {
-        const g = parseInt(weightGrammar.value) || 0;
-        const v = parseInt(weightVocab.value) || 0;
-        const o = parseInt(weightOrg.value) || 0;
-        const c = parseInt(weightContent.value) || 0;
-        const total = g + v + o + c;
-
-        if(weightTotalDisplay) weightTotalDisplay.textContent = `Total: ${total}%`;
-
-        if (total === 100) {
-            if(weightTotalDisplay) weightTotalDisplay.style.color = "#1A1F51"; 
-            if(weightErrorMessage) weightErrorMessage.style.display = "none"; 
-<<<<<<< Updated upstream
-=======
-            
->>>>>>> Stashed changes
-            if(saveAssignmentBtn) {
-                saveAssignmentBtn.disabled = false;
-                saveAssignmentBtn.style.opacity = "1";
-                saveAssignmentBtn.style.cursor = "pointer";
-            }
+        if (response.ok) {
+            alert("Class successfully created!");
+            closeModal("createClassModal");
+            fetchHomePageData(); 
         } else {
-            if(weightTotalDisplay) weightTotalDisplay.style.color = "red"; 
-            if(weightErrorMessage) weightErrorMessage.style.display = "block"; 
-<<<<<<< Updated upstream
-=======
-            
->>>>>>> Stashed changes
-            if(saveAssignmentBtn) {
-                saveAssignmentBtn.disabled = true;
-                saveAssignmentBtn.style.opacity = "0.5";
-                saveAssignmentBtn.style.cursor = "not-allowed";
-            }
+            const errorText = await response.text();
+            alert(`Failed: ${errorText}`);
         }
-    }
-
-<<<<<<< Updated upstream
-    [weightGrammar, weightVocab, weightOrg, weightContent].forEach(el => {
-        el?.addEventListener("input", calculateTotalWeight);
-    });
-
-    // ================= AUTH + DATA LOAD (ENDPOINTS) =================
-=======
-    if (weightGrammar) {
-        weightGrammar.addEventListener("input", calculateTotalWeight);
-        weightVocab.addEventListener("input", calculateTotalWeight);
-        weightOrg.addEventListener("input", calculateTotalWeight);
-        weightContent.addEventListener("input", calculateTotalWeight);
-    }
-
-    // ================= AUTH + DATA LOAD =================
->>>>>>> Stashed changes
-    const token = localStorage.getItem("token");
-
-    if (!token && !DEV_MODE) {
-        alert("Oturum bulunamadı, lütfen giriş yapın.");
-        window.location.href = "login.html";
-        return;
-    }
-
-    if (DEV_MODE) {
-        console.log("DEV ortamı — backend çağrısı yapılmadı");
-        renderDashboard({ fullName: "Dev Instructor" });
-        return;
-    }
-
-<<<<<<< Updated upstream
-    await fetchInstructorData(token);
-});
-
-// ================= 5. API VE RENDER FONKSİYONLARI =================
-async function fetchInstructorData(token) {
-    try {
-        const response = await fetch("https://localhost:7007/api/teacher/teacher%20home%20page", {
-            method: "GET",
-            headers: { 
-                "Authorization": "Bearer " + token, 
-                "Content-Type": "application/json" 
-            }
-        });
-
-        if (response.status === 401) {
-=======
-    await fetchHomePageData(token);
-});
-
-// ================= API VE RENDER FONKSİYONLARI =================
-
-async function fetchHomePageData(token) {
-    try {
-        const dashResponse = await fetch("https://localhost:7007/api/teacher/dashboard", {
-            method: "GET",
-            headers: { 
-                "Authorization": "Bearer " + token, 
-                "Content-Type": "application/json" 
-            }
-        });
-        
-        if (dashResponse.status === 401) {
-            alert("Oturum süresi dolmuş.");
->>>>>>> Stashed changes
-            window.location.href = "login.html";
-            return;
-        }
-
-<<<<<<< Updated upstream
-        if (!response.ok) throw new Error("Veri çekilemedi.");
-        const data = await response.json();
-        renderDashboard(data);
-=======
-        if (dashResponse.ok) {
-            const dashData = await dashResponse.json();
-            renderDashboard(dashData);
-        }
-
-        const classesResponse = await fetch("https://localhost:7007/api/teacher/classes", {
-            method: "GET",
-            headers: { 
-                "Authorization": "Bearer " + token, 
-                "Content-Type": "application/json" 
-            }
-        });
-
-        if (classesResponse.ok) {
-            const classesData = await classesResponse.json();
-            renderClasses(classesData);
-        }
->>>>>>> Stashed changes
-
     } catch (error) {
-        console.error("API Bağlantı Hatası:", error);
+        console.error("Sınıf oluşturma hatası:", error);
+    }
+}
+
+async function createNewAssignment() {
+    const payload = {
+        classId: document.getElementById("assignClassSelect")?.value, // REVİZE: Seçilen sınıf ID'si eklendi
+        title: document.getElementById("assignTitle")?.value,
+        description: document.getElementById("assignDesc")?.value,
+        deadline: document.getElementById("assignDeadline")?.value,
+        minWordCount: parseInt(document.getElementById("assignMinWords")?.value) || 0,
+        maxWordCount: parseInt(document.getElementById("assignMaxWords")?.value) || 0,
+        grammarWeight: parseInt(document.getElementById("weightGrammar")?.value) || 0,
+        vocabWeight: parseInt(document.getElementById("weightVocab")?.value) || 0,
+        organizationWeight: parseInt(document.getElementById("weightOrg")?.value) || 0,
+        contentWeight: parseInt(document.getElementById("weightContent")?.value) || 0
+    };
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/assignment`, {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + globalToken, "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+            alert("Assignment successfully created!");
+            closeModal("createAssignmentModal");
+            fetchHomePageData();
+        } else {
+            alert("Failed to create assignment.");
+        }
+    } catch (error) {
+        console.error("Ödev hatası:", error);
+    }
+}
+
+async function sendUpdateAssignment() {
+    const assignmentId = document.getElementById("updateAssignId")?.value;
+    if (!assignmentId) return;
+
+    const payload = {
+        title: document.getElementById("updateAssignTitle")?.value,
+        description: document.getElementById("updateAssignDesc")?.value,
+        deadline: document.getElementById("updateAssignDeadline")?.value,
+        minWordCount: parseInt(document.getElementById("updateAssignMinWords")?.value) || 0,
+        maxWordCount: parseInt(document.getElementById("updateAssignMaxWords")?.value) || 0,
+        grammarWeight: parseInt(document.getElementById( "updateWeightGrammar")?.value) || 0,
+        vocabWeight: parseInt(document.getElementById("updateWeightVocab")?.value) || 0,
+        organizationWeight: parseInt(document.getElementById("updateWeightOrg")?.value) || 0,
+        contentWeight: parseInt(document.getElementById("updateWeightContent")?.value) || 0
+    };
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/assignment/${assignmentId}`, {
+            method: "PUT",
+            headers: { "Authorization": "Bearer " + globalToken, "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+            alert("Assignment successfully updated!");
+            closeModal("updateAssignmentModal");
+            fetchHomePageData();
+        }
+    } catch (error) {
+        console.error("Güncelleme hatası:", error);
+    }
+}
+
+async function deleteAssignment(assignmentId) {
+    if (!confirm('Are you sure you want to close/delete this assignment?')) return;
+    try {
+        const response = await fetch(`${API_BASE_URL}/assignment/${assignmentId}`, {
+            method: "DELETE",
+            headers: { "Authorization": "Bearer " + globalToken }
+        });
+        if (response.ok) {
+            alert("Assignment closed successfully.");
+            fetchHomePageData();
+        }
+    } catch (error) {
+        console.error("Silme hatası:", error);
     }
 }
 
 function renderDashboard(data) {
-    const sidebar = document.querySelector(".sidebar");
+    const activeContainer = document.getElementById("activeAssignmentsContainer");
+    const completedContainer = document.getElementById("completedAssignmentsContainer");
 
-    if (data.fullName) {
-        console.log("Hoş geldin, " + data.fullName);
-        // İleride UI'da bir yere isim yazdırmak istersen burayı doldurabilirsin
-    }
-    // Burada gelen data ile HTML'i manipüle eden kodların devam edebilir
-}
-=======
-    console.log("Dashboard Verileri Geldi:", data);
-}
+    if (!activeContainer || !completedContainer) return;
 
-function renderClasses(classesList) {
-    console.log("Sınıflar Geldi:", classesList);
-}
->>>>>>> Stashed changes
-const isLocalhost =
-    location.hostname === "localhost" ||
-    location.hostname === "127.0.0.1" ||
-    location.protocol === "file:";
+    activeContainer.innerHTML = "";
+    completedContainer.innerHTML = "";
+    activeAssignmentsGlobal = data.activeAssignments || [];
 
-const DEV_MODE = isLocalhost; // Macbook M3'ünde yereldeyken true döner
+    data.activeAssignments?.forEach(a => {
+        const deadlineDate = new Date(a.assignmentDeadline);
+        const formattedDeadline = deadlineDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
-console.log("DEV MODE:", DEV_MODE);
-
-document.addEventListener("DOMContentLoaded", async function () {
-
-    // ================= TAKVİM MANTIĞI =================
-    const calendar = document.querySelector(".calendar");
-    const monthYear = document.getElementById("monthYear");
-    const prevBtn = document.getElementById("prevMonth");
-    const nextBtn = document.getElementById("nextMonth");
-
-    let currentDate = new Date();
-
-    function renderCalendar() {
-        if(!calendar) return; 
-
-        const days = calendar.querySelectorAll(".day");
-        days.forEach(day => day.remove());
-
-        const year = currentDate.getFullYear();
-        const month = currentDate.getMonth();
-
-        const monthNames = [
-            "January","February","March","April",
-            "May","June","July","August",
-            "September","October","November","December"
-        ];
-
-        if(monthYear) monthYear.textContent = `${monthNames[month]} ${year}`;
-
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-        for (let i = 1; i <= daysInMonth; i++) {
-            const day = document.createElement("div");
-            day.classList.add("day");
-            day.textContent = i;
-            calendar.appendChild(day);
-        }
-    }
-
-    prevBtn?.addEventListener("click", () => {
-        currentDate.setMonth(currentDate.getMonth() - 1);
-        renderCalendar();
+        activeContainer.innerHTML += `
+            <div class="assignment">
+                <div>
+                    <strong>${a.assignmentTitle}</strong>
+                    <p>Due: ${formattedDeadline}</p>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="draft-btn" style="padding: 5px 10px; font-size: 13px;" 
+                            onclick="openUpdateModalWithData('${a.assignmentId}', '${a.assignmentTitle.replace(/'/g, "\\'")}', '${a.assignmentDescription?.replace(/'/g, "\\'") || ''}', '${a.assignmentDeadline}', ${a.minWordCount}, ${a.maxWordCount}, ${a.grammarWeight}, ${a.vocabWeight}, ${a.organizationWeight}, ${a.contentWeight})">
+                        ✏️ Update
+                    </button>
+                    <button class="draft-btn" style="padding: 5px 10px; font-size: 13px; color: #dc3545; border-color: #dc3545;" 
+                            onclick="deleteAssignment('${a.assignmentId}')">
+                        🛑 Close
+                    </button>
+                </div>
+            </div>`;
     });
 
-    nextBtn?.addEventListener("click", () => {
-        currentDate.setMonth(currentDate.getMonth() + 1);
-        renderCalendar();
+    data.completedAssignments?.forEach(a => {
+        completedContainer.innerHTML += `
+            <div class="completed">
+                <div>✅ ${a.assignmentTitle} – Completed</div>
+                <button class="grading-btn" onclick="window.location.href='blind-grading.html?assignmentId=${a.assignmentId}'">Start Grading</button>
+            </div>`;
     });
 
     renderCalendar();
+}
 
-    // ================= MODAL YÖNETİMİ =================
-    const classModal = document.getElementById("createClassModal");
-    const assignmentModal = document.getElementById("createAssignmentModal");
-    const updateModal = document.getElementById("updateAssignmentModal");
+function renderClasses(data) {
+    const container = document.getElementById("classListContainer") || document.getElementById("classList");
+    if (!container) return;
 
-    // Modal Açma
-    document.getElementById("openCreateClass")?.addEventListener("click", () => {
-        if(classModal) classModal.style.display = "flex";
-    });
+    container.innerHTML = ""; 
 
-    document.getElementById("openCreateAssignment")?.addEventListener("click", () => {
-        if(assignmentModal) assignmentModal.style.display = "flex";
-    });
-
-    // Modal Kapatma
-    document.getElementById("cancelModal")?.addEventListener("click", () => {
-        if(classModal) classModal.style.display = "none";
-    });
-
-    document.getElementById("cancelAssignmentModal")?.addEventListener("click", () => {
-        if(assignmentModal) assignmentModal.style.display = "none";
-    });
-
-    // Dışarı tıklayınca kapatma
-    window.addEventListener("click", function (e) {
-        if (e.target === classModal) classModal.style.display = "none";
-        if (e.target === assignmentModal) assignmentModal.style.display = "none";
-        if (e.target === updateModal) updateModal.style.display = "none";
-    });
-
-    // --- GRADING WEIGHTS (YÜZDE KONTROLÜ) MANTIĞI ---
-    const weightGrammar = document.getElementById("weightGrammar");
-    const weightVocab = document.getElementById("weightVocab");
-    const weightOrg = document.getElementById("weightOrg");
-    const weightContent = document.getElementById("weightContent");
-    const weightTotalDisplay = document.getElementById("weightTotalDisplay");
-    const weightErrorMessage = document.getElementById("weightErrorMessage");
-    const saveAssignmentBtn = document.getElementById("saveAssignmentBtn");
-
-    function calculateTotalWeight() {
-        if (!weightGrammar) return;
-        const g = parseInt(weightGrammar.value) || 0;
-        const v = parseInt(weightVocab.value) || 0;
-        const o = parseInt(weightOrg.value) || 0;
-        const c = parseInt(weightContent.value) || 0;
-        const total = g + v + o + c;
-
-        if(weightTotalDisplay) weightTotalDisplay.textContent = `Total: ${total}%`;
-
-        if (total === 100) {
-            if(weightTotalDisplay) weightTotalDisplay.style.color = "#1A1F51"; 
-            if(weightErrorMessage) weightErrorMessage.style.display = "none"; 
-            
-            if(saveAssignmentBtn) {
-                saveAssignmentBtn.disabled = false;
-                saveAssignmentBtn.style.opacity = "1";
-                saveAssignmentBtn.style.cursor = "pointer";
-            }
-        } else {
-            if(weightTotalDisplay) weightTotalDisplay.style.color = "red"; 
-            if(weightErrorMessage) weightErrorMessage.style.display = "block"; 
-            
-            if(saveAssignmentBtn) {
-                saveAssignmentBtn.disabled = true;
-                saveAssignmentBtn.style.opacity = "0.5";
-                saveAssignmentBtn.style.cursor = "not-allowed";
-            }
-        }
-    }
-
-    if (weightGrammar) {
-        [weightGrammar, weightVocab, weightOrg, weightContent].forEach(el => {
-            el.addEventListener("input", calculateTotalWeight);
+    if (data && data.length > 0) {
+        data.forEach(c => {
+            container.innerHTML += `
+                <div class="class-card" onclick="window.location.href='classdetail.html?classId=${c.classId}'" style="cursor: pointer;">
+                    <div>
+                        <strong>${c.className}</strong>
+                        <p>${c.cefrLevel ? 'Level: ' + c.cefrLevel : (c.semester || '')}</p> 
+                    </div>
+                    <span style="font-size: 13px; font-weight: bold; color: #52B6BD;">View ›</span>
+                </div>`;
         });
+    } else {
+        container.innerHTML = "<p style='padding: 15px; color: #666;'>No classes found.</p>";
+    }
+}
+
+// --- Takvim Mantığı (REVİZE EDİLDİ: Kayma Engellendi) ---
+function renderCalendar() {
+    if (!calendar) return;
+    calendar.innerHTML = ""; 
+
+    const daysHeader = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    daysHeader.forEach(day => {
+        const div = document.createElement("div");
+        div.classList.add("calendar-day-header");
+        div.textContent = day;
+        calendar.appendChild(div);
+    });
+
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    if(monthYear) monthYear.textContent = `${monthNames[month]} ${year}`;
+
+    const firstDayIndex = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < firstDayIndex; i++) {
+        const emptyDiv = document.createElement("div");
+        emptyDiv.classList.add("day", "empty");
+        calendar.appendChild(emptyDiv);
     }
 
-    // ================= AUTH + DATA LOAD =================
-    const token = localStorage.getItem("token");
-
-    if (!token && !DEV_MODE) {
-        alert("Oturum bulunamadı, lütfen giriş yapın.");
-        window.location.href = "login.html";
-        return;
-    }
-
-    if (DEV_MODE) {
-        console.log("DEV ortamı — backend çağrısı yapılmadı");
-        renderDashboard({ fullName: "Dev Instructor" });
-        return;
-    }
-
-    await fetchHomePageData(token);
-});
-
-// ================= API VE RENDER FONKSİYONLARI =================
-
-async function fetchHomePageData(token) {
-    try {
-        // Dashboard Verileri (Active & Completed Assignments)
-        const dashResponse = await fetch("https://localhost:7007/api/teacher/dashboard", {
-            method: "GET",
-            headers: { 
-                "Authorization": "Bearer " + token, 
-                "Content-Type": "application/json" 
-            }
-        });
+    for (let i = 1; i <= daysInMonth; i++) {
+        const day = document.createElement("div");
+        day.classList.add("day");
         
-        if (dashResponse.status === 401) {
-            alert("Oturum süresi dolmuş.");
-            window.location.href = "login.html";
-            return;
-        }
+        const dateNum = document.createElement("span");
+        dateNum.textContent = i;
+        dateNum.style.fontSize = "11px";
+        dateNum.style.fontWeight = "bold";
+        day.appendChild(dateNum);
 
-        if (dashResponse.ok) {
-            const dashData = await dashResponse.json();
-            renderDashboard(dashData);
-        }
-
-        // Sınıf Verileri (Sol Menü)
-        const classesResponse = await fetch("https://localhost:7007/api/teacher/classes", {
-            method: "GET",
-            headers: { 
-                "Authorization": "Bearer " + token, 
-                "Content-Type": "application/json" 
-            }
+        const dayAssignments = activeAssignmentsGlobal.filter(a => {
+            if (!a.assignmentDeadline) return false;
+            const deadline = new Date(a.assignmentDeadline);
+            return deadline.getFullYear() === year &&
+                   deadline.getMonth() === month &&
+                   deadline.getDate() === i;
         });
 
-        if (classesResponse.ok) {
-            const classesData = await classesResponse.json();
-            renderClasses(classesData);
+        dayAssignments.forEach(a => {
+            const badge = document.createElement("div");
+            badge.classList.add("calendar-assignment");
+            badge.textContent = a.assignmentTitle;
+            day.appendChild(badge);
+        });
+
+        calendar.appendChild(day);
+    }
+}
+
+// openModal, closeModal, resetForm, openUpdateModalWithData, initWeightCalculation, handleUnauthorized dokunulmadı...
+function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.style.display = "flex";
+        if (modalId.includes("Assignment")) initWeightCalculation(modal);
+    }
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) modal.style.display = "none";
+}
+
+function resetForm(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.querySelectorAll("input, textarea").forEach(input => input.value = "");
+    initWeightCalculation(modal); 
+}
+
+function openUpdateModalWithData(id, title, desc, deadline, minWords, maxWords, grammar, vocab, org, content) {
+    document.getElementById("updateAssignId").value = id;
+    document.getElementById("updateAssignTitle").value = title;
+    document.getElementById("updateAssignDesc").value = desc;
+    document.getElementById("updateAssignDeadline").value = deadline;
+    document.getElementById("updateAssignMinWords").value = minWords;
+    document.getElementById("updateAssignMaxWords").value = maxWords;
+    document.getElementById("updateWeightGrammar").value = grammar;
+    document.getElementById("updateWeightVocab").value = vocab;
+    document.getElementById("updateWeightOrg").value = org;
+    document.getElementById("updateWeightContent").value = content;
+    openModal("updateAssignmentModal");
+}
+
+function initWeightCalculation(modal) {
+    if (!modal) return;
+    const weightInputs = modal.querySelectorAll(".weight-input");
+    const isUpdate = modal.id === "updateAssignmentModal";
+    const totalDisplay = modal.querySelector(isUpdate ? "#updateWeightTotalDisplay" : "#weightTotalDisplay");
+    const errorMessage = modal.querySelector(isUpdate ? "#updateWeightErrorMessage" : "#weightErrorMessage");
+    const saveBtn = modal.querySelector(isUpdate ? "#updateAssignmentBtn" : "#saveAssignmentBtn");
+
+    function calculate() {
+        let total = 0;
+        weightInputs.forEach(input => total += (parseInt(input.value) || 0));
+        if (totalDisplay) totalDisplay.textContent = `Total: ${total}%`;
+        const isValid = total === 100;
+        if (totalDisplay) totalDisplay.style.color = isValid ? "#1A1F51" : "red";
+        if (errorMessage) errorMessage.style.display = isValid ? "none" : "block";
+        if (saveBtn) {
+            saveBtn.disabled = !isValid;
+            saveBtn.style.opacity = isValid ? "1" : "0.5";
+            saveBtn.style.cursor = isValid ? "pointer" : "not-allowed";
         }
-
-    } catch (error) {
-        console.error("API Bağlantı Hatası:", error);
     }
+    weightInputs.forEach(input => {
+        input.removeEventListener("input", calculate);
+        input.addEventListener("input", calculate);
+    });
+    calculate();
 }
 
-function renderDashboard(data) {
-    console.log("Dashboard Verileri Geldi:", data);
-    if (data.fullName) {
-        console.log("Hoş geldin, " + data.fullName);
-        // İleride UI'da bir yere isim yazdırmak istersen burayı doldurabilirsin
-    }
+function handleUnauthorized() {
+    alert("Oturum süreniz doldu.");
+    localStorage.removeItem("token");
+    window.location.href = "login.html";
 }
 
-function renderClasses(classesList) {
-    console.log("Sınıflar Geldi:", classesList);
-}
+const style = document.createElement('style');
+style.innerHTML = `
+.calendar-header { display: flex; justify-content: center; align-items: center; gap: 20px; width: 100%; margin-bottom: 10px; }
+#monthYear { margin: 0; text-align: center; min-width: 150px; font-weight: bold; }
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); width: 100%; border-top: 1px solid #eee; border-left: 1px solid #eee; background: #fff; }
+.calendar-day-header, .day { min-height: 65px; display: flex; flex-direction: column; align-items: center; border-right: 1px solid #eee; border-bottom: 1px solid #eee; padding: 4px; box-sizing: border-box; }
+.calendar-day-header { background-color: #f9f9f9; font-weight: bold; height: auto; min-height: 35px; justify-content: center; font-size: 12px; }
+.calendar-assignment { font-size: 9px; color: #fff; background-color: #52B6BD; padding: 2px; margin-top: 2px; border-radius: 3px; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.day.empty { background: #fafafa; }
+`;
+document.head.appendChild(style);
