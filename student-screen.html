@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal | IntelliRate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="student-screen.css">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg premium-nav">
+        <div class="container-fluid px-4">
+            <div class="navbar-brand d-flex align-items-center logo-group">
+                <img src="assets/images/logo.jpeg" alt="Logo" class="nav-logo-large">
+                <span class="brand-name-gradient">IntelliRate</span>
+                <div class="brand-v-divider"></div>
+                <span class="admin-badge">Student Portal</span>
+            </div>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <div class="institution-name-top">
+                    <i class="bi bi-mortarboard me-2"></i>
+                    <strong id="currentStudent">---</strong>
+                </div>
+                <div class="user-profile-circle clickable-profile" id="topProfileCircle" data-bs-toggle="modal" data-bs-target="#profileModal">--</div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard-wrapper">
+        <div class="container-fluid px-4 py-4">
+            <div class="row align-items-center mb-5">
+                <div class="col-md-8">
+                    <h1 class="welcome-text" id="pageTitle">Student Portal</h1>
+                    <p class="subtitle-text" id="pageSubtitle">Academic workspace management.</p>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-5" id="navCardsContainer" style="display: none;">
+                <div class="col-md-4">
+                    <div class="glass-card stat-card-main clickable-card active-card" id="navHome">
+                        <div class="stat-header">
+                            <span class="stat-label">My Class</span>
+                            <div class="stat-icon-box turquoise"><i class="bi bi-house-door"></i></div>
+                        </div>
+                        <div class="stat-number" id="cardClassName">---</div>
+                        <div class="stat-footer text-success"><i class="bi bi-check-circle me-1"></i> <span>Active Term</span></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-card stat-card-main clickable-card" id="navAssignments">
+                        <div class="stat-header">
+                            <span class="stat-label">Assignments</span>
+                            <div class="stat-icon-box navy"><i class="bi bi-journal-text"></i></div>
+                        </div>
+                        <div class="stat-number" id="cardPendingCount">0 Pending</div>
+                        <div class="stat-footer text-primary"><i class="bi bi-calendar-event me-1"></i> <span id="cardNextDue">No Due Dates</span></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-card stat-card-main clickable-card" id="navGrades">
+                        <div class="stat-header">
+                            <span class="stat-label">Performance</span>
+                            <div class="stat-icon-box purple"><i class="bi bi-bar-chart"></i></div>
+                        </div>
+                        <div class="stat-number">My Grades</div>
+                        <div class="stat-footer text-muted"><i class="bi bi-graph-up me-1"></i> <span>View Feedback</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card table-section" id="mainContentArea" style="min-height: 400px;"></div>
+        </div>
+    </main>
+
+    <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content auth-modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title w-100 text-center brand-name-gradient">Account Settings</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="text-center mb-4">
+                        <div class="user-profile-circle mx-auto mb-2" id="modalProfileCircle" style="width: 65px; height: 65px; font-size: 22px;">--</div>
+                        <h6 class="fw-bold mb-0" id="modalStudentName">Student Name</h6>
+                        <small class="text-muted" id="modalStudentEmail">student@institution.edu.tr</small>
+                    </div>
+                    <hr class="mb-4" style="border-color: var(--divider-gray);">
+                    <form id="securityForm">
+                        <h6 class="fw-bold mb-3" style="color: var(--deep-blue);"><i class="bi bi-shield-lock me-2"></i>Change Password</h6>
+                        <div class="alert alert-success d-none py-2 px-3 small fw-bold mb-3" id="passwordSuccessMsg"></div>
+                        <div class="mb-3"><input type="password" id="currentPwd" class="form-control modal-input" placeholder="Current Password" required></div>
+                        <div class="mb-3"><input type="password" id="newPwd" class="form-control modal-input" placeholder="New Password" required></div>
+                        <div class="mb-3"><input type="password" id="confirmPwd" class="form-control modal-input" placeholder="Confirm New Password" required></div>
+                        <div class="password-requirements mb-4">
+                            <ul class="list-unstyled small text-muted mb-0" style="font-size: 12px;">
+                                <li id="req-length"><i class="bi bi-circle me-1"></i> At least 8 characters</li>
+                                <li id="req-cases"><i class="bi bi-circle me-1"></i> One uppercase & one lowercase letter</li>
+                                <li id="req-number"><i class="bi bi-circle me-1"></i> At least one number</li>
+                                <li id="req-special"><i class="bi bi-circle me-1"></i> At least one special character</li>
+                            </ul>
+                        </div>
+                        <button type="submit" class="btn-auth w-100" id="updatePwdBtn" disabled>Update Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="student-screen.js"></script>
+</body>
+</html>
