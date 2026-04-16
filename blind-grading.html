@@ -173,7 +173,6 @@
                         <th>Student</th>
                         <th>Submission Date</th>
                         <th>AI Score</th>
-                        <th>Status</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -182,21 +181,18 @@
                         <td><span class="anon-id">#8492A</span></td>
                         <td>16 Dec, 14:30</td>
                         <td><strong>88%</strong></td>
-                        <td><span class="status-badge status-pending">Pending</span></td>
                         <td><button class="evaluate-btn open-eval-modal">Evaluate</button></td>
                     </tr>
                     <tr>
                         <td><span class="anon-id">#4419X</span></td>
                         <td>17 Dec, 09:15</td>
                         <td><strong>75%</strong></td>
-                        <td><span class="status-badge status-pending">Pending</span></td>
                         <td><button class="evaluate-btn open-eval-modal">Evaluate</button></td>
                     </tr>
                     <tr>
                         <td><span class="anon-id">#9920C</span></td>
                         <td>15 Dec, 22:10</td>
                         <td><strong>92%</strong></td>
-                        <td><span class="status-badge status-graded">Graded (95%)</span></td>
                         <td><button class="draft-btn open-eval-modal">Review</button></td>
                     </tr>
                 </tbody>
@@ -253,9 +249,7 @@
         const evalModal = document.getElementById("evaluationModal");
         const cancelEvalBtn = document.getElementById("cancelEvalModal");
         
-        // Tablodaki tüm "Evaluate" butonlarını seç
-        const evaluateButtons = document.querySelectorAll(".open-eval-modal");
-
+       
         // Her bir butona tıklama olayı ekle
         evaluateButtons.forEach(btn => {
             btn.addEventListener("click", () => {
