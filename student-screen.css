@@ -1,0 +1,134 @@
+:root {
+    --primary-turquoise: rgb(100, 199, 203);
+    --deep-blue: rgb(36, 44, 123);
+    --bg-main: #f0f2f5;
+    --card-shadow: 0 10px 30px rgba(36, 44, 123, 0.08);
+    --divider-gray: #e2e8f0;
+}
+
+body {
+    background: radial-gradient(circle at top right, rgba(100, 199, 203, 0.08), transparent),
+                radial-gradient(circle at bottom left, rgba(36, 44, 123, 0.05), var(--bg-main));
+    font-family: 'Inter', sans-serif;
+    color: #334155;
+    min-height: 100vh;
+}
+
+.premium-nav { background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.04); height: 85px; display: flex; align-items: center; }
+.nav-logo-large { height: 55px; width: auto; margin-right: 18px; border-radius: 10px; }
+.brand-name-gradient {
+    font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 26px;
+    background: linear-gradient(135deg, var(--deep-blue) 0%, var(--primary-turquoise) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.brand-v-divider { height: 28px; width: 2px; background-color: var(--divider-gray); margin: 0 20px; }
+.admin-badge { font-size: 14px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.institution-name-top { background: #f8fafc; padding: 8px 18px; border-radius: 50px; font-size: 13px; color: var(--deep-blue); border: 1px solid #e2e8f0; }
+.user-profile-circle {
+    width: 40px; height: 40px; background: linear-gradient(135deg, var(--deep-blue), var(--primary-turquoise));
+    color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700;
+}
+
+.welcome-text { font-family: 'Outfit'; font-weight: 800; color: var(--deep-blue); font-size: 32px; }
+.glass-card { background: white; border-radius: 24px; padding: 25px; box-shadow: var(--card-shadow); border: 1px solid rgba(255,255,255,0.3); }
+
+.stat-card-main { cursor: pointer; transition: 0.3s; border: 2px solid transparent; }
+.active-card { border-color: var(--primary-turquoise); background: rgba(100, 199, 203, 0.03); }
+
+.stat-icon-box { width: 45px; height: 45px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.stat-icon-box.turquoise { background: rgba(100, 199, 203, 0.15); color: var(--primary-turquoise); }
+.stat-icon-box.navy { background: rgba(36, 44, 123, 0.1); color: var(--deep-blue); }
+.stat-icon-box.purple { background: rgba(147, 51, 234, 0.1); color: #9333ea; }
+
+.stat-number { font-size: 32px; font-weight: 800; color: var(--deep-blue); font-family: 'Outfit'; margin: 10px 0; }
+
+/* === BUTON DÜZENLEMESİ: BOYUTLARI EŞİTLEDİM === */
+.btn-primary-gradient, .btn-auth, .btn-edit-brand, .write-assignment-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 170px; /* Genişlikler eşitlendi */
+    height: 45px;      /* Yükseklikler eşitlendi */
+    border-radius: 12px !important; /* Kavisler eşitlendi */
+    font-weight: 700 !important;
+    font-size: 14px !important;
+    padding: 0 20px !important;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+/* Start Writing & Auth Butonları */
+.btn-primary-gradient, .btn-auth, .write-assignment-btn {
+    background: linear-gradient(135deg, var(--deep-blue), var(--primary-turquoise)) !important;
+    color: white !important;
+    box-shadow: 0 8px 15px rgba(100, 199, 203, 0.2);
+}
+
+.btn-primary-gradient:hover, .btn-auth:hover, .write-assignment-btn:hover {
+    transform: translateY(-2px);
+    opacity: 0.95;
+    box-shadow: 0 12px 20px rgba(100, 199, 203, 0.3);
+}
+
+/* Edit Submission Butonu */
+.btn-edit-brand {
+    background-color: white !important;
+    color: var(--deep-blue) !important;
+    border: 2px solid var(--primary-turquoise) !important; /* Belirgin çerçeve */
+}
+
+.btn-edit-brand:hover {
+    background-color: rgba(100, 199, 203, 0.1) !important;
+    border-color: var(--deep-blue) !important;
+}
+
+/* TABLO AYARLARI */
+.premium-table th { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; padding: 15px; border-bottom: 2px solid #f1f5f9; }
+.premium-table td { padding: 18px 15px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+
+/* DİĞER STİLLER (DOKUNULMADI) */
+.modal-input { border-radius: 12px !important; background-color: #f8fafc !important; border: 1.5px solid #e2e8f0 !important; padding: 12px !important; }
+.auth-modal-content { border-radius: 24px; border: none; box-shadow: 0 30px 60px rgba(36, 44, 123, 0.2); }
+.clickable-profile { cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+.clickable-profile:hover { transform: scale(1.05); box-shadow: 0 5px 15px rgba(36, 44, 123, 0.2); }
+.assignment-req-card { background: #f8fafc; border-radius: 16px; padding: 20px; border: 1px solid var(--divider-gray); height: 100%; }
+.req-label { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
+.req-value { font-size: 14px; font-weight: 600; color: var(--deep-blue); margin-bottom: 15px; }
+.weight-box { background: white; padding: 10px; border-radius: 10px; text-align: center; border: 1px solid #e2e8f0; }
+.student-textarea { width: 100%; min-height: 400px; border-radius: 16px; padding: 20px; border: 2px solid #e2e8f0; background: #fafbfc; font-size: 15px; line-height: 1.6; color: #334155; resize: none; transition: 0.3s; }
+.student-textarea:focus { outline: none; border-color: var(--primary-turquoise); background: white; box-shadow: 0 0 0 4px rgba(100, 199, 203, 0.1); }
+.word-counter-box { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; background: #f1f5f9; border-radius: 12px; margin-top: 15px; font-weight: 600; }
+.word-count-valid { color: #16a34a; }
+.word-count-invalid { color: #dc2626; }
+.password-requirements ul li { transition: color 0.3s ease; margin-bottom: 4px; }
+.password-requirements ul li.valid { color: #16a34a !important; }
+.password-requirements ul li.valid i::before { content: "\F26A"; }
+.alert-success { background-color: #dcfce7; border-color: #bbf7d0; color: #166534; border-radius: 10px; }
+.feedback-card { background: #f8fafc; border-radius: 16px; padding: 24px; border: 1px solid #e2e8f0; height: 100%; }
+.score-circle { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--deep-blue), var(--primary-turquoise)); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Outfit', sans-serif; margin: 0 auto 20px; box-shadow: 0 10px 20px rgba(100, 199, 203, 0.3); }
+.score-circle .score-val { font-size: 28px; font-weight: 800; line-height: 1; }
+.score-circle .score-max { font-size: 12px; font-weight: 600; opacity: 0.8; }
+.avg-badge { background: white; padding: 8px 16px; border-radius: 50px; font-size: 12px; font-weight: 700; color: #64748b; border: 1px solid #e2e8f0; display: inline-block; margin-bottom: 20px; }
+.feedback-text-box { background: white; padding: 15px; border-radius: 12px; border-left: 4px solid var(--primary-turquoise); font-size: 14px; color: #334155; line-height: 1.6; }
+.student-submission-read { background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 25px; font-size: 15px; line-height: 1.8; color: #334155; min-height: 400px; white-space: pre-wrap; }
+
+/* RESPONSIVE */
+.premium-nav { height: auto !important; min-height: 85px; padding: 12px 0; }
+.premium-table td, .premium-table th { white-space: nowrap; }
+@media (max-width: 768px) {
+    .nav-logo-large { height: 40px; margin-right: 10px; }
+    .brand-name-gradient { font-size: 20px; }
+    .brand-v-divider, .admin-badge, .institution-name-top { display: none !important; }
+    .welcome-text { font-size: 24px; line-height: 1.2; margin-bottom: 5px; }
+    .subtitle-text { font-size: 14px; }
+    .dashboard-wrapper .container-fluid { padding-left: 15px !important; padding-right: 15px !important; }
+    .glass-card { padding: 15px; }
+    .stat-number { font-size: 26px; }
+    .student-textarea { min-height: 250px; }
+    .score-circle { width: 70px; height: 70px; }
+    .score-circle .score-val { font-size: 24px; }
+    .weight-box { padding: 8px 4px; font-size: 13px; }
+}
