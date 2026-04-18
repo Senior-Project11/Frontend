@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IntelliRate | Instructor Home</title>
     <link rel="stylesheet" href="instructorhomepage.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -19,35 +20,22 @@
 
     <aside class="sidebar">
         <div class="profile-circle"></div>
-        <input type="text" placeholder="Search classes" class="search-input">
+        <input type="text" placeholder="Search classes" class="search-input" id="classSearch">
 
         <div class="classes-header">
             <h3>My Classes</h3>
             <button class="create-btn" id="openCreateClass">+ Create</button>
         </div>
 
-        <div class="class-card" onclick="window.location.href='classdetail.html'" style="cursor: pointer;">
-            <div>
-                <strong>ENG 102 </strong>
-                <p>Fall 2026</p>
+        <div id="classListContainer">
+            <div id="classList">
+                <p style="padding: 10px; font-size: 13px; color: #666;">Loading classes...</p>
             </div>
-            <span style="font-size: 13px; font-weight: bold; color: #52B6BD;">View ›</span>
-        </div>
-
-        <div class="class-card" onclick="window.location.href='classdetail.html'" style="cursor: pointer;">
-            <div>
-                <strong>ADV 301 </strong>
-                <p>Fall 2026</p>
+            
+            <div class="class-card" onclick="window.location.href='classdetail.html?id=ENG102'" style="cursor: pointer;">
+                <div><strong>ENG 102</strong><p>Fall 2026</p></div>
+                <span style="font-size: 13px; font-weight: bold; color: #52B6BD;">View ›</span>
             </div>
-            <span style="font-size: 13px; font-weight: bold; color: #52B6BD;">View ›</span>
-        </div>
-
-        <div class="class-card" onclick="window.location.href='classdetail.html'" style="cursor: pointer;">
-            <div>
-                <strong>PREP 201 </strong>
-                <p>Fall 2026</p>
-            </div>
-            <span style="font-size: 13px; font-weight: bold; color: #52B6BD;">View ›</span>
         </div>
     </aside>
 
@@ -57,39 +45,12 @@
                 <h2>Active Assignments</h2>
                 <button class="create-btn" id="openCreateAssignment">+ Create</button>
             </div>
-            
-            <div class="assignment">
-                <div>
-                    <strong>ENG 102 Assignment 2</strong>
-                    <p>Due: 15 Jan</p>
-                </div>
-                <div style="display: flex; gap: 10px;">
-                    <button class="draft-btn" style="padding: 5px 10px; font-size: 13px;" onclick="document.getElementById('updateAssignmentModal').style.display='flex';">✏️ Update</button>
-                    <button class="draft-btn" style="padding: 5px 10px; font-size: 13px; color: #dc3545; border-color: #dc3545;" onclick="confirm('Are you sure you want to close this assignment early?')">🛑 Close</button>
-                </div>
-            </div>
-    
-            <div class="assignment">
-                <div>
-                    <strong>PREP 201 Assignment 1</strong>
-                    <p>Due: 18 Dec</p>
-                </div>
-<<<<<<< Updated upstream
-            </div>
+            <div id="activeAssignmentsContainer"></div>
         </section>
 
         <section class="card">
             <h2>Completed Assignments</h2>
-            <div class="completed">
-                <div>✅ ADV 301 Assignment 1 – Completed</div>
-                <button class="grading-btn" onclick="window.location.href='blind-grading.html'">Start Grading</button>
-=======
-                <div style="display: flex; gap: 10px;">
-                    <button class="draft-btn" style="padding: 5px 10px; font-size: 13px;" onclick="document.getElementById('updateAssignmentModal').style.display='flex';">✏️ Update</button>
-                    <button class="draft-btn" style="padding: 5px 10px; font-size: 13px; color: #dc3545; border-color: #dc3545;" onclick="confirm('Are you sure you want to close this assignment early?')">🛑 Close</button>
-                </div>
->>>>>>> Stashed changes
-            </div>
+            <div id="completedAssignmentsContainer"></div>
         </section>
     </main>
 
@@ -102,22 +63,8 @@
                 <button class="nav-btn" id="nextMonth">›</button>
             </div>
             
-            <div class="calendar">
-                <div>Sun</div>
-                <div>Mon</div>
-                <div>Tue</div>
-                <div>Wed</div>
-                <div>Thu</div>
-                <div>Fri</div>
-                <div>Sat</div>
-            </div>
-
-            <div class="notification danger">
-                📌 ADV 301 Assignment due today
-            </div>
-
-            <div class="notification success">
-                ✅ PREP 201 – Everyone submitted
+            <div class="calendar" id="calendarGrid">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
             </div>
         </div>
     </aside>
@@ -128,42 +75,38 @@
         <h2>Create a New Class</h2>
         <div class="form-group">
             <label>Class Name</label>
-            <input type="text" placeholder="Enter the course name">
+            <input type="text" id="className" placeholder="Enter the course name">
         </div>
         <div class="form-row">
             <div class="form-group">
                 <label>Enrollment Code</label>
-                <input type="text" placeholder="*password*">
+                <input type="text" id="classCode" placeholder="*password*">
             </div>
             <div class="form-group">
                 <label>CEFR Level</label>
-                <input type="text" placeholder="e.g. B2">
+                <input type="text" id="classLevel" placeholder="e.g. B2">
             </div>
         </div>
         <div class="modal-buttons">
             <button id="cancelModal" class="cancel-btn">Cancel</button>
-            <button class="save-btn">Save Class</button>
-            </div>
+            <button id="saveClassBtn" class="save-btn">Save Class</button>
+        </div>
     </div>
 </div>
 
 <div id="createAssignmentModal" class="modal-overlay">
     <div class="modal-box large-modal">
         <h2>Create a New Assignment Package</h2>
-        
         <div class="form-group" style="margin-bottom: 20px;">
             <label>Assignment Title</label>
-            <input type="text" placeholder="Enter the assignment title">
+            <input type="text" id="assignTitle" placeholder="Enter the assignment title">
         </div>
-
         <div class="form-row" style="align-items: flex-start; gap: 30px;">
-            
             <div style="flex: 2; display: flex; flex-direction: column; gap: 25px;">
                 <div class="form-group">
                     <label>Assignment Description</label>
-                    <textarea rows="6" placeholder="Write assignment description..."></textarea>
+                    <textarea rows="6" id="assignDesc" placeholder="Write assignment description..."></textarea>
                 </div>
-                
                 <div class="form-group">
                     <label>Grading Weights (%)</label>
                     <div class="weight-grid">
@@ -184,110 +127,98 @@
                             <input type="number" id="weightContent" class="weight-input" placeholder="0" min="0" max="100">
                         </div>
                     </div>
-                    
                     <div class="weight-status" style="margin-top: 10px;">
                         <strong id="weightTotalDisplay" style="color: #1A1F51; font-size: 14px;">Total: 0%</strong>
-                        <p id="weightErrorMessage" style="color: red; font-size: 12px; margin-top: 5px;">
+                        <p id="weightErrorMessage" style="color: red; font-size: 12px; margin-top: 5px; display: none;">
                             The total weight must be exactly 100%!
                         </p>
                     </div>
                 </div>
             </div>
-            
             <div style="flex: 1; display: flex; flex-direction: column; gap: 25px;">
                 <div class="form-group">
                     <label>Deadline (Date & Time)</label>
-                    <input type="datetime-local" style="cursor: pointer;">
+                    <input type="datetime-local" id="assignDeadline" style="cursor: pointer;">
                 </div>
-
                 <div class="form-group">
                     <label>Word Count</label>
                     <div style="display:flex; gap:10px;">
-                        <input type="number" placeholder="Min">
-                        <input type="number" placeholder="Max">
+                        <input type="number" id="assignMinWords" placeholder="Min">
+                        <input type="number" id="assignMaxWords" placeholder="Max">
                     </div>
-                </div>
-                
-                <div class="form-group">
-                    <label>CEFR Level</label>
-                    <input type="text" placeholder="e.g. B2">
                 </div>
             </div>
         </div>
-        
         <div class="modal-buttons" style="margin-top: 30px;">
             <button id="cancelAssignmentModal" class="cancel-btn">Cancel</button>
             <button id="saveAssignmentBtn" class="save-btn" disabled style="opacity: 0.5; cursor: not-allowed;">Save Assignment</button>
         </div>
     </div>
 </div>
+
 <div id="updateAssignmentModal" class="modal-overlay">
     <div class="modal-box large-modal">
         <h2>Update Assignment Package</h2>
-        
+        <input type="hidden" id="updateAssignId">
         <div class="form-group" style="margin-bottom: 20px;">
             <label>Assignment Title</label>
-            <input type="text" value="ENG 102 Assignment 2">
+            <input type="text" id="updateAssignTitle">
         </div>
-
         <div class="form-row" style="align-items: flex-start; gap: 30px;">
-            
             <div style="flex: 2; display: flex; flex-direction: column; gap: 25px;">
                 <div class="form-group">
                     <label>Assignment Description</label>
-                    <textarea rows="6">Please write an essay about the impacts of global warming...</textarea>
+                    <textarea rows="6" id="updateAssignDesc"></textarea>
                 </div>
-                
                 <div class="form-group">
                     <label>Grading Weights (%)</label>
                     <div class="weight-grid">
                         <div class="weight-item">
                             <span class="weight-label">Grammar</span>
-                            <input type="number" class="weight-input" value="25" min="0" max="100">
+                            <input type="number" id="updateWeightGrammar" class="weight-input" min="0" max="100">
                         </div>
                         <div class="weight-item">
                             <span class="weight-label">Vocabulary</span>
-                            <input type="number" class="weight-input" value="25" min="0" max="100">
+                            <input type="number" id="updateWeightVocab" class="weight-input" min="0" max="100">
                         </div>
                         <div class="weight-item">
                             <span class="weight-label">Organization</span>
-                            <input type="number" class="weight-input" value="25" min="0" max="100">
+                            <input type="number" id="updateWeightOrg" class="weight-input" min="0" max="100">
                         </div>
                         <div class="weight-item">
                             <span class="weight-label">Content</span>
-                            <input type="number" class="weight-input" value="25" min="0" max="100">
+                            <input type="number" id="updateWeightContent" class="weight-input" min="0" max="100">
                         </div>
+                    </div>
+                    <div class="weight-status" style="margin-top: 10px;">
+                        <strong id="updateWeightTotalDisplay" style="color: #1A1F51; font-size: 14px;">Total: 0%</strong>
+                        <p id="updateWeightErrorMessage" style="color: red; font-size: 12px; margin-top: 5px; display: none;">
+                            The total weight must be exactly 100%!
+                        </p>
                     </div>
                 </div>
             </div>
-            
             <div style="flex: 1; display: flex; flex-direction: column; gap: 25px;">
                 <div class="form-group">
                     <label>Deadline (Date & Time)</label>
-                    <input type="datetime-local" style="cursor: pointer;">
+                    <input type="datetime-local" id="updateAssignDeadline" style="cursor: pointer;">
                 </div>
-
                 <div class="form-group">
                     <label>Word Count</label>
                     <div style="display:flex; gap:10px;">
-                        <input type="number" value="300">
-                        <input type="number" value="500">
+                        <input type="number" id="updateAssignMinWords" placeholder="Min">
+                        <input type="number" id="updateAssignMaxWords" placeholder="Max">
                     </div>
-                </div>
-                
-                <div class="form-group">
-                    <label>CEFR Level</label>
-                    <input type="text" value="B2">
                 </div>
             </div>
         </div>
-        
         <div class="modal-buttons" style="margin-top: 30px;">
             <button class="cancel-btn" onclick="document.getElementById('updateAssignmentModal').style.display='none'">Cancel</button>
-            <button class="save-btn">Update Assignment</button>
+            <button id="updateAssignmentBtn" class="save-btn" disabled style="opacity: 0.5; cursor: not-allowed;">Update Assignment</button>
         </div>
     </div>
 </div>
+
 <script src="instructorhomepage.js"></script>
 </body>
 </html>

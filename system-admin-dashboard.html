@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntelliRate | System Admin Panel</title>
+    <link rel="stylesheet" href="instructorhomepage.css">
+    <link rel="stylesheet" href="system-admin.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="logo">
+        <img src="assets/images/logo.png" alt="IntelliRate Logo" class="logo-img">
+        <span class="logo-text">IntelliRate <small>Global Admin</small></span>
+    </div>
+</header>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="profile-circle"></div>
+        <div class="menu-item active" onclick="showSection('dashboard')">📊 Dashboard</div>
+        <div class="menu-item" onclick="showSection('institutions')">🏢 Institutions</div>
+        <div class="menu-item" onclick="showSection('admins')">👨‍💼 Inst. Admins</div>
+        <div class="menu-item" onclick="showSection('users')">👥 All Users</div>
+    </aside>
+
+    <main class="content">
+        
+        <div id="section-dashboard" class="admin-section">
+            <h2 style="margin-bottom: 25px;">Global System Overview</h2>
+            
+            <div class="stat-grid">
+                <div class="admin-card">
+                    <h3>Total Institutions</h3>
+                    <div class="value" id="totalInstitutions">0</div>
+                </div>
+                <div class="admin-card">
+                    <h3>Total Users</h3>
+                    <div class="value" id="totalUsers">0</div>
+                </div>
+            </div>
+        
+            <div class="dashboard-row" style="margin-top: 25px;">
+                <section class="card">
+                    <h2 style="margin-bottom: 20px;">⚡ Quick Management Actions</h2>
+                    <div class="quick-action-grid">
+                        <div class="action-item" onclick="showSection('institutions')">
+                            <span class="icon">🏢</span>
+                            <div>
+                                <strong>Add New Institution</strong>
+                                <p>Register and manage school entities</p>
+                            </div>
+                        </div>
+                        <div class="action-item" onclick="showSection('admins')">
+                            <span class="icon">👨‍💼</span>
+                            <div>
+                                <strong>Invite Inst. Admin</strong>
+                                <p>Delegate management to school officials</p>
+                            </div>
+                        </div>
+                        <div class="action-item" onclick="exportToExcel('userTable')">
+                            <span class="icon">📊</span>
+                            <div>
+                                <strong>Export Global Reports</strong>
+                                <p>Download comprehensive user data as Excel</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div id="section-institutions" class="admin-section" style="display:none;">
+            <section class="card">
+                <div class="section-header">
+                    <h2>Manage Institutions</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="excel-btn" onclick="exportToExcel('instTable')">📊 Export Excel</button>
+                        <button class="create-btn" id="openAddInstModal">+ Add Institution</button>
+                    </div>
+                </div>
+                <div class="filter-bar">
+                    <input type="text" placeholder="Search institution..." onkeyup="filterTable(this, 'instTable')">
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table" id="instTable">
+                        <thead>
+                            <tr><th>Name</th><th>Created Date</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>METU University</td><td>2026-01-15</td>
+                                <td><button class="draft-btn" style="color:blue;">Update</button> <button class="draft-btn" style="color:red;">Delete</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <div id="section-users" class="admin-section" style="display:none;">
+            <section class="card">
+                <div class="section-header">
+                    <h2>All Users Management</h2>
+                    <button class="excel-btn" onclick="exportToExcel('userTable')">📊 Export Users</button>
+                </div>
+                <div class="filter-bar">
+                    <input type="text" placeholder="Search by name/email..." onkeyup="filterTable(this, 'userTable')">
+                    <select id="filterInst"><option value="">All Institutions</option></select>
+                    <select id="filterRole"><option value="">All Roles</option></select>
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table" id="userTable">
+                        <thead>
+                            <tr><th>Name</th><th>Email</th><th>Inst.</th><th>Role</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>John Doe</td><td>john@metu.edu</td><td>METU</td><td>Instructor</td><td><button class="draft-btn" style="color:red;">Delete</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <button class="draft-btn">Prev</button><span>Page 1 of 1</span><button class="draft-btn">Next</button>
+                </div>
+            </section>
+        </div>
+
+        <div id="section-admins" class="admin-section" style="display:none;">
+            <section class="card">
+                <div class="section-header">
+                    <h2>Institution Admins</h2>
+                    <button class="create-btn" id="openInviteAdminModal">+ Invite Admin</button>
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table" id="adminTable">
+                        <thead>
+                            <tr><th>Name</th><th>Email</th><th>Institution</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Ayşe Yılmaz</td><td>ayse@admin.com</td><td>METU</td><td><button class="draft-btn" style="color:red;">Delete</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+    </main>
+</div>
+
+<div id="addInstModal" class="modal-overlay">
+    <div class="modal-box">
+        <h2>Add New Institution</h2>
+        <div class="form-group"><label>Institution Name</label><input type="text" id="newInstName"></div>
+        <div class="modal-buttons">
+            <button class="cancel-btn">Cancel</button>
+            <button class="save-btn">Save Institution</button>
+        </div>
+    </div>
+</div>
+
+<script src="system-admin.js"></script>
+</body>
+</html>
