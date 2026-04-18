@@ -132,3 +132,16 @@ body {
     .score-circle .score-val { font-size: 24px; }
     .weight-box { padding: 8px 4px; font-size: 13px; }
 }
+/* --- FEEDBACK EKRANI KUTU BOYU EŞİTLEME --- */
+/* Sütunları dikey esnek yapıya çeviriyoruz */
+.row.flex-md-row-reverse > .col-md-4,
+.row.flex-md-row-reverse > .col-md-8 {
+    display: flex;
+    flex-direction: column;
+}
+
+/* İçerdeki beyaz kutulara 'kalan tüm boşluğu doldur' emri veriyoruz */
+.feedback-card, 
+.student-submission-read {
+    flex-grow: 1;
+}
