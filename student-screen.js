@@ -41,12 +41,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // --- 1. INIT APP (GET: /student home page) ---
+    // --- 1. INIT APP (GET: /student-home-page) ---
     // Sisteme ilk girildiğinde öğrenci verilerini çeker
     async function initApp() {
         contentArea.innerHTML = `<div class="text-center py-5"><div class="spinner-border text-primary"></div><p class="mt-2 text-muted">Sistem yükleniyor...</p></div>`;
         
-        const homeData = await apiFetch('/student home page');
+        const homeData = await apiFetch('/student-home-page');
 
         if (homeData) {
             appState.student.name = homeData.studentName || appState.student.name;
@@ -352,8 +352,6 @@ document.addEventListener("DOMContentLoaded", () => {
         securityForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             
-            
-
             successMsg.classList.remove('d-none');
             securityForm.reset();
             validatePassword();
@@ -371,6 +369,19 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById(id).classList.add('active-card');
     }
 
+    // --- LOGOUT İŞLEMİ ---
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            // LocalStorage'daki yetki token'ını temizle
+            localStorage.removeItem('token');
+            // Giriş sayfasına yönlendir (Eğer projedeki login sayfası farklıysa 'index.html' kısmını değiştirebilirsin)
+            window.location.href = 'log.html'; 
+        });
+    }
+
     // Sistemi başlat
     initApp();
 });
+
+
