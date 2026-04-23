@@ -1,0 +1,108 @@
+:root {
+    --primary-turquoise: rgb(100, 199, 203);
+    --deep-blue: rgb(36, 44, 123);
+    --bg-main: #f0f2f5;
+    --card-shadow: 0 10px 30px rgba(36, 44, 123, 0.08);
+    --divider-gray: #e2e8f0; /* Dik çizgi için yeni yumuşak renk [cite: 2026-02-28] */
+}
+
+body {
+    background: radial-gradient(circle at top right, rgba(100, 199, 203, 0.08), transparent),
+                radial-gradient(circle at bottom left, rgba(36, 44, 123, 0.05), var(--bg-main));
+    font-family: 'Inter', sans-serif;
+    color: #334155;
+    min-height: 100vh;
+}
+
+/* Navbar & Hizalama Düzenlemeleri [cite: 2026-02-28] */
+.premium-nav { 
+    background: white; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.04); 
+    height: 85px; 
+    display: flex; 
+    align-items: center; 
+}
+
+.logo-group {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+.nav-logo-large { 
+    height: 55px; 
+    width: auto; 
+    margin-right: 18px; 
+    border-radius: 10px; 
+}
+
+.brand-name-gradient {
+    font-family: 'Outfit', sans-serif; 
+    font-weight: 800; 
+    font-size: 26px;
+    background: linear-gradient(135deg, var(--deep-blue) 0%, var(--primary-turquoise) 100%);
+    -webkit-background-clip: text; 
+    -webkit-text-fill-color: transparent; 
+    background-clip: text;
+    line-height: 1; /* Hizalama için önemli [cite: 2026-02-28] */
+}
+
+/* Dik Çizgi: Daha profesyonel ve ince [cite: 2026-02-28] */
+.brand-v-divider {
+    height: 28px;
+    width: 2px;
+    background-color: var(--divider-gray);
+    margin: 0 20px;
+    align-self: center;
+}
+
+.admin-badge { 
+    font-family: 'Inter', sans-serif;
+    font-size: 14px; 
+    font-weight: 600; 
+    color: #64748b; 
+    text-transform: uppercase; 
+    letter-spacing: 0.5px;
+    margin-top: 2px; /* Font farkından doğan kayma düzeltildi [cite: 2026-02-28] */
+}
+
+/* Dashboard Geri Kalanı */
+.institution-name-top { background: #f8fafc; padding: 8px 18px; border-radius: 50px; font-size: 13px; color: var(--deep-blue); border: 1px solid #e2e8f0; }
+
+.user-profile-circle {
+    width: 40px; height: 40px; background: linear-gradient(135deg, var(--deep-blue), var(--primary-turquoise));
+    color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700;
+    cursor: pointer; /* YENİ EKLENDİ: Tıklanabilir olduğunu hissettirmek için */
+}
+
+.welcome-text { font-family: 'Outfit'; font-weight: 800; color: var(--deep-blue); font-size: 32px; }
+.btn-primary-gradient, .btn-auth {
+    background: linear-gradient(135deg, var(--deep-blue), var(--primary-turquoise)) !important;
+    color: white !important; border: none !important; padding: 12px 28px !important; border-radius: 12px !important;
+    font-weight: 700 !important; transition: 0.3s ease; box-shadow: 0 10px 20px rgba(100, 199, 203, 0.25);
+}
+
+.clickable-card { cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent; }
+.active-card { border-color: var(--primary-turquoise); background: rgba(100, 199, 203, 0.05); }
+
+.glass-card { background: white; border-radius: 24px; padding: 25px; box-shadow: var(--card-shadow); }
+.stat-icon-box { width: 45px; height: 45px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.stat-icon-box.turquoise { background: rgba(100, 199, 203, 0.15); color: var(--primary-turquoise); }
+.stat-icon-box.navy { background: rgba(36, 44, 123, 0.1); color: var(--deep-blue); }
+.stat-icon-box.purple { background: rgba(147, 51, 234, 0.1); color: #9333ea; }
+
+.stat-number { font-size: 38px; font-weight: 800; color: var(--deep-blue); font-family: 'Outfit'; margin: 10px 0; }
+
+.search-container-premium { position: relative; width: 350px; }
+.search-container-premium i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--primary-turquoise); }
+.search-container-premium input { width: 100%; padding: 10px 15px 10px 45px; border-radius: 12px; border: 1.5px solid #f1f5f9; background: #f8fafc; font-size: 14px; }
+
+.premium-table th { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; padding: 15px; border-bottom: 2px solid #f1f5f9; }
+.premium-table td { padding: 18px 15px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+
+.action-btn-circle { width: 34px; height: 34px; border-radius: 50%; border: none; background: #f1f5f9; color: #64748b; transition: 0.2s; }
+.action-btn-circle:hover { background: var(--deep-blue); color: white; }
+.btn-danger-soft:hover { background: #fee2e2; color: #dc2626; }
+
+.modal-input { border-radius: 12px !important; background-color: #f1f5f9 !important; border: 1.5px solid #e2e8f0 !important; }
+.auth-modal-content { border-radius: 24px; border: none; box-shadow: 0 30px 60px rgba(36, 44, 123, 0.2); }

@@ -41,23 +41,36 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // --- 1. INIT APP (GET: /student-home-page) ---
-    // Sisteme ilk girildiğinde öğrenci verilerini çeker
+    // --- 1. INIT APP ---
+    // Sisteme ilk girildiğinde öğrenci verilerini ve kayıt durumunu çeker
     async function initApp() {
         contentArea.innerHTML = `<div class="text-center py-5"><div class="spinner-border text-primary"></div><p class="mt-2 text-muted">Sistem yükleniyor...</p></div>`;
         
-        const homeData = await apiFetch('/student-home-page');
+        // /student-home-page yerine /dashboard çağırarak hasClass bilgisini alıyoruz
+        const dashData = await apiFetch('/dashboard');
 
-        if (homeData) {
-            appState.student.name = homeData.studentName || appState.student.name;
-            appState.student.initials = appState.student.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-            appState.isEnrolled = homeData.isEnrolled;
+        if (dashData) {
+            if (dashData.studentName) {
+                appState.student.name = dashData.studentName;
+                appState.student.initials = appState.student.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            }
+            appState.isEnrolled = dashData.hasClass === true;
+            
+            if (appState.isEnrolled) {
+                appState.classInfo = dashData.classInfo || { name: "Class Name", teacher: "Teacher Name", cefrLevel: "Current Level" };
+                appState.assignments = dashData.assignments || dashData.activeAssignments || [];
+            }
         } else {
             appState.isEnrolled = false; // Backend kapalıysa simülasyon gereği kayıt ekranına düş
         }
 
         updateProfileUI();
-        appState.isEnrolled ? await fetchDashboard() : renderTab();
+        
+        if (appState.isEnrolled && !dashData) {
+             await fetchDashboard();
+        } else {
+             renderTab();
+        }
     }
 
     function updateProfileUI() {
@@ -71,10 +84,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const dashData = await apiFetch('/dashboard');
 
         if (dashData) {
-            appState.classInfo = dashData.classInfo;
-            appState.assignments = dashData.assignments;
+            appState.isEnrolled = dashData.hasClass === true;
+            appState.classInfo = dashData.classInfo || { name: "Class Name", teacher: "Teacher Name", cefrLevel: "Current Level" };
+            appState.assignments = dashData.assignments || dashData.activeAssignments || [];
         } else {
             // MOCK DATA: Backend kapalıyken tasarımı test edebilmek için
+            appState.isEnrolled = true;
             appState.classInfo = { name: "Class Name", teacher: "Teacher Name", cefrLevel: "Current Level" };
             appState.assignments = [
                 { id: 1, title: "Impact of AI on Digital Finance", deadline: "April 20, 2026", status: "Pending", description: "Write an academic essay discussing how artificial intelligence is changing credit risk analysis. Make sure to include historical context and future predictions.", minWords: 250, maxWords: 500, cefr: "B2", weights: { grammar: 25, vocabulary: 25, organization: 30, content: 20 } },
