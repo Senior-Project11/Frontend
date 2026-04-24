@@ -1,9 +1,12 @@
+// =========================
+// GLOBALS & SETTINGS
+// =========================
 const API_BASE_URL = "https://localhost:7007/api/teacher";
 const isLocalhost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
 const DEV_MODE = isLocalhost && window.location.protocol === "file:"; 
 let globalToken = localStorage.getItem("token");
 
-// takvim kayarsa bu orijinal hali 
+// Takvim Elemanları (Orijinal Yapın)
 const calendar = document.querySelector(".calendar");
 const monthYear = document.getElementById("monthYear");
 const prevBtn = document.getElementById("prevMonth");
@@ -12,6 +15,9 @@ let currentDate = new Date();
 const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 let activeAssignmentsGlobal = [];
 
+// =========================
+// AUTH & INITIAL LOAD
+// =========================
 document.addEventListener("DOMContentLoaded", async function () {
     if (!globalToken && !DEV_MODE) {
         alert("Oturum bulunamadı, lütfen giriş yapın.");
@@ -24,18 +30,28 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     setupEventListeners();
-    renderCalendar(); 
+    renderCalendar(); // İlk açılışta takvimi oluştur
 });
 
 function setupEventListeners() {
-    // --- pop-up acma butonları ---
+    // --- Modal Açma Butonları ---
     document.getElementById("openCreateClass")?.addEventListener("click", () => openModal("createClassModal"));
     document.getElementById("openCreateAssignment")?.addEventListener("click", () => {
         resetForm("createAssignmentModal");
         openModal("createAssignmentModal");
     });
 
-    // --- bu da pop-up kapama ---
+    // --- Sınıf Arama Fonksiyonu (Arkadaşından Gelen) ---
+    document.getElementById("classSearch")?.addEventListener("input", function(e) {
+        const term = e.target.value.toLowerCase();
+        const cards = document.querySelectorAll(".class-card");
+        cards.forEach(card => {
+            const name = card.querySelector("strong")?.textContent.toLowerCase() || "";
+            card.style.display = name.includes(term) ? "flex" : "none";
+        });
+    });
+
+    // --- Modal Kapatma Butonları ---
     document.getElementById("cancelModal")?.addEventListener("click", () => closeModal("createClassModal"));
     document.getElementById("cancelCreateClass")?.addEventListener("click", () => closeModal("createClassModal"));
     document.getElementById("cancelAssignmentModal")?.addEventListener("click", () => closeModal("createAssignmentModal"));
@@ -46,24 +62,30 @@ function setupEventListeners() {
         });
     });
 
-    // --- overlay ---
+    // --- Dışarı Tıklayınca Kapatma ---
     window.addEventListener("click", (e) => {
         if (e.target.classList.contains("modal-overlay")) {
             e.target.style.display = "none";
         }
     });
 
+    // --- Takvim Navigasyonu ---
     prevBtn?.addEventListener("click", () => { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); });
     nextBtn?.addEventListener("click", () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); });
 
-    // --- save ve update butonları ---
+    // --- Ana Aksiyon Butonları (Save/Update) ---
     document.getElementById("saveClassBtn")?.addEventListener("click", createNewClass);
     document.getElementById("saveAssignmentBtn")?.addEventListener("click", createNewAssignment);
     document.getElementById("updateAssignmentBtn")?.addEventListener("click", sendUpdateAssignment);
 }
 
+// =========================
+// API FUNCTIONS (GET, POST, PUT, DELETE)
+// =========================
+
 async function fetchHomePageData() {
     try {
+        // 1. Dashboard Verileri (Ödevler)
         const dashResponse = await fetch(`${API_BASE_URL}/dashboard`, {
             headers: { "Authorization": "Bearer " + globalToken }
         });
@@ -75,20 +97,13 @@ async function fetchHomePageData() {
             return;
         }
 
+        // 2. Sınıf Listesi
         const classesResponse = await fetch(`${API_BASE_URL}/classes`, {
             headers: { "Authorization": "Bearer " + globalToken }
         });
         if (classesResponse.ok) {
             const classesData = await classesResponse.json();
-            renderClasses(classesData); 
-            
-            // --- REVİZE: Create Assignment Modalındaki Sınıf Listesini Doldur ---
-            const assignSelect = document.getElementById("assignClassSelect");
-            if (assignSelect) {
-                assignSelect.innerHTML = classesData.map(c => 
-                    `<option value="${c.classId}">${c.className}</option>`
-                ).join('');
-            }
+            renderClasses(classesData); // Sınıfları basan fonksiyon
         }
     } catch (error) {
         console.error("Veri çekme hatası:", error);
@@ -108,7 +123,7 @@ async function createNewClass() {
     }
 
     try {
-        const response = await fetch(`${API_BASE_URL}/class`, {
+        const response = await fetch(`${API_BASE_URL}/classes`, {
             method: "POST",
             headers: { "Authorization": "Bearer " + globalToken, "Content-Type": "application/json" },
             body: JSON.stringify(payload)
@@ -129,7 +144,6 @@ async function createNewClass() {
 
 async function createNewAssignment() {
     const payload = {
-        classId: document.getElementById("assignClassSelect")?.value, // REVİZE: Seçilen sınıf ID'si eklendi
         title: document.getElementById("assignTitle")?.value,
         description: document.getElementById("assignDesc")?.value,
         deadline: document.getElementById("assignDeadline")?.value,
@@ -170,7 +184,7 @@ async function sendUpdateAssignment() {
         deadline: document.getElementById("updateAssignDeadline")?.value,
         minWordCount: parseInt(document.getElementById("updateAssignMinWords")?.value) || 0,
         maxWordCount: parseInt(document.getElementById("updateAssignMaxWords")?.value) || 0,
-        grammarWeight: parseInt(document.getElementById( "updateWeightGrammar")?.value) || 0,
+        grammarWeight: parseInt(document.getElementById("updateWeightGrammar")?.value) || 0,
         vocabWeight: parseInt(document.getElementById("updateWeightVocab")?.value) || 0,
         organizationWeight: parseInt(document.getElementById("updateWeightOrg")?.value) || 0,
         contentWeight: parseInt(document.getElementById("updateWeightContent")?.value) || 0
@@ -208,6 +222,10 @@ async function deleteAssignment(assignmentId) {
         console.error("Silme hatası:", error);
     }
 }
+
+// =========================
+// RENDER FUNCTIONS (HTML'e Basma)
+// =========================
 
 function renderDashboard(data) {
     const activeContainer = document.getElementById("activeAssignmentsContainer");
@@ -254,6 +272,7 @@ function renderDashboard(data) {
 }
 
 function renderClasses(data) {
+    // Hem senin ID'n hem arkadaşının ID'si (Hangi HTML'i kullanıyorsanız çalışır)
     const container = document.getElementById("classListContainer") || document.getElementById("classList");
     if (!container) return;
 
@@ -275,7 +294,7 @@ function renderClasses(data) {
     }
 }
 
-// --- Takvim Mantığı (REVİZE EDİLDİ: Kayma Engellendi) ---
+// --- Takvim Mantığı (Senin Orijinal Kodun) ---
 function renderCalendar() {
     if (!calendar) return;
     calendar.innerHTML = ""; 
@@ -308,7 +327,6 @@ function renderCalendar() {
         const dateNum = document.createElement("span");
         dateNum.textContent = i;
         dateNum.style.fontSize = "11px";
-        dateNum.style.fontWeight = "bold";
         day.appendChild(dateNum);
 
         const dayAssignments = activeAssignmentsGlobal.filter(a => {
@@ -330,7 +348,10 @@ function renderCalendar() {
     }
 }
 
-// openModal, closeModal, resetForm, openUpdateModalWithData, initWeightCalculation, handleUnauthorized dokunulmadı...
+// =========================
+// MODAL & FORM UTILS
+// =========================
+
 function openModal(modalId) {
     const modal = document.getElementById(modalId);
     if (modal) {
@@ -399,14 +420,14 @@ function handleUnauthorized() {
     window.location.href = "login.html";
 }
 
+// CSS Stillendirme (Senin orijinal takvim stilin)
 const style = document.createElement('style');
 style.innerHTML = `
-.calendar-header { display: flex; justify-content: center; align-items: center; gap: 20px; width: 100%; margin-bottom: 10px; }
-#monthYear { margin: 0; text-align: center; min-width: 150px; font-weight: bold; }
-.calendar { display: grid; grid-template-columns: repeat(7, 1fr); width: 100%; border-top: 1px solid #eee; border-left: 1px solid #eee; background: #fff; }
-.calendar-day-header, .day { min-height: 65px; display: flex; flex-direction: column; align-items: center; border-right: 1px solid #eee; border-bottom: 1px solid #eee; padding: 4px; box-sizing: border-box; }
-.calendar-day-header { background-color: #f9f9f9; font-weight: bold; height: auto; min-height: 35px; justify-content: center; font-size: 12px; }
-.calendar-assignment { font-size: 9px; color: #fff; background-color: #52B6BD; padding: 2px; margin-top: 2px; border-radius: 3px; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.day.empty { background: #fafafa; }
+.calendar-header { display: flex; justify-content: center; align-items: center; gap: 20px; width: 100%; }
+#monthYear { margin: 0; text-align: center; min-width: 150px; }
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid #eee; border-left: 1px solid #eee; }
+.calendar-day-header, .day { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; border-right: 1px solid #eee; border-bottom: 1px solid #eee; padding: 5px; box-sizing: border-box; overflow: hidden; }
+.calendar-day-header { background-color: #f9f9f9; font-weight: bold; height: auto; aspect-ratio: auto; padding: 10px 0; }
+.calendar-assignment { font-size: 8px; color: #fff; background-color: #52B6BD; padding: 1px 2px; margin-top: 1px; border-radius: 2px; width: 95%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 `;
 document.head.appendChild(style);
