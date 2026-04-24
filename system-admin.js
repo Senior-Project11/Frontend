@@ -1,156 +1,144 @@
-const API_BASE_URL = "https://localhost:7007"; // Mirac'ın portu farklıysa burayı güncelle aşkım
+// =========================
+// GLOBALS & SETTINGS
+// =========================
+const API_BASE_URL = "https://localhost:7007/api/admin";
+const AUTH_API_URL = "https://localhost:7007/api/auth"; // Davet işlemi için tavsiye edilen endpoint 
+let globalToken = localStorage.getItem("token");
 
-document.addEventListener("DOMContentLoaded", function() {
-    // Sayfa ilk açıldığında Dashboard verilerini çek
-    fetchDashboardStats();
-    setupModals();
+// Paging Ayarları (Performans için zorunlu) 
+let currentPage = 1;
+const pageSize = 10;
+
+document.addEventListener("DOMContentLoaded", function () {
+    if (!globalToken) {
+        window.location.href = "login.html";
+        return;
+    }
+    // İlk açılış verileri
+    fetchAdminDashboard();
+    fetchInstitutions();
+    fetchUsers();
 });
 
-// 1. DASHBOARD VERİLERİNİ ÇEKME (GET /api/admin/dashboard)
-async function fetchDashboardStats() {
+// =========================
+// 1. DASHBOARD STATLARI [cite: 1]
+// =========================
+async function fetchAdminDashboard() {
     try {
-        const response = await fetch(`${API_BASE_URL}/api/admin/dashboard`);
+        const response = await fetch(`${API_BASE_URL}/dashboard`, {
+            headers: { "Authorization": `Bearer ${globalToken}` }
+        });
         const data = await response.json();
-        
-        // HTML'deki ID'lerle eşleştirme
-        document.getElementById("totalInstitutions").textContent = data.totalInstitutions || 0;
-        document.getElementById("totalUsers").textContent = data.totalUsers || 0;
-    } catch (error) {
-        console.error("Dashboard yüklenirken hata oluştu:", error);
-    }
+        // HTML ID'lerinle eşleşen kısımlar
+        if(document.getElementById("totalUsers")) document.getElementById("totalUsers").textContent = data.totalUsers;
+        if(document.getElementById("totalInstitutions")) document.getElementById("totalInstitutions").textContent = data.totalInstitutions;
+    } catch (err) { console.error("Dashboard error:", err); }
 }
 
-// 2. SEKMELER ARASI DİNAMİK GEÇİŞ (SPA MANTIĞI)
-async function showSection(sectionId) {
-    // Tüm bölümleri gizle
-    document.querySelectorAll('.admin-section').forEach(section => {
-        section.style.display = 'none';
-    });
-    // Menüdeki aktifliği temizle
-    document.querySelectorAll('.menu-item').forEach(item => {
-        item.classList.remove('active');
-    });
-
-    // Seçilen bölümü göster ve menüyü boya
-    document.getElementById('section-' + sectionId).style.display = 'block';
-    if (event) event.currentTarget.classList.add('active');
-
-    // Verileri tazelemek için ilgili fonksiyonu çağır
-    if (sectionId === 'institutions') fetchInstitutions();
-    if (sectionId === 'users') fetchAllUsers();
-    if (sectionId === 'admins') fetchInstitutionAdmins();
-}
-
-// 3. KURUMLARI LİSTELEME (GET /api/admin/institutions)
-async function fetchInstitutions() {
+// =========================
+// 2. KULLANICI YÖNETİMİ (Dinamik Filtreleme & Paging) [cite: 2, 3, 4]
+// =========================
+async function fetchUsers(roleId = "", institutionId = "", search = "") {
     try {
-        const response = await fetch(`${API_BASE_URL}/api/admin/institutions`);
-        const institutions = await response.json();
-        const tbody = document.getElementById("instBody");
-        tbody.innerHTML = "";
+        // Parametreler: roleId (1:Admin, 2:InstAdmin, 3:Teacher, 4:Student) [cite: 2]
+        let url = `${API_BASE_URL}/users?pageNumber=${currentPage}&pageSize=${pageSize}&search=${search}`;
+        if (roleId) url += `&roleId=${roleId}`;
+        if (institutionId) url += `&institutionId=${institutionId}`;
 
-        institutions.forEach(inst => {
-            tbody.innerHTML += `
-                <tr>
-                    <td><strong>${inst.name}</strong></td>
-                    <td>${new Date(inst.createdDate).toLocaleDateString()}</td>
-                    <td>
-                        <button class="draft-btn" style="color:blue;" onclick="updateInst('${inst.id}')">Update</button>
-                        <button class="draft-btn" style="color:red;" onclick="deleteInstitution('${inst.id}')">Delete</button>
-                    </td>
-                </tr>`;
-        });
-    } catch (error) {
-        console.error("Kurumlar çekilemedi:", error);
-    }
+        const response = await fetch(url, { headers: { "Authorization": `Bearer ${globalToken}` } });
+        const data = await response.json();
+        renderUsersTable(data);
+    } catch (err) { console.error("User fetch error:", err); }
 }
 
-// 4. TÜM KULLANICILARI LİSTELEME (GET /api/admin/users)
-async function fetchAllUsers() {
+// =========================
+// 3. KURUM YÖNETİMİ (Ekle, Sil, Listele) [cite: 7, 8]
+// =========================
+async function fetchInstitutions(search = "") {
     try {
-        const response = await fetch(`${API_BASE_URL}/api/admin/users`);
-        const users = await response.json();
-        const tbody = document.getElementById("userBody");
-        tbody.innerHTML = "";
-
-        users.forEach(user => {
-            tbody.innerHTML += `
-                <tr>
-                    <td>${user.fullName}</td>
-                    <td>${user.email}</td>
-                    <td>${user.institutionName || 'N/A'}</td>
-                    <td><span class="plan-premium" style="background:#eef2f3; color:#1A1F51;">${user.role}</span></td>
-                    <td><button class="draft-btn" style="color:red;" onclick="deleteUser('${user.id}')">Delete</button></td>
-                </tr>`;
-        });
-    } catch (error) {
-        console.error("Kullanıcılar çekilemedi:", error);
-    }
+        const url = `${API_BASE_URL}/institutions?pageNumber=${currentPage}&pageSize=${pageSize}&search=${search}`;
+        const response = await fetch(url, { headers: { "Authorization": `Bearer ${globalToken}` } });
+        const data = await response.json();
+        renderInstitutionsTable(data);
+    } catch (err) { console.error(err); }
 }
 
-// 5. KURUM ADMİNLERİNİ LİSTELEME (GET /api/admin/institution-admins)
-async function fetchInstitutionAdmins() {
+async function deleteInstitution(id) {
+    if (!confirm("Are you sure you want to delete this institution?")) return;
     try {
-        const response = await fetch(`${API_BASE_URL}/api/admin/institution-admins`);
-        const admins = await response.json();
-        const tbody = document.getElementById("adminTable").querySelector("tbody");
-        tbody.innerHTML = "";
-
-        admins.forEach(admin => {
-            tbody.innerHTML += `
-                <tr>
-                    <td>${admin.fullName}</td>
-                    <td>${admin.email}</td>
-                    <td>${admin.institutionName}</td>
-                    <td><button class="draft-btn" style="color:red;" onclick="deleteInstAdmin('${admin.id}')">Delete</button></td>
-                </tr>`;
+        await fetch(`${API_BASE_URL}/institutions/${id}`, {
+            method: "DELETE",
+            headers: { "Authorization": `Bearer ${globalToken}` }
         });
-    } catch (error) {
-        console.error("Adminler çekilemedi:", error);
-    }
+        fetchInstitutions(); // Listeyi tazele [cite: 8]
+    } catch (err) { console.error(err); }
 }
 
-// 6. EXCEL EXPORT (Görseldeki GET /api/admin/export/... endpointleri)
+// =========================
+// 4. DAVET ETME (Auth Endpoint Tavsiyesiyle) [cite: 5, 6]
+// =========================
+async function inviteNewAdmin() {
+    const payload = {
+        email: document.getElementById("adminEmail").value,
+        fullName: document.getElementById("adminName").value,
+        institutionName: document.getElementById("targetInstName")?.value, // Admin ise zorunlu 
+        roleId: 2 // Kurum Admini daveti [cite: 4]
+    };
+
+    try {
+        const response = await fetch(`${AUTH_API_URL}/invite`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${globalToken}`, "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        if (response.ok) alert("Invitation sent!");
+    } catch (err) { console.error(err); }
+}
+
+// =========================
+// 5. EXCEL EXPORT (Paging & Search Destekli) 
+// =========================
 function exportToExcel(type) {
-    let endpoint = "";
-    // Eğer fonksiyona 'instTable' gelirse kurumları, gelmezse adminleri indirir
-    if (type === 'instTable') {
-        endpoint = "/api/admin/export/institutions";
-    } else {
-        endpoint = "/api/admin/export/institution-admins";
-    }
+    const search = document.getElementById("globalSearch")?.value || "";
+    const endpoint = type === 'institutions' ? 'export/institutions' : 'export/institution-admins';
     
-    // Backend direkt dosya döndürdüğü için pencereyi oraya yönlendiriyoruz
-    window.location.href = API_BASE_URL + endpoint;
+    // Doğrudan indirme linki 
+    window.location.href = `${API_BASE_URL}/${endpoint}?search=${search}&pageNumber=${currentPage}&pageSize=${pageSize}&token=${globalToken}`;
 }
 
-// 7. TABLO FİLTRELEME (DİNAMİK ARAMA)
-function filterTable(input, tableId) {
-    let filter = input.value.toUpperCase();
-    let rows = document.getElementById(tableId).getElementsByTagName("tr");
-    for (let i = 1; i < rows.length; i++) {
-        let text = rows[i].textContent || rows[i].innerText;
-        rows[i].style.display = text.toUpperCase().indexOf(filter) > -1 ? "" : "none";
-    }
+// =========================
+// RENDER HELPERS
+// =========================
+function renderUsersTable(users) {
+    const tbody = document.querySelector("#userTable tbody");
+    if (!tbody) return;
+    tbody.innerHTML = users.map(u => `
+        <tr>
+            <td>${u.name}</td>
+            <td>${u.email}</td>
+            <td>${u.institutionName || 'Global'}</td>
+            <td>${getRoleLabel(u.roleId)}</td>
+            <td><button onclick="deleteUser('${u.id}')" class="draft-btn" style="color:red;">Delete</button></td>
+        </tr>
+    `).join('');
 }
 
-// 8. MODAL KONTROLLERİ
-function setupModals() {
-    const instModal = document.getElementById("addInstModal");
-    const openBtn = document.getElementById("openAddInstModal");
-    const closeBtns = document.querySelectorAll(".cancel-btn");
+function getRoleLabel(id) {
+    const roles = { 1: "Admin", 2: "Inst. Admin", 3: "Teacher", 4: "Student" };
+    return roles[id] || "User";
+}
 
-    openBtn?.addEventListener("click", () => instModal.style.display = "flex");
-    
-    closeBtns.forEach(btn => {
-        btn.addEventListener("click", () => {
-            instModal.style.display = "none";
-            // Varsa diğer modalları da buradan kapatabiliriz
-        });
-    });
-
-    // Dışarı tıklayınca kapatma
-    window.onclick = function(event) {
-        if (event.target == instModal) instModal.style.display = "none";
-    }
+function renderInstitutionsTable(data) {
+    const tbody = document.querySelector("#instTable tbody");
+    if (!tbody) return;
+    tbody.innerHTML = data.map(i => `
+        <tr>
+            <td>${i.name}</td>
+            <td>${new Date(i.createdDate).toLocaleDateString()}</td>
+            <td>
+                <button class="draft-btn" onclick="openUpdateModal('${i.id}')">Update</button>
+                <button class="draft-btn" style="color:red;" onclick="deleteInstitution('${i.id}')">Delete</button>
+            </td>
+        </tr>
+    `).join('');
 }
