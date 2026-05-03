@@ -6,6 +6,20 @@ const isLocalhost = ["localhost", "127.0.0.1", ""].includes(window.location.host
 const DEV_MODE = isLocalhost && window.location.protocol === "file:"; 
 let globalToken = localStorage.getItem("token");
 
+function getAuthHeaders(json = false) {
+    const token = localStorage.getItem("token");
+
+    const headers = {
+        "Authorization": "Bearer " + token
+    };
+
+    if (json) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    return headers;
+}
+
 // Takvim Elemanları (Orijinal Yapın)
 const calendar = document.querySelector(".calendar");
 const monthYear = document.getElementById("monthYear");
@@ -34,14 +48,12 @@ document.addEventListener("DOMContentLoaded", async function () {
 });
 
 function setupEventListeners() {
-    // --- Modal Açma Butonları ---
     document.getElementById("openCreateClass")?.addEventListener("click", () => openModal("createClassModal"));
     document.getElementById("openCreateAssignment")?.addEventListener("click", () => {
         resetForm("createAssignmentModal");
         openModal("createAssignmentModal");
     });
 
-    // --- Sınıf Arama Fonksiyonu (Arkadaşından Gelen) ---
     document.getElementById("classSearch")?.addEventListener("input", function(e) {
         const term = e.target.value.toLowerCase();
         const cards = document.querySelectorAll(".class-card");
@@ -51,7 +63,6 @@ function setupEventListeners() {
         });
     });
 
-    // --- Modal Kapatma Butonları ---
     document.getElementById("cancelModal")?.addEventListener("click", () => closeModal("createClassModal"));
     document.getElementById("cancelCreateClass")?.addEventListener("click", () => closeModal("createClassModal"));
     document.getElementById("cancelAssignmentModal")?.addEventListener("click", () => closeModal("createAssignmentModal"));
@@ -62,18 +73,15 @@ function setupEventListeners() {
         });
     });
 
-    // --- Dışarı Tıklayınca Kapatma ---
     window.addEventListener("click", (e) => {
         if (e.target.classList.contains("modal-overlay")) {
             e.target.style.display = "none";
         }
     });
 
-    // --- Takvim Navigasyonu ---
     prevBtn?.addEventListener("click", () => { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); });
     nextBtn?.addEventListener("click", () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); });
 
-    // --- Ana Aksiyon Butonları (Save/Update) ---
     document.getElementById("saveClassBtn")?.addEventListener("click", createNewClass);
     document.getElementById("saveAssignmentBtn")?.addEventListener("click", createNewAssignment);
     document.getElementById("updateAssignmentBtn")?.addEventListener("click", sendUpdateAssignment);
@@ -85,30 +93,36 @@ function setupEventListeners() {
 
 async function fetchHomePageData() {
     try {
-        // 1. Dashboard Verileri (Ödevler)
         const dashResponse = await fetch(`${API_BASE_URL}/dashboard`, {
-            headers: { "Authorization": "Bearer " + globalToken }
+            headers: getAuthHeaders()
         });
+
         if (dashResponse.ok) {
             const dashData = await dashResponse.json();
             renderDashboard(dashData);
-        } else if (dashResponse.status === 401) {
+        } else if (dashResponse.status === 401 || dashResponse.status === 403) {
             handleUnauthorized();
             return;
         }
 
-        // 2. Sınıf Listesi
         const classesResponse = await fetch(`${API_BASE_URL}/classes`, {
-            headers: { "Authorization": "Bearer " + globalToken }
+            headers: getAuthHeaders()
         });
+
         if (classesResponse.ok) {
             const classesData = await classesResponse.json();
-            renderClasses(classesData); // Sınıfları basan fonksiyon
+            renderClasses(classesData);
+        } else if (classesResponse.status === 401 || classesResponse.status === 403) {
+            handleUnauthorized();
+            return;
         }
+
     } catch (error) {
         console.error("Veri çekme hatası:", error);
     }
 }
+
+
 
 async function createNewClass() {
     const payload = {
@@ -125,7 +139,7 @@ async function createNewClass() {
     try {
         const response = await fetch(`${API_BASE_URL}/classes`, {
             method: "POST",
-            headers: { "Authorization": "Bearer " + globalToken, "Content-Type": "application/json" },
+            headers: getAuthHeaders(true),
             body: JSON.stringify(payload)
         });
 
@@ -142,35 +156,54 @@ async function createNewClass() {
     }
 }
 
+//Create Assignment
 async function createNewAssignment() {
+
+    const deadlineInput = document.getElementById("assignDeadline")?.value;
+
+    if (!deadlineInput) {
+        showToast("Please select a deadline", "error");
+        return;
+    }
+
+    const parsedDate = new Date(deadlineInput);
+
+    if (isNaN(parsedDate)) {
+        showToast("Invalid date", "error");
+        return;
+    }
+
     const payload = {
-        title: document.getElementById("assignTitle")?.value,
-        description: document.getElementById("assignDesc")?.value,
-        deadline: document.getElementById("assignDeadline")?.value,
-        minWordCount: parseInt(document.getElementById("assignMinWords")?.value) || 0,
-        maxWordCount: parseInt(document.getElementById("assignMaxWords")?.value) || 0,
-        grammarWeight: parseInt(document.getElementById("weightGrammar")?.value) || 0,
-        vocabWeight: parseInt(document.getElementById("weightVocab")?.value) || 0,
-        organizationWeight: parseInt(document.getElementById("weightOrg")?.value) || 0,
-        contentWeight: parseInt(document.getElementById("weightContent")?.value) || 0
+        AssignmentTitle: document.getElementById("assignTitle")?.value,
+        AssignmentDescription: document.getElementById("assignDesc")?.value,
+        Deadline: parsedDate.toISOString(),
+        MinWordCount: parseInt(document.getElementById("assignMinWords")?.value) || 0,
+        MaxWordCount: parseInt(document.getElementById("assignMaxWords")?.value) || 0,
+        GrammarWeight: parseInt(document.getElementById("weightGrammar")?.value) || 0,
+        VocabWeight: parseInt(document.getElementById("weightVocab")?.value) || 0,
+        OrganizationWeight: parseInt(document.getElementById("weightOrg")?.value) || 0,
+        ContentWeight: parseInt(document.getElementById("weightContent")?.value) || 0
     };
 
     try {
-        const response = await fetch(`${API_BASE_URL}/assignment`, {
+        const response = await fetch(`${API_BASE_URL}/assignments`, {
             method: "POST",
-            headers: { "Authorization": "Bearer " + globalToken, "Content-Type": "application/json" },
+            headers: getAuthHeaders(true),
             body: JSON.stringify(payload)
         });
 
         if (response.ok) {
-            alert("Assignment successfully created!");
+            showToast("Assignment successfully created!");
             closeModal("createAssignmentModal");
             fetchHomePageData();
         } else {
-            alert("Failed to create assignment.");
+            const errorText = await response.text();
+            showToast(errorText || "Failed to create assignment", "error");
         }
+
     } catch (error) {
         console.error("Ödev hatası:", error);
+        showToast("Something went wrong", "error");
     }
 }
 
@@ -191,9 +224,9 @@ async function sendUpdateAssignment() {
     };
 
     try {
-        const response = await fetch(`${API_BASE_URL}/assignment/${assignmentId}`, {
+        const response = await fetch(`${API_BASE_URL}/assignments/${assignmentId}`, {
             method: "PUT",
-            headers: { "Authorization": "Bearer " + globalToken, "Content-Type": "application/json" },
+            headers: getAuthHeaders(true),
             body: JSON.stringify(payload)
         });
 
@@ -210,9 +243,9 @@ async function sendUpdateAssignment() {
 async function deleteAssignment(assignmentId) {
     if (!confirm('Are you sure you want to close/delete this assignment?')) return;
     try {
-        const response = await fetch(`${API_BASE_URL}/assignment/${assignmentId}`, {
+        const response = await fetch(`${API_BASE_URL}/assignments/${assignmentId}`, {
             method: "DELETE",
-            headers: { "Authorization": "Bearer " + globalToken }
+            headers: getAuthHeaders()
         });
         if (response.ok) {
             alert("Assignment closed successfully.");
@@ -272,7 +305,6 @@ function renderDashboard(data) {
 }
 
 function renderClasses(data) {
-    // Hem senin ID'n hem arkadaşının ID'si (Hangi HTML'i kullanıyorsanız çalışır)
     const container = document.getElementById("classListContainer") || document.getElementById("classList");
     if (!container) return;
 
@@ -294,7 +326,6 @@ function renderClasses(data) {
     }
 }
 
-// --- Takvim Mantığı (Senin Orijinal Kodun) ---
 function renderCalendar() {
     if (!calendar) return;
     calendar.innerHTML = ""; 
@@ -431,3 +462,31 @@ style.innerHTML = `
 .calendar-assignment { font-size: 8px; color: #fff; background-color: #52B6BD; padding: 1px 2px; margin-top: 1px; border-radius: 2px; width: 95%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 `;
 document.head.appendChild(style);
+
+function showToast(message, type = "success") {
+    const toast = document.createElement("div");
+    toast.textContent = message;
+
+    toast.style.position = "fixed";
+    toast.style.top = "20px";
+    toast.style.right = "20px";
+    toast.style.padding = "12px 18px";
+    toast.style.borderRadius = "8px";
+    toast.style.color = "#fff";
+    toast.style.fontSize = "14px";
+    toast.style.zIndex = "9999";
+    toast.style.boxShadow = "0 4px 10px rgba(0,0,0,0.2)";
+    toast.style.transition = "0.3s ease";
+
+    toast.style.background =
+        type === "success" ? "#28a745" :
+        type === "error" ? "#dc3545" :
+        "#333";
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+    }, 2500);
+}

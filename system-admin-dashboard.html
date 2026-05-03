@@ -59,7 +59,7 @@
                                 <p>Delegate management to school officials</p>
                             </div>
                         </div>
-                        <div class="action-item" onclick="exportToExcel('userTable')">
+                        <div class="action-item" onclick="exportToExcel('users')">
                             <span class="icon">📊</span>
                             <div>
                                 <strong>Export Global Reports</strong>
@@ -76,24 +76,28 @@
                 <div class="section-header">
                     <h2>Manage Institutions</h2>
                     <div style="display: flex; gap: 10px;">
-                        <button class="excel-btn" onclick="exportToExcel('instTable')">📊 Export Excel</button>
+                        <button class="excel-btn" onclick="exportToExcel('institutions')">📊 Export Excel</button>
                         <button class="create-btn" id="openAddInstModal">+ Add Institution</button>
                     </div>
                 </div>
                 <div class="filter-bar">
-                    <input type="text" placeholder="Search institution..." onkeyup="filterTable(this, 'instTable')">
+                    <input id="institutionSearch" type="text" placeholder="Search institution...">
                 </div>
                 <div class="admin-table-container">
                     <table class="admin-table" id="instTable">
                         <thead>
                             <tr><th>Name</th><th>Created Date</th><th>Actions</th></tr>
                         </thead>
-                        <tbody>
-                            <tr><td>METU University</td><td>2026-01-15</td>
-                                <td><button class="draft-btn" style="color:blue;">Update</button> <button class="draft-btn" style="color:red;">Delete</button></td>
-                            </tr>
-                        </tbody>
+                        <tbody></tbody>
                     </table>
+                </div>
+                <div class="pagination">
+                    <button class="draft-btn" id="instPrevBtn">Prev</button>
+                    <span id="instPageInfo">Page 1 of 1</span>
+                    <button class="draft-btn" id="instNextBtn">Next</button>
+                </div>
+                <div style="margin-top: 8px; font-size: 13px; color: #666;">
+                    <span id="instTotalInfo">Total: 0 records</span>
                 </div>
             </section>
         </div>
@@ -102,10 +106,10 @@
             <section class="card">
                 <div class="section-header">
                     <h2>All Users Management</h2>
-                    <button class="excel-btn" onclick="exportToExcel('userTable')">📊 Export Users</button>
+                    <button class="excel-btn" onclick="exportToExcel('users')">📊 Export Users</button>
                 </div>
                 <div class="filter-bar">
-                    <input type="text" placeholder="Search by name/email..." onkeyup="filterTable(this, 'userTable')">
+                    <input id="userSearch" type="text" placeholder="Search by name/email...">
                     <select id="filterInst"><option value="">All Institutions</option></select>
                     <select id="filterRole"><option value="">All Roles</option></select>
                 </div>
@@ -114,13 +118,16 @@
                         <thead>
                             <tr><th>Name</th><th>Email</th><th>Inst.</th><th>Role</th><th>Actions</th></tr>
                         </thead>
-                        <tbody>
-                            <tr><td>John Doe</td><td>john@metu.edu</td><td>METU</td><td>Instructor</td><td><button class="draft-btn" style="color:red;">Delete</button></td></tr>
-                        </tbody>
+                        <tbody></tbody>
                     </table>
                 </div>
                 <div class="pagination">
-                    <button class="draft-btn">Prev</button><span>Page 1 of 1</span><button class="draft-btn">Next</button>
+                    <button class="draft-btn" id="userPrevBtn">Prev</button>
+                    <span id="userPageInfo">Page 1 of 1</span>
+                    <button class="draft-btn" id="userNextBtn">Next</button>
+                </div>
+                <div style="margin-top: 8px; font-size: 13px; color: #666;">
+                    <span id="userTotalInfo">Total: 0 records</span>
                 </div>
             </section>
         </div>
@@ -131,15 +138,26 @@
                     <h2>Institution Admins</h2>
                     <button class="create-btn" id="openInviteAdminModal">+ Invite Admin</button>
                 </div>
+                <div class="filter-bar">
+                    <input id="adminSearch" type="text" placeholder="Search admin...">
+                    <select id="adminFilterInst"><option value="">All Institutions</option></select>
+                    <button class="excel-btn" onclick="exportToExcel('institution-admins')">📊 Export Excel</button>
+                </div>
                 <div class="admin-table-container">
                     <table class="admin-table" id="adminTable">
                         <thead>
                             <tr><th>Name</th><th>Email</th><th>Institution</th><th>Actions</th></tr>
                         </thead>
-                        <tbody>
-                            <tr><td>Ayşe Yılmaz</td><td>ayse@admin.com</td><td>METU</td><td><button class="draft-btn" style="color:red;">Delete</button></td></tr>
-                        </tbody>
+                        <tbody></tbody>
                     </table>
+                </div>
+                <div class="pagination">
+                    <button class="draft-btn" id="adminPrevBtn">Prev</button>
+                    <span id="adminPageInfo">Page 1 of 1</span>
+                    <button class="draft-btn" id="adminNextBtn">Next</button>
+                </div>
+                <div style="margin-top: 8px; font-size: 13px; color: #666;">
+                    <span id="adminTotalInfo">Total: 0 records</span>
                 </div>
             </section>
         </div>
@@ -152,8 +170,36 @@
         <h2>Add New Institution</h2>
         <div class="form-group"><label>Institution Name</label><input type="text" id="newInstName"></div>
         <div class="modal-buttons">
-            <button class="cancel-btn">Cancel</button>
-            <button class="save-btn">Save Institution</button>
+            <button class="cancel-btn" id="cancelAddInst">Cancel</button>
+            <button class="save-btn" id="saveInstBtn">Save Institution</button>
+        </div>
+    </div>
+</div>
+
+<div id="updateInstModal" class="modal-overlay">
+    <div class="modal-box">
+        <h2>Update Institution</h2>
+        <input type="hidden" id="updateInstId">
+        <div class="form-group"><label>Institution Name</label><input type="text" id="updateInstName"></div>
+        <div class="modal-buttons">
+            <button class="cancel-btn" id="cancelUpdateInst">Cancel</button>
+            <button class="save-btn" id="updateInstBtn">Update Institution</button>
+        </div>
+    </div>
+</div>
+
+<div id="inviteAdminModal" class="modal-overlay">
+    <div class="modal-box">
+        <h2>Invite Institution Admin</h2>
+        <div class="form-group"><label>Full Name</label><input type="text" id="adminName"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="adminEmail"></div>
+        <div class="form-group">
+            <label>Institution</label>
+            <select id="targetInstName"></select>
+        </div>
+        <div class="modal-buttons">
+            <button class="cancel-btn" id="cancelInviteAdmin">Cancel</button>
+            <button class="save-btn" id="sendInviteAdminBtn">Send Invitation</button>
         </div>
     </div>
 </div>
