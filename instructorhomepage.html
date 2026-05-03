@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,7 +19,8 @@
 <div class="layout">
 
     <aside class="sidebar">
-        <div class="profile-circle"></div>
+        <div class="profile-circle" id="userProfileCircle"></div>
+        <div class="menu-item" onclick="openModal('changePasswordModal')" style="cursor:pointer; margin-bottom: 20px; font-size: 14px; font-weight: 500;">🔑 Change Password</div>
 
         <div class="classes-header">
             <h3>My Classes</h3>
@@ -31,19 +31,15 @@
             <div id="classList">
                 <p style="padding: 10px; font-size: 13px; color: #666;">Loading classes...</p>
             </div>
-            
-            <div class="class-card" onclick="window.location.href='classdetail.html?id=ENG102'" style="cursor: pointer;">
-                <div><strong>ENG 102</strong><p>Fall 2026</p></div>
-                <span style="font-size: 13px; font-weight: bold; color: #52B6BD;">View ›</span>
-            </div>
         </div>
     </aside>
 
     <main class="content">
+        <div class="breadcrumb-bar">Home / Dashboard</div>
+        
         <section class="card">
             <div class="section-header">
                 <h2>Active Assignments</h2>
-                <button class="create-btn" id="openCreateAssignment">+ Create</button>
             </div>
             <div id="activeAssignmentsContainer"></div>
         </section>
@@ -94,69 +90,16 @@
     </div>
 </div>
 
-<div id="createAssignmentModal" class="modal-overlay">
-    <div class="modal-box large-modal">
-        <h2>Create a New Assignment Package</h2>
-        <div class="form-group" style="margin-bottom: 20px;">
-            <label>Assignment Title</label>
-            <input type="text" id="assignTitle" placeholder="Enter the assignment title">
-        </div>
+<div id="changePasswordModal" class="modal-overlay">
+    <div class="modal-box">
+        <h2>Change Password</h2>
         <div class="form-group">
-            <label>Target Class</label>
-            <select id="assignClassSelect" class="form-control">
-                </select>
+            <label>New Password</label>
+            <input type="password" id="newPasswordInput" placeholder="Enter new password">
         </div>
-        <div class="form-row" style="align-items: flex-start; gap: 30px;">
-            <div style="flex: 2; display: flex; flex-direction: column; gap: 25px;">
-                <div class="form-group">
-                    <label>Assignment Description</label>
-                    <textarea rows="6" id="assignDesc" placeholder="Write assignment description..."></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Grading Weights (%)</label>
-                    <div class="weight-grid">
-                        <div class="weight-item">
-                            <span class="weight-label">Grammar</span>
-                            <input type="number" id="weightGrammar" class="weight-input" placeholder="0" min="0" max="100">
-                        </div>
-                        <div class="weight-item">
-                            <span class="weight-label">Vocabulary</span>
-                            <input type="number" id="weightVocab" class="weight-input" placeholder="0" min="0" max="100">
-                        </div>
-                        <div class="weight-item">
-                            <span class="weight-label">Organization</span>
-                            <input type="number" id="weightOrg" class="weight-input" placeholder="0" min="0" max="100">
-                        </div>
-                        <div class="weight-item">
-                            <span class="weight-label">Content</span>
-                            <input type="number" id="weightContent" class="weight-input" placeholder="0" min="0" max="100">
-                        </div>
-                    </div>
-                    <div class="weight-status" style="margin-top: 10px;">
-                        <strong id="weightTotalDisplay" style="color: #1A1F51; font-size: 14px;">Total: 0%</strong>
-                        <p id="weightErrorMessage" style="color: red; font-size: 12px; margin-top: 5px; display: none;">
-                            The total weight must be exactly 100%!
-                        </p>
-                    </div>
-                </div>
-            </div>
-            <div style="flex: 1; display: flex; flex-direction: column; gap: 25px;">
-                <div class="form-group">
-                    <label>Deadline (Date & Time)</label>
-                    <input type="datetime-local" id="assignDeadline" style="cursor: pointer;">
-                </div>
-                <div class="form-group">
-                    <label>Word Count</label>
-                    <div style="display:flex; gap:10px;">
-                        <input type="number" id="assignMinWords" placeholder="Min">
-                        <input type="number" id="assignMaxWords" placeholder="Max">
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="modal-buttons" style="margin-top: 30px;">
-            <button id="cancelAssignmentModal" class="cancel-btn">Cancel</button>
-            <button id="saveAssignmentBtn" class="save-btn" disabled style="opacity: 0.5; cursor: not-allowed;">Save Assignment</button>
+        <div class="modal-buttons">
+            <button class="cancel-btn" onclick="closeModal('changePasswordModal')">Cancel</button>
+            <button class="save-btn" id="confirmChangePassword">Update Password</button>
         </div>
     </div>
 </div>
@@ -194,6 +137,10 @@
                             <span class="weight-label">Content</span>
                             <input type="number" id="updateWeightContent" class="weight-input" min="0" max="100">
                         </div>
+                        <div class="weight-item">
+                            <span class="weight-label">Mechanics</span>
+                            <input type="number" id="updateWeightMechanics" class="weight-input" min="0" max="100">
+                        </div>
                     </div>
                     <div class="weight-status" style="margin-top: 10px;">
                         <strong id="updateWeightTotalDisplay" style="color: #1A1F51; font-size: 14px;">Total: 0%</strong>
@@ -227,4 +174,3 @@
 <script src="instructorhomepage.js"></script>
 </body>
 </html>
-
