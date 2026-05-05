@@ -44,15 +44,14 @@ body {
 
 .stat-number { font-size: 32px; font-weight: 800; color: var(--deep-blue); font-family: 'Outfit'; margin: 10px 0; }
 
-/* === BUTON DÜZENLEMESİ: BOYUTLARI EŞİTLEDİM === */
 .btn-primary-gradient, .btn-auth, .btn-edit-brand, .write-assignment-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-width: 170px; /* Genişlikler eşitlendi */
-    height: 45px;      /* Yükseklikler eşitlendi */
-    border-radius: 12px !important; /* Kavisler eşitlendi */
+    min-width: 170px;
+    height: 45px;
+    border-radius: 12px !important;
     font-weight: 700 !important;
     font-size: 14px !important;
     padding: 0 20px !important;
@@ -60,7 +59,6 @@ body {
     border: none;
 }
 
-/* Start Writing & Auth Butonları */
 .btn-primary-gradient, .btn-auth, .write-assignment-btn {
     background: linear-gradient(135deg, var(--deep-blue), var(--primary-turquoise)) !important;
     color: white !important;
@@ -73,11 +71,10 @@ body {
     box-shadow: 0 12px 20px rgba(100, 199, 203, 0.3);
 }
 
-/* Edit Submission Butonu */
 .btn-edit-brand {
     background-color: white !important;
     color: var(--deep-blue) !important;
-    border: 2px solid var(--primary-turquoise) !important; /* Belirgin çerçeve */
+    border: 2px solid var(--primary-turquoise) !important;
 }
 
 .btn-edit-brand:hover {
@@ -85,11 +82,9 @@ body {
     border-color: var(--deep-blue) !important;
 }
 
-/* TABLO AYARLARI */
 .premium-table th { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; padding: 15px; border-bottom: 2px solid #f1f5f9; }
 .premium-table td { padding: 18px 15px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
 
-/* DİĞER STİLLER (DOKUNULMADI) */
 .modal-input { border-radius: 12px !important; background-color: #f8fafc !important; border: 1.5px solid #e2e8f0 !important; padding: 12px !important; }
 .auth-modal-content { border-radius: 24px; border: none; box-shadow: 0 30px 60px rgba(36, 44, 123, 0.2); }
 .clickable-profile { cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
@@ -115,7 +110,6 @@ body {
 .feedback-text-box { background: white; padding: 15px; border-radius: 12px; border-left: 4px solid var(--primary-turquoise); font-size: 14px; color: #334155; line-height: 1.6; }
 .student-submission-read { background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 25px; font-size: 15px; line-height: 1.8; color: #334155; min-height: 400px; white-space: pre-wrap; }
 
-/* RESPONSIVE */
 .premium-nav { height: auto !important; min-height: 85px; padding: 12px 0; }
 .premium-table td, .premium-table th { white-space: nowrap; }
 @media (max-width: 768px) {
@@ -132,16 +126,154 @@ body {
     .score-circle .score-val { font-size: 24px; }
     .weight-box { padding: 8px 4px; font-size: 13px; }
 }
-/* --- FEEDBACK EKRANI KUTU BOYU EŞİTLEME --- */
-/* Sütunları dikey esnek yapıya çeviriyoruz */
+
 .row.flex-md-row-reverse > .col-md-4,
 .row.flex-md-row-reverse > .col-md-8 {
     display: flex;
     flex-direction: column;
 }
 
-/* İçerdeki beyaz kutulara 'kalan tüm boşluğu doldur' emri veriyoruz */
 .feedback-card, 
 .student-submission-read {
     flex-grow: 1;
+
+}
+
+.success-toast {
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    background: white;
+    padding: 16px 20px;
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(36, 44, 123, 0.15);
+    display: flex;
+    flex-direction: column;
+    z-index: 9999;
+    border-left: 6px solid var(--primary-turquoise);
+    min-width: 300px;
+    display: none;
+}
+
+.toast-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.toast-icon {
+    width: 35px;
+    height: 35px;
+    background: rgba(100, 199, 203, 0.15);
+    color: var(--primary-turquoise);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.toast-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.toast-title {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    color: var(--deep-blue);
+    font-size: 15px;
+}
+
+.toast-desc {
+    font-size: 13px;
+    color: #64748b;
+}
+
+@keyframes slideIn {
+    from { transform: translateX(120%); }
+    to { transform: translateX(0); }
+}
+
+.success-toast.show {
+    display: flex;
+    animation: slideIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.toast-progress {
+    height: 3px;
+    background: var(--primary-turquoise);
+    width: 100%;
+    margin-top: 12px;
+    border-radius: 2px;
+    transform-origin: left;
+    animation: progress 4s linear forwards;
+}
+
+@keyframes progress {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
+/* =========================================
+   FULLCALENDAR CUSTOMIZATION
+========================================= */
+.fc {
+    font-family: 'Inter', sans-serif !important;
+}
+
+/* Buton Renkleri */
+.fc .fc-button-primary {
+    background-color: var(--deep-blue) !important;
+    border-color: var(--deep-blue) !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    text-transform: capitalize !important;
+}
+
+.fc .fc-button-primary:hover {
+    background-color: var(--primary-turquoise) !important;
+    border-color: var(--primary-turquoise) !important;
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active, 
+.fc .fc-button-primary:not(:disabled):active {
+    background-color: var(--primary-turquoise) !important;
+    border-color: var(--primary-turquoise) !important;
+}
+
+/* Tablo Çizgileri ve Arka Plan */
+.fc-theme-standard td, .fc-theme-standard th {
+    border-color: var(--divider-gray) !important;
+}
+.fc-theme-standard th {
+    padding: 10px 0 !important;
+    background: #f8fafc !important;
+    color: #64748b !important;
+    font-weight: 600 !important;
+    text-transform: uppercase;
+    font-size: 12px;
+}
+
+/* Gün Numaraları */
+.fc-daygrid-day-number {
+    color: var(--deep-blue) !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    padding: 8px !important;
+}
+
+/* Bugünün Rengi */
+.fc .fc-daygrid-day.fc-day-today {
+    background-color: rgba(100, 199, 203, 0.05) !important;
+}
+
+/* Ödev Kutucukları (Events) */
+.fc-event {
+    border: none !important;
+    border-radius: 6px !important;
+    padding: 2px 4px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
 }

@@ -152,6 +152,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 const response = await apiFetch('/join-class', 'POST', payload);
 
+<<<<<<< Updated upstream
                 if (response || !response) { // Backend hazır değilse de çalışsın (Fallback bypass)
                     appState.isEnrolled = true;
                     appState.currentTab = 'home';
@@ -162,11 +163,60 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
             return; 
+=======
+                    const payload = {
+                        className: document.getElementById("joinClassName").value,
+                        enrollmentCode: document.getElementById("joinClassCode").value
+                    };
+
+                    const response = await apiFetch("/join-class", "POST", payload);
+
+                    if (response && response.success !== false) {
+                        appState.currentTab = "home";
+                        await fetchDashboard();
+                    } else {
+                        console.warn("Backend kapalı veya hata verdi. Local simülasyon başlatılıyor...");
+                        
+                        applyDashboardData({
+                            studentName: appState.student.name !== "Öğrenci" ? appState.student.name : "Demo Öğrenci",
+                            studentEmail: appState.student.email !== "-" ? appState.student.email : "demo@student.com",
+                            hasClass: true,
+                            classInfo: {
+                                className: payload.className || "Demo Sınıfı",
+                                teacherName: "Demo Eğitmen",
+                                classLevel: "B2 Upper Intermediate"
+                            },
+                            assignments: [
+                                {
+                                    id: 999,
+                                    title: "Mock Introduction Essay",
+                                    deadline: "2026-06-01",
+                                    status: "Pending",
+                                    description: "This is a simulated assignment because the backend is offline. Write a short essay.",
+                                    minWords: 100,
+                                    maxWords: 500,
+                                    studentText: "",
+                                    weights: { grammar: 20, vocabulary: 20, organization: 20, content: 20, mechanics: 20 }
+                                }
+                            ]
+                        });
+
+                        appState.currentTab = "home";
+                        updateProfileUI();
+                        updateDashboardCards();
+                        renderTab();
+                    }
+                });
+            }
+
+            return;
+>>>>>>> Stashed changes
         }
 
         // --- SENARYO B: ÖĞRENCİ SINIFA KAYITLIYSA (DASHBOARD) ---
         navCardsContainer.style.display = 'flex';
 
+<<<<<<< Updated upstream
         if (appState.currentTab === 'home') {
             // Schedule ve Room Kaldırıldı, Sadece Name, Teacher ve Level var.
             contentArea.innerHTML = `
@@ -209,6 +259,199 @@ document.addEventListener("DOMContentLoaded", () => {
             const rows = gradedAssignments.map(a => `<tr><td><strong>${a.title}</strong></td><td><span class="fw-bold text-success">${a.grade} / 100</span></td><td><span class="text-muted">${a.classAverage}</span></td><td><span class="badge bg-light text-primary">Published</span></td><td class="text-end"><button class="btn btn-sm btn-outline-primary view-feedback-btn" data-id="${a.id}"><i class="bi bi-eye me-1"></i> View Feedback</button></td></tr>`).join('');
             contentArea.innerHTML = `<div class="table-header mb-4"><h5 class="section-title">Performance & Grades</h5></div><div class="table-responsive"><table class="table premium-table align-middle"><thead><tr><th>Assignment Title</th><th>My Score</th><th>Class Average</th><th>Status</th><th class="text-end">Details</th></tr></thead><tbody>${rows}</tbody></table></div>`;
             document.querySelectorAll('.view-feedback-btn').forEach(btn => btn.onclick = () => openFeedback(parseInt(btn.dataset.id)));
+=======
+        if (pageTitle) pageTitle.innerText = "Student Portal";
+        if (pageSubtitle) pageSubtitle.innerText = "Track your classes, write your assignments, and manage your performance.";
+
+        updateProfileUI();
+        updateDashboardCards();
+
+        if (appState.currentTab === "home") {
+            renderHomeTab();
+        } else if (appState.currentTab === "assignments") {
+            renderAssignmentsTab();
+        } else if (appState.currentTab === "grades") {
+            renderGradesTab();
+        }
+    }
+
+    // ==========================================
+    // RENDER HOME TAB (TAKViM EKLENDI)
+    // ==========================================
+    function renderHomeTab() {
+        // Ekranı Grid Sistemiyle ikiye bölüyoruz (Solda Tablo, Sağda Takvim)
+        contentArea.innerHTML = `
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="table-header mb-4">
+                        <h5 class="section-title">Class Details</h5>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table premium-table align-middle border">
+                            <tbody>
+                                <tr>
+                                    <th class="bg-light" style="width: 40%;">Course Name</th>
+                                    <td><strong>${appState.classInfo.name || "---"}</strong></td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light">Instructor</th>
+                                    <td>${appState.classInfo.teacher || "---"}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light">Level</th>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            ${appState.classInfo.cefrLevel || "---"}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="table-header mb-4">
+                        <h5 class="section-title">Academic Calendar</h5>
+                    </div>
+                    <div id="calendar" style="background: white; border-radius: 16px; border: 1px solid var(--divider-gray); padding: 15px;"></div>
+                </div>
+            </div>
+        `;
+
+        // Takvim için ödev verilerini dönüştürme işlemi
+        const calendarEvents = appState.assignments.map(a => {
+            let eventColor = "#f59e0b"; // Varsayılan: Sarı (Pending)
+            if (a.status === "Submitted") eventColor = "#3b82f6"; // Mavi (Submitted)
+            if (a.status === "Published" || a.status === "Graded") eventColor = "#10b981"; // Yeşil (Graded)
+
+            return {
+                title: a.title,
+                start: a.deadline,
+                backgroundColor: eventColor,
+                borderColor: eventColor,
+                textColor: "#ffffff",
+                extendedProps: { status: a.status }
+            };
+        });
+
+        // Takvimi Başlatma İşlemi (setTimeout ile DOM'un hazır olmasını bekliyoruz)
+        setTimeout(() => {
+            const calendarEl = document.getElementById('calendar');
+            if(calendarEl && typeof FullCalendar !== "undefined") {
+                const calendar = new FullCalendar.Calendar(calendarEl, {
+                    initialView: 'dayGridMonth',
+                    height: 450, // Yüksekliği sınırladık ki çok aşağı uzamasın
+                    headerToolbar: {
+                        left: 'title',
+                        center: '',
+                        right: 'prev,next today'
+                    },
+                    events: calendarEvents,
+                    eventClick: function(info) {
+                        // Ödeve tıklandığında sekme değiştirebiliriz.
+                        appState.currentTab = "assignments";
+                        setActive("navAssignments");
+                        renderTab();
+                    }
+                });
+                calendar.render();
+            }
+        }, 100);
+    }
+
+    function renderAssignmentsTab() {
+        const visibleAssignments = appState.assignments.filter(a => a.status !== "Graded" && a.status !== "Published");
+
+        const rows = visibleAssignments.map(a => {
+            const isSubmitted = a.status === "Submitted";
+            const badgeColor = isSubmitted ? "text-success" : "text-warning";
+
+            const actionButton = isSubmitted
+                ? `<button class="btn btn-sm btn-edit-brand edit-assignment-btn" data-id="${a.id}">
+                        <i class="bi bi-pencil me-1"></i> Edit Submission
+                   </button>`
+                : `<button class="btn btn-sm btn-primary-gradient write-assignment-btn" style="padding: 6px 16px; border-radius: 10px;" data-id="${a.id}">
+                        <i class="bi bi-pencil-square me-1"></i> Start Writing
+                   </button>`;
+
+            return `
+                <tr>
+                    <td><strong>${a.title}</strong></td>
+                    <td>${a.deadline}</td>
+                    <td><span class="badge bg-light ${badgeColor}">${a.status}</span></td>
+                    <td class="text-end">${actionButton}</td>
+                </tr>
+            `;
+        }).join("");
+
+        contentArea.innerHTML = `
+            <div class="table-header mb-4">
+                <h5 class="section-title">My Assignments</h5>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table premium-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Deadline</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${rows || `<tr><td colspan="4" class="text-center">No assignments found.</td></tr>`}
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+        document.querySelectorAll(".write-assignment-btn").forEach(btn => {
+            btn.onclick = () => openEditor(parseInt(btn.dataset.id), false);
+        });
+
+        document.querySelectorAll(".edit-assignment-btn").forEach(btn => {
+            btn.onclick = () => openEditor(parseInt(btn.dataset.id), true);
+        });
+    }
+
+    async function renderGradesTab() {
+        contentArea.innerHTML = `
+            <div class="table-header mb-4">
+                <h5 class="section-title">Performance & Grades</h5>
+            </div>
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 text-muted">Fetching your grades...</p>
+            </div>
+        `;
+
+        let grades = await apiFetch("/grades");
+
+        if (!grades || grades.success === false || grades.length === 0) {
+            console.warn("Backend kapalı veya veri boş. Test amaçlı Mock (sahte) not verisi yükleniyor...");
+            grades = [
+                {
+                    assignmentTitle: "Advanced Cyber Law Ethics",
+                    myScore: 92,
+                    classAverage: 78,
+                    status: "Published",
+                    submissionId: 101,
+                    feedback: "Excellent analysis. Your arguments regarding GDPR are well structured and very persuasive."
+                },
+                {
+                    assignmentTitle: "B2 Upper Intermediate Final Essay",
+                    myScore: 85,
+                    classAverage: 80,
+                    status: "Published",
+                    submissionId: 102,
+                    feedback: "Good vocabulary usage and strong grammar. However, your organization needs a bit more work in the second paragraph."
+                }
+            ];
+>>>>>>> Stashed changes
         }
     }
 
@@ -242,6 +485,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             <div class="col-6"><div class="weight-box"><small class="text-muted d-block">Vocab</small><strong>${assignment.weights.vocabulary}%</strong></div></div>
                             <div class="col-6"><div class="weight-box"><small class="text-muted d-block">Organization</small><strong>${assignment.weights.organization}%</strong></div></div>
                             <div class="col-6"><div class="weight-box"><small class="text-muted d-block">Content</small><strong>${assignment.weights.content}%</strong></div></div>
+                            <div class="col-12"><div class="weight-box"><small class="text-muted d-block">Mechanics</small><strong>${assignment.weights.mechanics}%</strong></div></div>
                         </div>
                     </div>
                 </div>
@@ -301,10 +545,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 response = await apiFetch('/submit-assignment', 'POST', payload);
             }
 
+<<<<<<< Updated upstream
             if (response || !response) { 
                 assignment.status = "Submitted";
                 assignment.studentText = textarea.value; 
                 appState.currentTab = 'assignments';
+=======
+            if ((response && response.success !== false) || response === null) {
+                assignment.studentText = textarea.value;
+                assignment.status = "Submitted";
+                
+                if(response !== null) {
+                   await fetchDashboard();
+                }
+
+                appState.currentTab = "assignments";
+>>>>>>> Stashed changes
                 renderTab();
             }
         });
@@ -329,6 +585,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById('backToGradesBtn').onclick = () => { appState.currentTab = 'grades'; renderTab(); };
     }
 
+<<<<<<< Updated upstream
     // --- PASSWORD VALIDATION (ResetPasswordRequestDto'ya uygun) ---
     const currentPwd = document.getElementById('currentPwd');
     const newPwd = document.getElementById('newPwd');
@@ -341,6 +598,85 @@ document.addEventListener("DOMContentLoaded", () => {
     const reqCases = document.getElementById('req-cases');
     const reqNumber = document.getElementById('req-number');
     const reqSpecial = document.getElementById('req-special');
+=======
+    async function openGradeDetail(submissionId) {
+        let detail = await apiFetch(`/grades/${submissionId}`);
+
+        if (!detail || detail.success === false) {
+            console.warn("Backend kapalı, detaylar için Mock veri kullanılıyor...");
+            
+            detail = {
+                assignmentTitle: submissionId === 101 ? "Advanced Cyber Law Ethics" : "B2 Upper Intermediate Final Essay",
+                status: "Published",
+                myScore: submissionId === 101 ? 92 : 85,
+                classAverage: submissionId === 101 ? 78 : 80,
+                feedback: submissionId === 101 
+                    ? "Excellent analysis. Your arguments regarding GDPR are well structured and very persuasive." 
+                    : "Good vocabulary usage and strong grammar. However, your organization needs a bit more work in the second paragraph.",
+                submissionText: "This is a mock submission text because the backend is offline.\n\nIn today's digital age, the importance of data privacy cannot be overstated. When evaluating the impact of modern legal frameworks, it is clear that regulations like GDPR have fundamentally shifted how corporations handle personal information. Our society is evolving rapidly, and the laws must keep pace to protect individuals from unauthorized data exploitation..."
+            };
+        }
+
+        if (navCardsContainer) navCardsContainer.style.display = "none";
+
+        contentArea.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-1" style="color: var(--deep-blue);">${detail.assignmentTitle ?? "-"}</h4>
+                    <span class="badge bg-light text-success">
+                        <i class="bi bi-check-circle me-1"></i>${detail.status ?? "Published"}
+                    </span>
+                </div>
+
+                <button class="btn btn-light" id="backToGradesBtn">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Grades
+                </button>
+            </div>
+
+            <div class="row g-4 flex-md-row-reverse">
+                <div class="col-md-4">
+                    <div class="feedback-card text-center">
+                        <h6 class="req-label mb-4 text-center">Instructor Evaluation</h6>
+
+                        <div class="score-circle">
+                            <span class="score-val">${detail.myScore ?? "-"}</span>
+                            <span class="score-max">/ 100</span>
+                        </div>
+
+                        <div class="avg-badge">Class Average: ${detail.classAverage ?? "-"}</div>
+
+                        <div class="text-start mt-3">
+                            <span class="req-label">Instructor's Notes:</span>
+                            <div class="feedback-text-box">${detail.feedback || "-"}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <h6 class="req-label mb-3">Your Submission</h6>
+                    <div class="student-submission-read">${detail.submissionText || "-"}</div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById("backToGradesBtn").onclick = () => {
+            appState.currentTab = "grades";
+            renderTab();
+        };
+    }
+
+    const currentPwd = document.getElementById("currentPwd");
+    const newPwd = document.getElementById("newPwd");
+    const confirmPwd = document.getElementById("confirmPwd");
+    const updatePwdBtn = document.getElementById("updatePwdBtn");
+    const securityForm = document.getElementById("securityForm");
+    const successMsg = document.getElementById("passwordSuccessMsg");
+
+    const reqLength = document.getElementById("req-length");
+    const reqCases = document.getElementById("req-cases");
+    const reqNumber = document.getElementById("req-number");
+    const reqSpecial = document.getElementById("req-special");
+>>>>>>> Stashed changes
 
     function validatePassword() {
         if(!newPwd || !confirmPwd || !currentPwd) return;
