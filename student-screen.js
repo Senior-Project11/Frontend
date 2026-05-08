@@ -2,7 +2,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const BASE_URL = "https://localhost:7007/api/student";
     const AUTH_URL = "https://localhost:7007/api/UserAuth";
     const LOGIN_PAGE = "log.html";
-    
 
     let studentCalendarDate = new Date();
 
@@ -180,12 +179,10 @@ document.addEventListener("DOMContentLoaded", () => {
             notify(dashData.message || "Dashboard could not be loaded.", "error");
         }
 
-        
         applyDashboardData(dashData);
         updateProfileUI();
         updateDashboardCards();
         renderTab();
-        
     }
 
     async function fetchDashboard() {
@@ -339,47 +336,47 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderHomeTab() {
-     contentArea.innerHTML = `
-        <div class="student-dashboard-lower">
-            <div class="student-class-card-enhanced">
-                <h5>Class Details</h5>
+        contentArea.innerHTML = `
+            <div class="student-dashboard-lower">
+                <div class="student-class-card-enhanced">
+                    <h5>Class Details</h5>
 
-                <div class="student-class-grid">
-                    <div class="student-class-info-box">
-                        <span>Course Name</span>
-                        <strong>${appState.classInfo.name || "---"}</strong>
-                    </div>
+                    <div class="student-class-grid">
+                        <div class="student-class-info-box">
+                            <span>Course Name</span>
+                            <strong>${appState.classInfo.name || "---"}</strong>
+                        </div>
 
-                    <div class="student-class-info-box">
-                        <span>Instructor</span>
-                        <strong>${appState.classInfo.teacher || "---"}</strong>
-                    </div>
+                        <div class="student-class-info-box">
+                            <span>Instructor</span>
+                            <strong>${appState.classInfo.teacher || "---"}</strong>
+                        </div>
 
-                    <div class="student-class-info-box">
-                        <span>Level</span>
-                        <strong>${appState.classInfo.cefrLevel || "---"}</strong>
-                    </div>
-                </div>
-            </div>
-
-            <div class="student-calendar-card">
-                <div class="student-calendar-header">
-                    <h3>Calendar & Notifications</h3>
-
-                    <div class="student-calendar-controls">
-                        <button id="studentPrevMonth">‹</button>
-                        <h4 id="studentMonthYear"></h4>
-                        <button id="studentNextMonth">›</button>
+                        <div class="student-class-info-box">
+                            <span>Level</span>
+                            <strong>${appState.classInfo.cefrLevel || "---"}</strong>
+                        </div>
                     </div>
                 </div>
 
-                <div id="studentCalendar" class="student-calendar"></div>
-            </div>
-        </div>
-     `;
+                <div class="student-calendar-card">
+                    <div class="student-calendar-header">
+                        <h3>Calendar & Notifications</h3>
 
-      setupStudentCalendarEvents();
-      renderStudentCalendar();
+                        <div class="student-calendar-controls">
+                            <button id="studentPrevMonth">‹</button>
+                            <h4 id="studentMonthYear"></h4>
+                            <button id="studentNextMonth">›</button>
+                        </div>
+                    </div>
+
+                    <div id="studentCalendar" class="student-calendar"></div>
+                </div>
+            </div>
+        `;
+
+        setupStudentCalendarEvents();
+        renderStudentCalendar();
     }
 
     function renderAssignmentsTab() {
@@ -498,11 +495,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function openEditor(assignmentId, isEdit) {
-        const assignment = appState.assignments.find(a => a.id === assignmentId);
+        const assignment = appState.assignments.find(a => Number(a.id) === Number(assignmentId));
+
         if (!assignment) {
             notify("Assignment could not be found.", "error");
             return;
         }
+
+        closeDayAssignmentsModal();
 
         if (navCardsContainer) navCardsContainer.style.display = "none";
 
@@ -832,67 +832,26 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function setupStudentCalendarEvents() {
-    const prevBtn = document.getElementById("studentPrevMonth");
-    const nextBtn = document.getElementById("studentNextMonth");
+        const prevBtn = document.getElementById("studentPrevMonth");
+        const nextBtn = document.getElementById("studentNextMonth");
 
-    if (prevBtn) {
-        prevBtn.onclick = () => {
-            studentCalendarDate.setMonth(studentCalendarDate.getMonth() - 1);
-            renderStudentCalendar();
-        };
+        if (prevBtn) {
+            prevBtn.onclick = () => {
+                studentCalendarDate.setMonth(studentCalendarDate.getMonth() - 1);
+                renderStudentCalendar();
+            };
+        }
+
+        if (nextBtn) {
+            nextBtn.onclick = () => {
+                studentCalendarDate.setMonth(studentCalendarDate.getMonth() + 1);
+                renderStudentCalendar();
+            };
+        }
     }
 
-    if (nextBtn) {
-        nextBtn.onclick = () => {
-            studentCalendarDate.setMonth(studentCalendarDate.getMonth() + 1);
-            renderStudentCalendar();
-        };
-    }
-}
-
-  function renderStudentCalendar() {
-    const calendar = document.getElementById("studentCalendar");
-    const monthYear = document.getElementById("studentMonthYear");
-
-    if (!calendar || !monthYear) return;
-
-    setupStudentCalendarEvents();
-
-    calendar.innerHTML = "";
-
-    const year = studentCalendarDate.getFullYear();
-    const month = studentCalendarDate.getMonth();
-
-    monthYear.textContent = `${studentMonthNames[month]} ${year}`;
-
-    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-    dayNames.forEach(day => {
-        const dayName = document.createElement("div");
-        dayName.className = "student-calendar-day-name";
-        dayName.textContent = day;
-        calendar.appendChild(dayName);
-    });
-
-    const firstDayIndex = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-    for (let i = 0; i < firstDayIndex; i++) {
-        const emptyDay = document.createElement("div");
-        emptyDay.className = "student-calendar-day empty";
-        calendar.appendChild(emptyDay);
-    }
-
-    for (let day = 1; day <= daysInMonth; day++) {
-        const dayBox = document.createElement("div");
-        dayBox.className = "student-calendar-day";
-
-        const dayNumber = document.createElement("div");
-        dayNumber.textContent = day;
-        dayNumber.className = "student-calendar-day-number";
-        dayBox.appendChild(dayNumber);
-
-        const dayAssignments = appState.calendarAssignments.filter(a => {
+    function getAssignmentsForDay(year, month, day) {
+        return appState.calendarAssignments.filter(a => {
             if (!a.deadline) return false;
 
             const deadlineDate = new Date(a.deadline);
@@ -903,36 +862,172 @@ document.addEventListener("DOMContentLoaded", () => {
                 deadlineDate.getMonth() === month &&
                 deadlineDate.getDate() === day;
         });
-
-        dayAssignments.forEach(a => {
-            const badge = document.createElement("div");
-            badge.className = "student-calendar-assignment";
-            badge.textContent = a.title;
-            badge.title = a.title;
-
-            badge.onclick = () => {
-                const assignmentId = a.assignmentId ?? a.id;
-                const assignment = appState.assignments.find(x =>
-                    Number(x.assignmentId) === Number(assignmentId) ||
-                    Number(x.id) === Number(assignmentId)
-                );
-
-               if (!assignment) {
-                   notify("Assignment could not be found.", "error");
-                   return;
-                }
-
-                const isEdit = assignment.status === "Submitted";
-                appState.currentTab = "assignments";
-                setActive("navAssignments");
-                openEditor(assignment.id, isEdit);
-            };
-
-            dayBox.appendChild(badge);
-   });
-   calendar.appendChild(dayBox);
     }
-  }
+
+    function renderStudentCalendar() {
+        const calendar = document.getElementById("studentCalendar");
+        const monthYear = document.getElementById("studentMonthYear");
+
+        if (!calendar || !monthYear) return;
+
+        setupStudentCalendarEvents();
+
+        calendar.innerHTML = "";
+
+        const year = studentCalendarDate.getFullYear();
+        const month = studentCalendarDate.getMonth();
+
+        monthYear.textContent = `${studentMonthNames[month]} ${year}`;
+
+        const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+        dayNames.forEach(day => {
+            const dayName = document.createElement("div");
+            dayName.className = "student-calendar-day-name";
+            dayName.textContent = day;
+            calendar.appendChild(dayName);
+        });
+
+        const firstDayIndex = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        for (let i = 0; i < firstDayIndex; i++) {
+            const emptyDay = document.createElement("div");
+            emptyDay.className = "student-calendar-day empty";
+            calendar.appendChild(emptyDay);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dayBox = document.createElement("div");
+            dayBox.className = "student-calendar-day";
+
+            const dayNumber = document.createElement("div");
+            dayNumber.textContent = day;
+            dayNumber.className = "student-calendar-day-number";
+            dayBox.appendChild(dayNumber);
+
+            const dayAssignments = getAssignmentsForDay(year, month, day);
+
+            if (dayAssignments.length > 0) {
+                dayBox.classList.add("has-assignment");
+
+                const countBadge = document.createElement("div");
+                countBadge.className = "calendar-assignment-count";
+                countBadge.textContent = dayAssignments.length === 1
+                    ? "1 assignment"
+                    : `${dayAssignments.length} assignments`;
+
+                dayBox.appendChild(countBadge);
+
+                dayBox.onclick = () => {
+                    openDayAssignmentsModal(year, month, day, dayAssignments);
+                };
+            }
+
+            calendar.appendChild(dayBox);
+        }
+    }
+
+    function openDayAssignmentsModal(year, month, day, dayAssignments) {
+        const modal = document.getElementById("dayAssignmentsModal");
+        const title = document.getElementById("dayAssignmentsTitle");
+        const subtitle = document.getElementById("dayAssignmentsSubtitle");
+        const list = document.getElementById("dayAssignmentsList");
+
+        if (!modal || !title || !list) return;
+
+        const formattedDate = `${studentMonthNames[month]} ${day}, ${year}`;
+
+        title.textContent = formattedDate;
+
+        if (subtitle) {
+            subtitle.textContent = dayAssignments.length === 1
+                ? "1 assignment is due on this day."
+                : `${dayAssignments.length} assignments are due on this day.`;
+        }
+
+        if (!dayAssignments.length) {
+            list.innerHTML = `
+                <div class="no-day-assignment">
+                    No assignments for this day.
+                </div>
+            `;
+        } else {
+            list.innerHTML = dayAssignments.map(a => {
+                const assignmentId = a.assignmentId ?? a.id;
+                const title = a.title ?? a.assignmentTitle ?? "Assignment";
+                const deadline = a.deadline ?? "-";
+
+                return `
+                    <div class="day-assignment-item" data-id="${assignmentId}">
+                        <strong>${title}</strong>
+                        <span>Due: ${formatDate(deadline)}</span>
+                        <small>Click to open</small>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        list.querySelectorAll(".day-assignment-item").forEach(item => {
+            item.onclick = () => {
+                const assignmentId = item.dataset.id;
+                goToCalendarAssignment(assignmentId);
+            };
+        });
+
+        modal.style.display = "flex";
+    }
+
+    function closeDayAssignmentsModal() {
+        const modal = document.getElementById("dayAssignmentsModal");
+
+        if (modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    function goToCalendarAssignment(assignmentId) {
+        const assignment = appState.assignments.find(x =>
+            Number(x.assignmentId) === Number(assignmentId) ||
+            Number(x.id) === Number(assignmentId)
+        );
+
+        if (!assignment) {
+            notify("Assignment could not be found.", "error");
+            return;
+        }
+
+        const isEdit = assignment.status === "Submitted";
+
+        closeDayAssignmentsModal();
+
+        appState.currentTab = "assignments";
+        setActive("navAssignments");
+
+        openEditor(assignment.id, isEdit);
+    }
+
+    function formatDate(dateValue) {
+        if (!dateValue) return "-";
+
+        const date = new Date(dateValue);
+
+        if (isNaN(date)) return dateValue;
+
+        return date.toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        });
+    }
+
+    document.getElementById("closeDayAssignmentsModal")?.addEventListener("click", closeDayAssignmentsModal);
+
+    document.getElementById("dayAssignmentsModal")?.addEventListener("click", e => {
+        if (e.target.id === "dayAssignmentsModal") {
+            closeDayAssignmentsModal();
+        }
+    });
 
     initApp();
 });
