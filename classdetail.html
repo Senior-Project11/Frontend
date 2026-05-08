@@ -6,7 +6,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="instructorhomepage.css">
-
+    <link rel="stylesheet" href="assets/css/global.css">
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #f4f7f8; }
         .class-detail-layout { display: grid; grid-template-columns: 280px 1fr; gap: 25px; padding: 30px 40px; }
@@ -151,7 +151,7 @@
         </div>
     </div>
 </div>
-
+<script src="assets/js/global.js"></script>
 <script>
     const API_BASE = "https://localhost:7007";
     const token = localStorage.getItem("token");
@@ -160,119 +160,233 @@
     let currentClassData = null;
     let studentIdToRemove = null;
 
-    // Sayfa açıldığında verileri çek
-    if (!token) window.location.href = "login.html";
-    loadClassDetails();
+    document.addEventListener("DOMContentLoaded", function () {
+        if (!token) {
+            window.location.href = "log.html";
+            return;
+        }
 
-    async function loadClassDetails() {
-        try {
-            const res = await fetch(`${API_BASE}/api/teacher/classes/${classId}`, {
-                headers: { "Authorization": "Bearer " + token }
-            });
-            if (!res.ok) return;
+        if (!classId) {
+            notify("Class id not found.", "error");
+            return;
+        }
 
-            const data = await res.json();
-            currentClassData = data;
-            
-            // UI Güncelleme
-            document.getElementById("classTitleDisplay").innerText = data.className;
-            document.getElementById("classMetaDisplay").innerHTML = `
-                <span><strong>Code:</strong> ${data.enrollmentCode || 'N/A'}</span>
-                <span>|</span>
-                <span><strong>Level:</strong> ${data.cefrLevel}</span>
-                <span>|</span>
-                <span><strong>Students:</strong> ${(data.students || []).length}</span>
-            `;
+        loadClassDetails();
+    });
 
-            const tbody = document.getElementById("studentTableBody");
-            tbody.innerHTML = "";
-
-            (data.students || []).forEach(s => {
-                tbody.innerHTML += `
-                    <tr>
-                        <td>${s.studentId}</td>
-                        <td style="font-weight: 600;">${s.fullName}</td>
-                        <td>${s.email}</td>
-                        <td><span class="grade-badge">${s.avgGrade ?? 'No Grade'}</span></td>
-                        <td>
-                            <button class="action-danger-btn" onclick="openRemoveStudentModal(${s.studentId})">Remove</button>
-                        </td>
-                    </tr>
-                `;
-            });
-        } catch (err) {
-            console.error("Load Error:", err);
+    function notify(message, type = "info") {
+        if (typeof showToast === "function") {
+            showToast(message, type);
+        } else {
+            alert(message);
         }
     }
 
-    // --- MODAL KONTROLLERİ ---
-    function closeModals() {
-        document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+    async function apiFetch(url, options = {}) {
+        try {
+            const response = await fetch(url, {
+                ...options,
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    ...(options.headers || {})
+                }
+            });
+
+            if (response.status === 401 || response.status === 403) {
+                localStorage.removeItem("token");
+                notify("Session expired. Please login again.", "warning");
+
+                setTimeout(() => {
+                    window.location.href = "log.html";
+                }, 1200);
+
+                return { success: false, message: "Unauthorized" };
+            }
+
+            if (!response.ok) {
+                let message = `HTTP error: ${response.status}`;
+
+                try {
+                    const errorData = await response.json();
+                    message = errorData.message || errorData.error || JSON.stringify(errorData);
+                } catch {
+                    message = await response.text();
+                }
+
+                return { success: false, message };
+            }
+
+            const contentType = response.headers.get("content-type");
+
+            if (contentType && contentType.includes("application/json")) {
+                const data = await response.json();
+                return { success: true, data };
+            }
+
+            const text = await response.text();
+            return { success: true, message: text };
+
+        } catch (err) {
+            console.error("API Error:", err);
+            return { success: false, message: err.message || "Unexpected error." };
+        }
     }
 
-    // --- UPDATE İŞLEMLERİ ---
+    async function loadClassDetails() {
+        const result = await apiFetch(`${API_BASE}/api/teacher/classes/${classId}`);
+
+        if (!result.success) {
+            notify(result.message || "Class details could not be loaded.", "error");
+            return;
+        }
+
+        const data = result.data;
+        currentClassData = data;
+
+        document.getElementById("classTitleDisplay").innerText = data.className || "Class";
+
+        document.getElementById("classMetaDisplay").innerHTML = `
+            <span><strong>Code:</strong> ${data.enrollmentCode || "N/A"}</span>
+            <span>|</span>
+            <span><strong>Level:</strong> ${data.cefrLevel || "N/A"}</span>
+            <span>|</span>
+            <span><strong>Students:</strong> ${(data.students || []).length}</span>
+        `;
+
+        const tbody = document.getElementById("studentTableBody");
+        tbody.innerHTML = "";
+
+        if (!data.students || data.students.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" style="text-align:center; padding:30px; color:#666;">
+                        No students found.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        data.students.forEach(s => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${s.studentId}</td>
+                    <td style="font-weight: 600;">${s.fullName || "-"}</td>
+                    <td>${s.email || "-"}</td>
+                    <td><span class="grade-badge">${s.avgGrade ?? "No Grade"}</span></td>
+                    <td>
+                        <button class="action-danger-btn" onclick="openRemoveStudentModal(${s.studentId})">Remove</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function closeModals() {
+        document.querySelectorAll(".modal-overlay").forEach(m => {
+            m.style.display = "none";
+        });
+    }
+
     function openUpdateModal() {
-        document.getElementById("updateNameInput").value = currentClassData.className;
+        if (!currentClassData) {
+            notify("Class data is not loaded yet.", "warning");
+            return;
+        }
+
+        document.getElementById("updateNameInput").value = currentClassData.className || "";
         document.getElementById("updateCodeInput").value = currentClassData.enrollmentCode || "";
-        document.getElementById("updateLevelInput").value = currentClassData.cefrLevel;
+        document.getElementById("updateLevelInput").value = currentClassData.cefrLevel || "";
         document.getElementById("updateModal").style.display = "flex";
     }
 
     async function handleUpdateSubmit() {
+        const className = document.getElementById("updateNameInput").value.trim();
+        const enrollmentCode = document.getElementById("updateCodeInput").value.trim();
+        const cefrLevel = document.getElementById("updateLevelInput").value;
+
+        if (!className) {
+            notify("Class name is required.", "warning");
+            return;
+        }
+
+        if (!cefrLevel) {
+            notify("Class level is required.", "warning");
+            return;
+        }
+
         const bodyData = {
-            className: document.getElementById("updateNameInput").value,
-            enrollmentCode: document.getElementById("updateCodeInput").value,
-            cefrLevel: document.getElementById("updateLevelInput").value
+            className,
+            enrollmentCode,
+            cefrLevel
         };
 
-        const res = await fetch(`${API_BASE}/api/teacher/classes/${classId}`, {
+        const result = await apiFetch(`${API_BASE}/api/teacher/classes/${classId}`, {
             method: "PUT",
             headers: {
-                "Authorization": "Bearer " + token,
                 "Content-Type": "application/json"
             },
             body: JSON.stringify(bodyData)
         });
 
-        if (res.ok) {
-            closeModals();
-            loadClassDetails();
+        if (!result.success) {
+            notify(result.message || "Class could not be updated.", "error");
+            return;
         }
+
+        notify("Class updated successfully.", "success");
+        closeModals();
+        loadClassDetails();
     }
 
-    // --- DELETE CLASS İŞLEMLERİ ---
     function openDeleteModal() {
         document.getElementById("deleteModal").style.display = "flex";
     }
 
     async function handleDeleteSubmit() {
-        const res = await fetch(`${API_BASE}/api/teacher/classes/${classId}`, {
-            method: "DELETE",
-            headers: { "Authorization": "Bearer " + token }
+        const result = await apiFetch(`${API_BASE}/api/teacher/classes/${classId}`, {
+            method: "DELETE"
         });
 
-        if (res.ok) {
-            window.location.href = "instructorhomepage.html";
+        if (!result.success) {
+            notify(result.message || "Class could not be deleted.", "error");
+            return;
         }
+
+        notify("Class deleted successfully.", "success");
+
+        setTimeout(() => {
+            window.location.href = "instructorhomepage.html";
+        }, 900);
     }
 
-    // --- REMOVE STUDENT İŞLEMLERİ ---
     function openRemoveStudentModal(id) {
         studentIdToRemove = id;
         document.getElementById("removeStudentModal").style.display = "flex";
     }
 
     async function handleRemoveStudentSubmit() {
-        const res = await fetch(`${API_BASE}/api/teacher/classes/${classId}/students/${studentIdToRemove}`, {
-            method: "DELETE",
-            headers: { "Authorization": "Bearer " + token }
+        if (!studentIdToRemove) {
+            notify("Student id not found.", "error");
+            return;
+        }
+
+        const result = await apiFetch(`${API_BASE}/api/teacher/classes/${classId}/students/${studentIdToRemove}`, {
+            method: "DELETE"
         });
 
-        if (res.ok) {
-            closeModals();
-            loadClassDetails();
+        if (!result.success) {
+            notify(result.message || "Student could not be removed.", "error");
+            return;
         }
+
+        notify("Student removed successfully.", "success");
+        closeModals();
+
+        studentIdToRemove = null;
+        loadClassDetails();
     }
 </script>
+
 </body>
 </html>

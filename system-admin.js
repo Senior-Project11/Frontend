@@ -15,11 +15,21 @@ let adminsTotalPages = 1;
 
 const pageSize = 10;
 
+function notify(message, type = "info") {
+    if (typeof showToast === "function") {
+        showToast(message, type);
+    } else {
+        alert(message);
+    }
+}
+
 document.addEventListener("DOMContentLoaded", async function () {
     if (!globalToken) {
-        window.location.href = "login.html";
+        window.location.href = "log.html";
         return;
     }
+
+    await fetchCurrentUser();
 
     await fetchAdminDashboard();
     await loadFilters();
@@ -42,6 +52,22 @@ function setupEvents() {
     document.getElementById("openInviteAdminModal")?.addEventListener("click", () => openModal("inviteAdminModal"));
     document.getElementById("cancelInviteAdmin")?.addEventListener("click", () => closeModal("inviteAdminModal"));
     document.getElementById("sendInviteAdminBtn")?.addEventListener("click", inviteNewAdmin);
+
+    document.getElementById("openAccountSettings")?.addEventListener("click", () => {
+        document.getElementById("accountSettingsModal").style.display = "flex";
+    });
+
+    document.getElementById("closeAccountSettings")?.addEventListener("click", () => {
+        document.getElementById("accountSettingsModal").style.display = "none";
+    });
+
+    document.getElementById("logoutBtn")?.addEventListener("click", () => {
+        localStorage.removeItem("token");
+        window.location.href = "log.html";
+    });
+
+    document.getElementById("updatePasswordBtn")?.addEventListener("click", changePassword);
+    document.getElementById("newPassword")?.addEventListener("input", validatePasswordRules);
 
     document.getElementById("userSearch")?.addEventListener("input", debounce(() => {
         usersPage = 1;
@@ -119,6 +145,10 @@ function setupEvents() {
         if (e.target.classList.contains("modal-overlay")) {
             e.target.style.display = "none";
         }
+
+        if (e.target.classList.contains("account-modal-overlay")) {
+            e.target.style.display = "none";
+        }
     });
 }
 
@@ -134,7 +164,12 @@ async function apiFetch(url, options = {}) {
 
         if (response.status === 401 || response.status === 403) {
             localStorage.removeItem("token");
-            window.location.href = "login.html";
+            notify("Session expired. Please login again.", "warning");
+
+            setTimeout(() => {
+                window.location.href = "log.html";
+            }, 1200);
+
             return { success: false, message: "Unauthorized" };
         }
 
@@ -165,6 +200,112 @@ async function apiFetch(url, options = {}) {
         console.error("API Error:", error);
         return { success: false, message: error.message || "Unexpected error" };
     }
+}
+
+async function fetchCurrentUser() {
+    const result = await apiFetch(`${AUTH_API_URL}/me`);
+
+    if (!result.success) {
+        console.error(result.message);
+        return;
+    }
+
+    const user = result.data;
+
+    const fullName =
+        user.fullName ||
+        user.name ||
+        `${user.userName ?? ""} ${user.userSurname ?? ""}`.trim() ||
+        "Admin";
+
+    const email = user.email || user.userEmail || "-";
+    const initials = getInitials(fullName);
+
+    document.getElementById("topUserName").textContent = fullName;
+    document.getElementById("topUserAvatar").textContent = initials;
+
+    document.getElementById("modalUserName").textContent = fullName;
+    document.getElementById("modalUserEmail").textContent = email;
+    document.getElementById("modalUserAvatar").textContent = initials;
+}
+
+function getInitials(name) {
+    return String(name || "A")
+        .trim()
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(x => x[0].toUpperCase())
+        .join("") || "A";
+}
+
+function validatePasswordRules() {
+    const password = document.getElementById("newPassword")?.value || "";
+
+    setRule("ruleLength", password.length >= 8);
+    setRule("ruleCase", /[a-z]/.test(password) && /[A-Z]/.test(password));
+    setRule("ruleNumber", /\d/.test(password));
+    setRule("ruleSpecial", /[^A-Za-z0-9]/.test(password));
+}
+
+function setRule(id, valid) {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    el.textContent = `${valid ? "●" : "○"} ${el.textContent.replace(/^[●○]\s*/, "")}`;
+    el.classList.toggle("valid", valid);
+}
+
+async function changePassword() {
+
+    const currentPassword = document.getElementById("currentPassword").value.trim();
+    const newPassword = document.getElementById("newPassword").value.trim();
+    const confirmPassword = document.getElementById("confirmPassword").value.trim();
+
+    console.log("CURRENT:", currentPassword);
+    console.log("NEW:", newPassword);
+    console.log("CONFIRM:", confirmPassword);
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        notify("Please fill all password fields.", "warning");
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        notify("New password and confirm password do not match.", "warning");
+        return;
+    }
+
+    const result = await apiFetch(`${AUTH_API_URL}/change-password`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            currentPassword: currentPassword,
+            newPassword: newPassword,
+            confirmNewPassword: confirmPassword
+        })
+    });
+
+    console.log("CHANGE PASSWORD RESULT:", result);
+
+    if (!result.success) {
+        console.error(result.message);
+
+        notify(result.message || "Password could not be changed.", "error");
+        return;
+    }
+
+    notify("Password updated successfully.", "success");
+
+    document.getElementById("currentPassword").value = "";
+    document.getElementById("newPassword").value = "";
+    document.getElementById("confirmPassword").value = "";
+
+    validatePasswordRules();
+
+    document.getElementById("accountSettingsModal").style.display = "none";
 }
 
 function normalizePagedResult(responseData) {
@@ -489,7 +630,7 @@ async function createInstitution() {
     const name = document.getElementById("newInstName")?.value.trim();
 
     if (!name) {
-        alert("Institution name is required.");
+        notify("Institution name is required.", "warning");
         return;
     }
 
@@ -505,9 +646,11 @@ async function createInstitution() {
     });
 
     if (!result.success) {
-        alert(result.message || "Institution could not be created.");
+        notify(result.message || "Institution could not be created.", "error");
         return;
     }
+
+    notify("Institution created successfully.", "success");
 
     closeModal("addInstModal");
     document.getElementById("newInstName").value = "";
@@ -530,7 +673,7 @@ async function updateInstitution() {
     const name = document.getElementById("updateInstName")?.value.trim();
 
     if (!id || !name) {
-        alert("Institution name is required.");
+        notify("Institution name is required.", "warning");
         return;
     }
 
@@ -546,9 +689,11 @@ async function updateInstitution() {
     });
 
     if (!result.success) {
-        alert(result.message || "Institution could not be updated.");
+        notify(result.message || "Institution could not be updated.", "error");
         return;
     }
+
+    notify("Institution updated successfully.", "success");
 
     closeModal("updateInstModal");
 
@@ -566,9 +711,11 @@ async function deleteInstitution(id) {
     });
 
     if (!result.success) {
-        alert(result.message || "Institution could not be deleted.");
+        notify(result.message || "Institution could not be deleted.", "error");
         return;
     }
+
+    notify("Institution deleted successfully.", "success");
 
     institutionsPage = 1;
     usersPage = 1;
@@ -591,9 +738,11 @@ async function deleteInstitutionAdmin(userId) {
     });
 
     if (!result.success) {
-        alert(result.message || "Institution admin could not be deleted.");
+        notify(result.message || "Institution admin could not be deleted.", "error");
         return;
     }
+
+    notify("Institution admin deleted successfully.", "success");
 
     adminsPage = 1;
     usersPage = 1;
@@ -611,7 +760,7 @@ async function inviteNewAdmin() {
     const institutionName = institutionSelect?.selectedOptions[0]?.dataset?.name || "";
 
     if (!fullName || !email || !institutionId) {
-        alert("Full name, email and institution are required.");
+        notify("Full name, email and institution are required.", "warning");
         return;
     }
 
@@ -630,11 +779,11 @@ async function inviteNewAdmin() {
     });
 
     if (!result.success) {
-        alert(result.message || "Invitation could not be sent.");
+        notify(result.message || "Invitation could not be sent.", "error");
         return;
     }
 
-    alert("Invitation sent.");
+    notify("Invitation sent successfully.", "success");
 
     closeModal("inviteAdminModal");
 
@@ -691,7 +840,7 @@ async function exportToExcel(type) {
         });
 
         if (!response.ok) {
-            alert("Export failed.");
+            notify("Export failed.", "error");
             return;
         }
 
@@ -707,9 +856,11 @@ async function exportToExcel(type) {
 
         window.URL.revokeObjectURL(downloadUrl);
 
+        notify("Export downloaded successfully.", "success");
+
     } catch (err) {
         console.error(err);
-        alert("Export failed.");
+        notify("Export failed.", "error");
     }
 }
 

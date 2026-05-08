@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>Blind Grading - IntelliRate</title>
     <link rel="stylesheet" href="instructorhomepage.css">
-    
+    <link rel="stylesheet" href="assets/css/global.css">
     <style>
         /* Bu sayfaya özel tablo ve istatistik tasarımları */
         .grading-layout {
@@ -242,6 +242,8 @@
     </div>
 </div>
 
+<script src="assets/js/global.js"></script>
+
 <script>
 const API_BASE_URL = "https://localhost:7007/api/teacher";
 const globalToken = localStorage.getItem("token");
@@ -250,26 +252,34 @@ let currentAssignmentId = null;
 let currentSubmissionId = null;
 let currentSubmissionLocked = false;
 
-// =========================
-// INIT
-// =========================
 document.addEventListener("DOMContentLoaded", function () {
     const urlParams = new URLSearchParams(window.location.search);
     currentAssignmentId = urlParams.get("assignmentId");
 
+    if (!globalToken) {
+        window.location.href = "log.html";
+        return;
+    }
+
     if (currentAssignmentId) {
         showLoadingState(true);
         loadGradingPage(currentAssignmentId);
+    } else {
+        notify("Assignment id not found.", "error");
     }
 
     setupModal();
     setupPublishButton();
 });
 
+function notify(message, type = "info") {
+    if (typeof showToast === "function") {
+        showToast(message, type);
+    } else {
+        alert(message);
+    }
+}
 
-// =========================
-// API HELPER
-// =========================
 async function apiFetch(url, options = {}) {
     try {
         const response = await fetch(url, {
@@ -282,7 +292,12 @@ async function apiFetch(url, options = {}) {
 
         if (response.status === 401 || response.status === 403) {
             localStorage.removeItem("token");
-            window.location.href = "login.html";
+            notify("Session expired. Please login again.", "warning");
+
+            setTimeout(() => {
+                window.location.href = "log.html";
+            }, 1200);
+
             return { success: false, message: "Unauthorized. Please login again." };
         }
 
@@ -320,10 +335,6 @@ async function apiFetch(url, options = {}) {
     }
 }
 
-
-// =========================
-// LOADING STATE
-// =========================
 function showLoadingState(isLoading) {
     const layout = document.querySelector(".grading-layout");
     if (!layout) return;
@@ -331,17 +342,13 @@ function showLoadingState(isLoading) {
     layout.style.opacity = isLoading ? "0.4" : "1";
 }
 
-
-// =========================
-// LOAD GRADING PAGE
-// =========================
 async function loadGradingPage(assignmentId) {
     showLoadingState(true);
 
     const data = await apiFetch(`${API_BASE_URL}/assignments/${assignmentId}/grading-page`);
 
     if (!data || data.success === false) {
-        showToast(data?.message || "Failed to load page", "error");
+        notify(data?.message || "Failed to load grading page.", "error");
         showLoadingState(false);
         return;
     }
@@ -383,13 +390,20 @@ async function loadGradingPage(assignmentId) {
     showLoadingState(false);
 }
 
-
-// =========================
-// TABLE
-// =========================
 function renderTable(submissions) {
     const tbody = document.querySelector(".grading-table tbody");
     tbody.innerHTML = "";
+
+    if (!submissions || submissions.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align:center; padding:30px; color:#666;">
+                    No submissions found.
+                </td>
+            </tr>
+        `;
+        return;
+    }
 
     submissions.forEach(item => {
         const actionLabel = item.actionLabel ?? "Evaluate";
@@ -433,10 +447,6 @@ function renderTable(submissions) {
     });
 }
 
-
-// =========================
-// OPEN EVALUATION
-// =========================
 async function openEvaluation(submissionId) {
     currentSubmissionId = submissionId;
     currentSubmissionLocked = false;
@@ -447,7 +457,7 @@ async function openEvaluation(submissionId) {
     const data = await apiFetch(`${API_BASE_URL}/submissions/${submissionId}/evaluation`);
 
     if (!data || data.success === false) {
-        showToast(data?.message || "Failed to load submission", "error");
+        notify(data?.message || "Failed to load submission.", "error");
         modal.style.display = "none";
         return;
     }
@@ -473,17 +483,26 @@ async function openEvaluation(submissionId) {
     if (saveBtn) saveBtn.disabled = false;
 }
 
-
-// =========================
-// SAVE EVALUATION
-// =========================
 async function saveEvaluation(saveAsDraft) {
     const scoreInput = document.querySelector("#evaluationModal input[placeholder='Enter score']");
     const feedbackInput = document.querySelector("#evaluationModal textarea");
 
+    const scoreValue = scoreInput.value.trim();
+    const feedbackValue = feedbackInput.value.trim();
+
+    if (!saveAsDraft && !scoreValue) {
+        notify("Please enter instructor score.", "warning");
+        return;
+    }
+
+    if (scoreValue && (Number(scoreValue) < 0 || Number(scoreValue) > 100)) {
+        notify("Instructor score must be between 0 and 100.", "warning");
+        return;
+    }
+
     const payload = {
-        instructorScore: scoreInput.value ? Number(scoreInput.value) : null,
-        feedback: feedbackInput.value,
+        instructorScore: scoreValue ? Number(scoreValue) : null,
+        feedback: feedbackValue,
         saveAsDraft: saveAsDraft
     };
 
@@ -499,20 +518,16 @@ async function saveEvaluation(saveAsDraft) {
     );
 
     if (!response || response.success === false) {
-        showToast(response?.message || "Save failed", "error");
+        notify(response?.message || "Save failed.", "error");
         return;
     }
 
-    showToast(saveAsDraft ? "Draft saved" : "Evaluation saved", "success");
+    notify(saveAsDraft ? "Draft saved successfully." : "Evaluation saved successfully.", "success");
 
     document.getElementById("evaluationModal").style.display = "none";
     loadGradingPage(currentAssignmentId);
 }
 
-
-// =========================
-// PUBLISH ALL GRADES
-// =========================
 function setupPublishButton() {
     const publishBtn = document.querySelector(".assignment-header .draft-btn");
 
@@ -549,9 +564,14 @@ function updatePublishButton(submissions) {
 }
 
 async function publishAllGrades() {
-    if (!currentAssignmentId) return;
+    if (!currentAssignmentId) {
+        notify("Assignment id not found.", "error");
+        return;
+    }
 
-    if (!confirm("Are you sure you want to publish all grades? After publishing, grades cannot be edited.")) {
+    const isConfirmed = confirm("Are you sure you want to publish all grades? After publishing, grades cannot be edited.");
+
+    if (!isConfirmed) {
         return;
     }
 
@@ -563,18 +583,14 @@ async function publishAllGrades() {
     );
 
     if (!response || response.success === false) {
-        showToast(response?.message || "Publish failed", "error");
+        notify(response?.message || "Publish failed.", "error");
         return;
     }
 
-    showToast(response.message || "All grades have been published successfully.", "success");
+    notify(response.message || "All grades have been published successfully.", "success");
     loadGradingPage(currentAssignmentId);
 }
 
-
-// =========================
-// MODAL
-// =========================
 function setupModal() {
     const modal = document.getElementById("evaluationModal");
     const cancelBtn = document.getElementById("cancelEvalModal");
@@ -603,10 +619,6 @@ function setupModal() {
     }
 }
 
-
-// =========================
-// UTILS
-// =========================
 function formatDate(dateString) {
     if (!dateString) return "-";
 
@@ -619,37 +631,7 @@ function formatDate(dateString) {
         year: "numeric"
     });
 }
-
-
-// =========================
-// TOAST
-// =========================
-function showToast(message, type = "success") {
-    const toast = document.createElement("div");
-    toast.textContent = message;
-
-    toast.style.position = "fixed";
-    toast.style.top = "20px";
-    toast.style.right = "20px";
-    toast.style.padding = "12px 18px";
-    toast.style.borderRadius = "8px";
-    toast.style.color = "#fff";
-    toast.style.fontSize = "14px";
-    toast.style.zIndex = "9999";
-    toast.style.boxShadow = "0 4px 10px rgba(0,0,0,0.2)";
-
-    toast.style.background =
-        type === "success" ? "#28a745" :
-        type === "error" ? "#dc3545" :
-        "#333";
-
-    document.body.appendChild(toast);
-
-    setTimeout(() => {
-        toast.style.opacity = "0";
-        setTimeout(() => toast.remove(), 300);
-    }, 2500);
-}
 </script>
+
 </body>
 </html>
