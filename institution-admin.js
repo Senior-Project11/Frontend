@@ -24,6 +24,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const confirmBtn = document.getElementById("confirmDelete");
     const cancelBtn = document.getElementById("cancelDelete");
 
+    const openAccountSettingsBtn = document.getElementById("openAccountSettings");
+    const closeAccountSettingsBtn = document.getElementById("closeAccountSettings");
+    const accountSettingsModal = document.getElementById("accountSettingsModal");
+    const updatePasswordBtn = document.getElementById("updatePasswordBtn");
+    const newPasswordInput = document.getElementById("newPassword");
+
     let deleteId = null;
 
     function notify(message, type = "info") {
@@ -36,12 +42,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function openModal(id) {
         deleteId = id;
-        modal.classList.add("active");
+
+        if (modal) {
+            modal.classList.add("active");
+        }
     }
 
     function closeModal() {
         deleteId = null;
-        modal.classList.remove("active");
+
+        if (modal) {
+            modal.classList.remove("active");
+        }
     }
 
     if (cancelBtn) {
@@ -167,10 +179,41 @@ document.addEventListener("DOMContentLoaded", () => {
                 institutionUI.innerText = data.institutionName || "Unknown Institution";
             }
 
+            const fullName =
+                data.fullName ||
+                data.name ||
+                `${data.userName ?? ""} ${data.userSurname ?? ""}`.trim() ||
+                "Institution Admin";
+
+            const email =
+                data.email ||
+                data.userEmail ||
+                "-";
+
+            const initials = getInitials(fullName);
+
+            const modalUserName = document.getElementById("modalUserName");
+            const modalUserEmail = document.getElementById("modalUserEmail");
+            const modalUserAvatar = document.getElementById("modalUserAvatar");
+
+            if (modalUserName) modalUserName.innerText = fullName;
+            if (modalUserEmail) modalUserEmail.innerText = email;
+            if (modalUserAvatar) modalUserAvatar.innerText = initials;
+
         } catch (err) {
             console.error("ME ERROR:", err);
             notify("Could not load account information.", "error");
         }
+    }
+
+    function getInitials(name) {
+        return String(name || "IA")
+            .trim()
+            .split(" ")
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(x => x[0].toUpperCase())
+            .join("") || "IA";
     }
 
     function getId(item) {
@@ -371,6 +414,105 @@ document.addEventListener("DOMContentLoaded", () => {
         }).join("");
     }
 
+    function validatePasswordRules() {
+        const password = document.getElementById("newPassword")?.value || "";
+
+        setRule("ruleLength", password.length >= 8);
+        setRule("ruleCase", /[a-z]/.test(password) && /[A-Z]/.test(password));
+        setRule("ruleNumber", /\d/.test(password));
+        setRule("ruleSpecial", /[^A-Za-z0-9]/.test(password));
+    }
+
+    function setRule(id, valid) {
+        const el = document.getElementById(id);
+
+        if (!el) return;
+
+        el.textContent = `${valid ? "●" : "○"} ${el.textContent.replace(/^[●○]\s*/, "")}`;
+        el.classList.toggle("valid", valid);
+    }
+
+    async function changePassword() {
+        const currentPassword = document.getElementById("currentPassword")?.value.trim();
+        const newPassword = document.getElementById("newPassword")?.value.trim();
+        const confirmPassword = document.getElementById("confirmPassword")?.value.trim();
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            notify("Please fill all password fields.", "warning");
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            notify("New password and confirm password do not match.", "warning");
+            return;
+        }
+
+        const token = getToken();
+        if (!token) return;
+
+        try {
+            const response = await fetch(`${AUTH_URL}/change-password`, {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    currentPassword: currentPassword,
+                    newPassword: newPassword,
+                    confirmNewPassword: confirmPassword
+                })
+            });
+
+            if (response.status === 401 || response.status === 403) {
+                localStorage.clear();
+
+                notify("Session expired. Please login again.", "warning");
+
+                setTimeout(() => {
+                    window.location.href = "log.html";
+                }, 1200);
+
+                return;
+            }
+
+            if (!response.ok) {
+                let errorMessage = "Password could not be changed.";
+
+                try {
+                    const errorData = await response.json();
+
+                    errorMessage =
+                        errorData.message ||
+                        errorData.error ||
+                        JSON.stringify(errorData);
+
+                } catch {
+                    errorMessage = await response.text();
+                }
+
+                notify(errorMessage || "Password could not be changed.", "error");
+                return;
+            }
+
+            notify("Password updated successfully.", "success");
+
+            document.getElementById("currentPassword").value = "";
+            document.getElementById("newPassword").value = "";
+            document.getElementById("confirmPassword").value = "";
+
+            validatePasswordRules();
+
+            if (accountSettingsModal) {
+                accountSettingsModal.style.display = "none";
+            }
+
+        } catch (err) {
+            console.error("CHANGE PASSWORD ERROR:", err);
+            notify("Server connection failed.", "error");
+        }
+    }
+
     tableBody.addEventListener("click", (e) => {
         const btn = e.target.closest(".delete-btn");
         if (!btn) return;
@@ -487,6 +629,36 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.clear();
         window.location.href = "log.html";
     };
+
+    if (openAccountSettingsBtn) {
+        openAccountSettingsBtn.addEventListener("click", () => {
+            if (accountSettingsModal) {
+                accountSettingsModal.style.display = "flex";
+            }
+        });
+    }
+
+    if (closeAccountSettingsBtn) {
+        closeAccountSettingsBtn.addEventListener("click", () => {
+            if (accountSettingsModal) {
+                accountSettingsModal.style.display = "none";
+            }
+        });
+    }
+
+    window.addEventListener("click", (e) => {
+        if (e.target.classList.contains("account-modal-overlay")) {
+            e.target.style.display = "none";
+        }
+    });
+
+    if (newPasswordInput) {
+        newPasswordInput.addEventListener("input", validatePasswordRules);
+    }
+
+    if (updatePasswordBtn) {
+        updatePasswordBtn.addEventListener("click", changePassword);
+    }
 
     const addTeacherForm = document.getElementById("addTeacherForm");
 

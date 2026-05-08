@@ -205,3 +205,150 @@ body {
     opacity: 1;
     transform: translateY(0);
 }
+
+
+.premium-dropdown{
+    border-radius:16px;
+    padding:10px;
+    min-width:220px;
+}
+
+.account-modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.35);
+    display:none;
+    align-items:stretch;
+    justify-content:flex-end;
+    z-index:9999;
+}
+
+.account-modal{
+    width:100%;
+    max-width:520px;
+    height:100vh;
+    background:white;
+    padding:32px;
+    position:relative;
+    box-shadow:-10px 0 40px rgba(0,0,0,0.18);
+    overflow-y:auto;
+    animation:slideLeft .25s ease;
+}
+
+@keyframes slideLeft{
+    from{
+        opacity:0;
+        transform:translateX(40px);
+    }
+    to{
+        opacity:1;
+        transform:translateX(0);
+    }
+}
+
+.close-account-modal{
+    position:absolute;
+    right:18px;
+    top:12px;
+    border:none;
+    background:none;
+    font-size:34px;
+    color:#888;
+    cursor:pointer;
+}
+
+.account-header{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.account-avatar-large{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    margin:auto;
+    background:linear-gradient(135deg,var(--deep-blue),var(--primary-turquoise));
+    color:white;
+    font-size:34px;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:16px;
+}
+
+.account-header h2{
+    font-weight:800;
+    color:var(--deep-blue);
+    margin-bottom:5px;
+}
+
+.account-header p{
+    color:#777;
+}
+
+.password-section h4{
+    font-weight:700;
+    margin-bottom:20px;
+    color:var(--deep-blue);
+}
+
+.account-input{
+    width:100%;
+    height:54px;
+    border:none;
+    background:#f3f6fb;
+    border-radius:14px;
+    padding:0 18px;
+    margin-bottom:16px;
+    outline:none;
+    border:1px solid #dfe6ef;
+}
+
+.account-input:focus{
+    border-color:var(--primary-turquoise);
+}
+
+.password-rules{
+    margin-top:8px;
+    margin-bottom:20px;
+    font-size:14px;
+    color:#777;
+    line-height:2;
+}
+
+.password-rules .valid{
+    color:#16a34a;
+    font-weight:700;
+}
+
+.update-password-btn{
+    width:100%;
+    height:56px;
+    border:none;
+    border-radius:16px;
+    background:linear-gradient(135deg,var(--deep-blue),var(--primary-turquoise));
+    color:white;
+    font-size:18px;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.account-logout-btn {
+    width: 100%;
+    height: 48px;
+    margin-top: 14px;
+    border: 1px solid #dfe6ef;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #ef4444;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.account-logout-btn:hover {
+    background: #fff1f2;
+    border-color: #fecdd3;
+}
