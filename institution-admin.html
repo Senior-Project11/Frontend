@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Institution Admin | IntelliRate</title>
 
@@ -17,6 +17,8 @@
 </head>
 
 <body>
+
+    <!-- NAVBAR -->
 
     <nav class="navbar navbar-expand-lg premium-nav">
 
@@ -53,6 +55,7 @@
                 </div>
 
                 <!-- PROFILE BUTTON -->
+
                 <button
                     class="user-profile-circle border-0"
                     id="openAccountSettings"
@@ -67,9 +70,13 @@
 
     </nav>
 
+    <!-- MAIN -->
+
     <main class="dashboard-wrapper">
 
         <div class="container-fluid px-4 py-4">
+
+            <!-- HEADER -->
 
             <div class="row align-items-center mb-5">
 
@@ -196,7 +203,7 @@
 
             </div>
 
-            <!-- TABLE -->
+            <!-- TABLE SECTION -->
 
             <div class="glass-card table-section">
 
@@ -211,7 +218,7 @@
                         <button
                             class="btn btn-success fw-bold rounded-3 px-3 py-2 shadow-sm"
                             id="exportExcelBtn"
-                            style="font-size: 14px;"
+                            style="font-size:14px;"
                         >
                             <i class="bi bi-file-earmark-excel me-1"></i>
                             Export to Excel
@@ -245,6 +252,12 @@
 
                 </div>
 
+                <!-- PAGINATION -->
+
+                <div class="d-flex justify-content-center mt-4">
+                    <div id="pagination"></div>
+                </div>
+
             </div>
 
         </div>
@@ -260,14 +273,14 @@
         aria-hidden="true"
     >
 
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered teacher-modal">
 
             <div class="modal-content auth-modal-content">
 
                 <div class="modal-header border-0 pb-0">
 
                     <h5 class="modal-title w-100 text-center brand-name-gradient">
-                        Register Teacher
+                        Teacher Registration
                     </h5>
 
                     <button
@@ -486,6 +499,8 @@
     <!-- TOAST -->
 
     <div id="toast" class="toast"></div>
+
+    <!-- SCRIPTS -->
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 

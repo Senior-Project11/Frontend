@@ -1,13 +1,17 @@
 document.addEventListener("DOMContentLoaded", () => {
-
     const BASE_URL = "https://localhost:7007/api/institution-admin";
     const AUTH_URL = "https://localhost:7007/api/UserAuth";
+
+    const paginationUI = document.getElementById("pagination");
 
     let appState = {
         currentView: localStorage.getItem("institution_view") || "faculty",
         faculty: [],
         students: [],
-        classes: []
+        classes: [],
+        currentPage: 1,
+        pageSize: 10,
+        totalPages: 1
     };
 
     const tableBody = document.getElementById("mainTableBody");
@@ -40,32 +44,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function openModal(id) {
-        deleteId = id;
-
-        if (modal) {
-            modal.classList.add("active");
-        }
-    }
-
-    function closeModal() {
-        deleteId = null;
-
-        if (modal) {
-            modal.classList.remove("active");
-        }
-    }
-
-    if (cancelBtn) {
-        cancelBtn.onclick = closeModal;
-    }
-
-    if (modal) {
-        modal.addEventListener("click", (e) => {
-            if (e.target === modal) closeModal();
-        });
-    }
-
     function getToken() {
         const token = localStorage.getItem("token");
 
@@ -84,7 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const options = {
             method,
             headers: {
-                "Authorization": `Bearer ${token}`
+                Authorization: `Bearer ${token}`
             }
         };
 
@@ -98,7 +76,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (response.status === 401 || response.status === 403) {
                 localStorage.clear();
-
                 notify("Session expired. Please login again.", "warning");
 
                 setTimeout(() => {
@@ -113,12 +90,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 try {
                     const errorData = await response.json();
-
                     errorMessage =
                         errorData.message ||
                         errorData.error ||
                         JSON.stringify(errorData);
-
                 } catch {
                     errorMessage = await response.text();
                 }
@@ -150,13 +125,12 @@ document.addEventListener("DOMContentLoaded", () => {
             const response = await fetch(`${AUTH_URL}/me`, {
                 method: "GET",
                 headers: {
-                    "Authorization": `Bearer ${token}`
+                    Authorization: `Bearer ${token}`
                 }
             });
 
             if (response.status === 401 || response.status === 403) {
                 localStorage.clear();
-
                 notify("Session expired. Please login again.", "warning");
 
                 setTimeout(() => {
@@ -222,7 +196,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function setActive(id) {
         document.querySelectorAll(".clickable-card")
-            .forEach(c => c.classList.remove("active-card"));
+            .forEach(card => card.classList.remove("active-card"));
 
         document.getElementById(id)?.classList.add("active-card");
     }
@@ -249,6 +223,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function loadData(viewType) {
+        if (paginationUI) paginationUI.innerHTML = "";
+
         appState.currentView = viewType;
         localStorage.setItem("institution_view", viewType);
 
@@ -262,16 +238,28 @@ document.addEventListener("DOMContentLoaded", () => {
             </tr>
         `;
 
-        if (viewType === "faculty") {
-            appState.faculty = await apiFetch("/teachers") || [];
+        const endpoint =
+            `/${viewType === "faculty" ? "teachers" : viewType}?page=${appState.currentPage}&pageSize=${appState.pageSize}`;
+
+        const response = await apiFetch(endpoint);
+
+        if (!response) {
+            appState[viewType] = [];
+            renderTable();
+            return;
         }
 
-        if (viewType === "students") {
-            appState.students = await apiFetch("/students") || [];
-        }
+        if (Array.isArray(response)) {
+            appState[viewType] = response;
+            appState.totalPages = 1;
+        } else {
+            appState[viewType] = response.items ?? [];
+            appState.totalPages =
+                response.totalPages ??
+                Math.ceil((response.totalCount ?? 0) / appState.pageSize) ??
+                1;
 
-        if (viewType === "classes") {
-            appState.classes = await apiFetch("/classes") || [];
+            appState.currentPage = response.pageNumber ?? appState.currentPage;
         }
 
         renderTable();
@@ -287,7 +275,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     <th class="text-end">Actions</th>
                 </tr>
             `;
-
             tableTitle.innerText = "Active Teachers";
         }
 
@@ -301,7 +288,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     <th class="text-end">Actions</th>
                 </tr>
             `;
-
             tableTitle.innerText = "Active Students";
         }
 
@@ -313,7 +299,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     <th>Student Count</th>
                 </tr>
             `;
-
             tableTitle.innerText = "Active Classes";
         }
     }
@@ -331,14 +316,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (appState.currentView === "faculty") {
                     searchableText =
-                        (item.name ?? `${item.firstName ?? ""} ${item.lastName ?? ""}`)
-                            .toLowerCase();
+                        (item.name ?? `${item.firstName ?? ""} ${item.lastName ?? ""}`).toLowerCase();
                 }
 
                 if (appState.currentView === "students") {
                     searchableText =
-                        (item.name ?? `${item.firstName ?? ""} ${item.lastName ?? ""}`)
-                            .toLowerCase() +
+                        (item.name ?? `${item.firstName ?? ""} ${item.lastName ?? ""}`).toLowerCase() +
                         " " +
                         (item.className ?? "").toLowerCase();
                 }
@@ -357,26 +340,28 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!list.length) {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="5" class="text-center py-4">No data</td>
+                    <td colspan="5" class="text-center py-4">No data found</td>
                 </tr>
             `;
+
+            if (paginationUI) paginationUI.innerHTML = "";
             return;
         }
 
         tableBody.innerHTML = list.map(item => {
             const id = getId(item);
-            const name = item.name || `${item.firstName ?? ""} ${item.lastName ?? ""}`;
+            const name = item.name || `${item.firstName ?? ""} ${item.lastName ?? ""}`.trim();
             const email = item.email || "-";
             const status = item.status || "Active";
 
             if (appState.currentView === "faculty") {
                 return `
                     <tr>
-                        <td><strong>${name}</strong></td>
+                        <td><strong>${name || "-"}</strong></td>
                         <td>${email}</td>
-                        <td>${status}</td>
+                        <td><span class="badge bg-success">${status}</span></td>
                         <td class="text-end">
-                            <button class="delete-btn icon-btn" data-id="${id}">
+                            <button class="delete-btn icon-btn btn btn-sm btn-outline-danger" data-id="${id}">
                                 <i class="bi bi-trash3"></i>
                             </button>
                         </td>
@@ -387,12 +372,12 @@ document.addEventListener("DOMContentLoaded", () => {
             if (appState.currentView === "students") {
                 return `
                     <tr>
-                        <td><strong>${name}</strong></td>
+                        <td><strong>${name || "-"}</strong></td>
                         <td>${email}</td>
-                        <td>${status}</td>
+                        <td><span class="badge bg-info">${status}</span></td>
                         <td>${item.className || "-"}</td>
                         <td class="text-end">
-                            <button class="delete-btn icon-btn" data-id="${id}">
+                            <button class="delete-btn icon-btn btn btn-sm btn-outline-danger" data-id="${id}">
                                 <i class="bi bi-trash3"></i>
                             </button>
                         </td>
@@ -405,14 +390,252 @@ document.addEventListener("DOMContentLoaded", () => {
                     <tr>
                         <td><strong>${item.className ?? "-"}</strong></td>
                         <td>${item.teacherName ?? "-"}</td>
-                        <td>${item.studentCount ?? "-"}</td>
+                        <td>
+                            <span class="badge bg-secondary">
+                                ${item.studentCount ?? 0} Students
+                            </span>
+                        </td>
                     </tr>
                 `;
             }
 
             return "";
         }).join("");
+
+        renderPagination();
     }
+
+    function renderPagination() {
+        if (!paginationUI) return;
+
+        if (!appState.totalPages || appState.totalPages <= 1) {
+            paginationUI.innerHTML = "";
+            return;
+        }
+
+        let buttons = "";
+
+        buttons += `
+            <button class="btn btn-outline-primary mx-1"
+                ${appState.currentPage === 1 ? "disabled" : ""}
+                data-page="${appState.currentPage - 1}">
+                &laquo;
+            </button>
+        `;
+
+        for (let i = 1; i <= appState.totalPages; i++) {
+            buttons += `
+                <button
+                    class="btn ${i === appState.currentPage ? "btn-primary active" : "btn-outline-primary"} mx-1"
+                    data-page="${i}">
+                    ${i}
+                </button>
+            `;
+        }
+
+        buttons += `
+            <button class="btn btn-outline-primary mx-1"
+                ${appState.currentPage === appState.totalPages ? "disabled" : ""}
+                data-page="${appState.currentPage + 1}">
+                &raquo;
+            </button>
+        `;
+
+        paginationUI.innerHTML = buttons;
+    }
+
+    function openModal(id) {
+        deleteId = id;
+        modal?.classList.add("active");
+    }
+
+    function closeModal() {
+        deleteId = null;
+        modal?.classList.remove("active");
+    }
+
+    if (cancelBtn) {
+        cancelBtn.onclick = closeModal;
+    }
+
+    if (modal) {
+        modal.addEventListener("click", e => {
+            if (e.target === modal) closeModal();
+        });
+    }
+
+    tableBody.addEventListener("click", e => {
+        const btn = e.target.closest(".delete-btn");
+        if (!btn) return;
+
+        const id = btn.dataset.id;
+
+        if (!id) {
+            notify("ID not found.", "error");
+            return;
+        }
+
+        openModal(id);
+    });
+
+    if (confirmBtn) {
+        confirmBtn.onclick = async () => {
+            if (!deleteId) {
+                notify("Delete id not found.", "error");
+                return;
+            }
+
+            const endpoint =
+                appState.currentView === "faculty"
+                    ? `/teachers/${deleteId}`
+                    : `/students/${deleteId}`;
+
+            const ok = await apiFetch(endpoint, "DELETE");
+
+            if (ok) {
+                appState[appState.currentView] =
+                    appState[appState.currentView].filter(x => getId(x) != deleteId);
+
+                renderTable(searchInput.value);
+                notify("Deleted successfully.", "success");
+            } else {
+                notify("Delete failed.", "error");
+            }
+
+            closeModal();
+        };
+    }
+
+    if (exportExcelBtn) {
+        exportExcelBtn.addEventListener("click", async () => {
+            const endpoint =
+                appState.currentView === "faculty"
+                    ? `/teachers/export?page=${appState.currentPage}&pageSize=${appState.pageSize}`
+                    : appState.currentView === "students"
+                        ? `/students/export-current?page=${appState.currentPage}&pageSize=${appState.pageSize}`
+                        : `/classes/export?page=${appState.currentPage}&pageSize=${appState.pageSize}`;
+
+            const token = getToken();
+            if (!token) return;
+
+            try {
+                const res = await fetch(`${BASE_URL}${endpoint}`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+
+                if (res.status === 401 || res.status === 403) {
+                    localStorage.clear();
+                    notify("Session expired. Please login again.", "warning");
+
+                    setTimeout(() => {
+                        window.location.href = "log.html";
+                    }, 1200);
+
+                    return;
+                }
+
+                if (!res.ok) {
+                    notify("Export failed.", "error");
+                    return;
+                }
+
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "export.xlsx";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+
+                URL.revokeObjectURL(url);
+
+                notify("Export downloaded successfully.", "success");
+
+            } catch (err) {
+                console.error("EXPORT ERROR:", err);
+                notify("Export failed. Please check backend connection.", "error");
+            }
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener("input", e => {
+            renderTable(e.target.value);
+        });
+    }
+
+    document.getElementById("showFaculty").onclick = () => {
+        appState.currentPage = 1;
+        setActive("showFaculty");
+        loadData("faculty");
+    };
+
+    document.getElementById("showStudents").onclick = () => {
+        appState.currentPage = 1;
+        setActive("showStudents");
+        loadData("students");
+    };
+
+    document.getElementById("showClasses").onclick = () => {
+        appState.currentPage = 1;
+        setActive("showClasses");
+        loadData("classes");
+    };
+
+    if (paginationUI) {
+        paginationUI.addEventListener("click", async e => {
+            const btn = e.target.closest("button");
+            if (!btn || btn.disabled) return;
+
+            const page = Number(btn.dataset.page);
+
+            if (!page || page === appState.currentPage) return;
+
+            appState.currentPage = page;
+
+            await loadData(appState.currentView);
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        });
+    }
+
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    if (logoutBtn) {
+        logoutBtn.onclick = () => {
+            localStorage.clear();
+            window.location.href = "log.html";
+        };
+    }
+
+    if (openAccountSettingsBtn) {
+        openAccountSettingsBtn.addEventListener("click", () => {
+            if (accountSettingsModal) {
+                accountSettingsModal.style.display = "flex";
+            }
+        });
+    }
+
+    if (closeAccountSettingsBtn) {
+        closeAccountSettingsBtn.addEventListener("click", () => {
+            if (accountSettingsModal) {
+                accountSettingsModal.style.display = "none";
+            }
+        });
+    }
+
+    window.addEventListener("click", e => {
+        if (e.target.classList.contains("account-modal-overlay")) {
+            e.target.style.display = "none";
+        }
+    });
 
     function validatePasswordRules() {
         const password = document.getElementById("newPassword")?.value || "";
@@ -425,11 +648,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function setRule(id, valid) {
         const el = document.getElementById(id);
-
         if (!el) return;
 
         el.textContent = `${valid ? "●" : "○"} ${el.textContent.replace(/^[●○]\s*/, "")}`;
         el.classList.toggle("valid", valid);
+    }
+
+    if (newPasswordInput) {
+        newPasswordInput.addEventListener("input", validatePasswordRules);
     }
 
     async function changePassword() {
@@ -454,19 +680,18 @@ document.addEventListener("DOMContentLoaded", () => {
             const response = await fetch(`${AUTH_URL}/change-password`, {
                 method: "POST",
                 headers: {
-                    "Authorization": `Bearer ${token}`,
+                    Authorization: `Bearer ${token}`,
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    currentPassword: currentPassword,
-                    newPassword: newPassword,
+                    currentPassword,
+                    newPassword,
                     confirmNewPassword: confirmPassword
                 })
             });
 
             if (response.status === 401 || response.status === 403) {
                 localStorage.clear();
-
                 notify("Session expired. Please login again.", "warning");
 
                 setTimeout(() => {
@@ -481,12 +706,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 try {
                     const errorData = await response.json();
-
                     errorMessage =
                         errorData.message ||
                         errorData.error ||
                         JSON.stringify(errorData);
-
                 } catch {
                     errorMessage = await response.text();
                 }
@@ -513,149 +736,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    tableBody.addEventListener("click", (e) => {
-        const btn = e.target.closest(".delete-btn");
-        if (!btn) return;
-
-        const id = btn.dataset.id;
-
-        if (!id) {
-            notify("ID not found.", "error");
-            return;
-        }
-
-        openModal(id);
-    });
-
-    confirmBtn.onclick = async () => {
-        if (!deleteId) {
-            notify("Delete id not found.", "error");
-            return;
-        }
-
-        const endpoint = appState.currentView === "faculty"
-            ? `/teachers/${deleteId}`
-            : `/students/${deleteId}`;
-
-        const ok = await apiFetch(endpoint, "DELETE");
-
-        if (ok) {
-            appState[appState.currentView] =
-                appState[appState.currentView].filter(x => getId(x) != deleteId);
-
-            renderTable(searchInput.value);
-            notify("Deleted successfully.", "success");
-        } else {
-            notify("Delete failed.", "error");
-        }
-
-        closeModal();
-    };
-
-    exportExcelBtn.addEventListener("click", async () => {
-        const endpoint = appState.currentView === "faculty"
-            ? "/teachers/export"
-            : appState.currentView === "students"
-                ? "/students/export-current"
-                : "/classes/export";
-
-        const token = getToken();
-        if (!token) return;
-
-        try {
-            const res = await fetch(`${BASE_URL}${endpoint}`, {
-                headers: {
-                    "Authorization": `Bearer ${token}`
-                }
-            });
-
-            if (res.status === 401 || res.status === 403) {
-                localStorage.clear();
-
-                notify("Session expired. Please login again.", "warning");
-
-                setTimeout(() => {
-                    window.location.href = "log.html";
-                }, 1200);
-
-                return;
-            }
-
-            if (!res.ok) {
-                notify("Export failed.", "error");
-                return;
-            }
-
-            const blob = await res.blob();
-            const url = URL.createObjectURL(blob);
-
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "export.xlsx";
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-
-            URL.revokeObjectURL(url);
-
-            notify("Export downloaded successfully.", "success");
-
-        } catch (err) {
-            console.error("EXPORT ERROR:", err);
-            notify("Export failed. Please check backend connection.", "error");
-        }
-    });
-
-    searchInput.addEventListener("input", e => {
-        renderTable(e.target.value);
-    });
-
-    document.getElementById("showFaculty").onclick = () => {
-        setActive("showFaculty");
-        loadData("faculty");
-    };
-
-    document.getElementById("showStudents").onclick = () => {
-        setActive("showStudents");
-        loadData("students");
-    };
-
-    document.getElementById("showClasses").onclick = () => {
-        setActive("showClasses");
-        loadData("classes");
-    };
-
-    document.getElementById("logoutBtn").onclick = () => {
-        localStorage.clear();
-        window.location.href = "log.html";
-    };
-
-    if (openAccountSettingsBtn) {
-        openAccountSettingsBtn.addEventListener("click", () => {
-            if (accountSettingsModal) {
-                accountSettingsModal.style.display = "flex";
-            }
-        });
-    }
-
-    if (closeAccountSettingsBtn) {
-        closeAccountSettingsBtn.addEventListener("click", () => {
-            if (accountSettingsModal) {
-                accountSettingsModal.style.display = "none";
-            }
-        });
-    }
-
-    window.addEventListener("click", (e) => {
-        if (e.target.classList.contains("account-modal-overlay")) {
-            e.target.style.display = "none";
-        }
-    });
-
-    if (newPasswordInput) {
-        newPasswordInput.addEventListener("input", validatePasswordRules);
-    }
-
     if (updatePasswordBtn) {
         updatePasswordBtn.addEventListener("click", changePassword);
     }
@@ -663,7 +743,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const addTeacherForm = document.getElementById("addTeacherForm");
 
     if (addTeacherForm) {
-        addTeacherForm.addEventListener("submit", async (e) => {
+        addTeacherForm.addEventListener("submit", async e => {
             e.preventDefault();
 
             const firstName = document.getElementById("tFirstName").value.trim();
@@ -686,7 +766,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!token) return;
 
             const body = {
-                email: email,
+                email,
                 name: firstName,
                 surname: lastName,
                 institutionId: 0
@@ -696,7 +776,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const response = await fetch(`${AUTH_URL}/invite`, {
                     method: "POST",
                     headers: {
-                        "Authorization": `Bearer ${token}`,
+                        Authorization: `Bearer ${token}`,
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify(body)
@@ -704,7 +784,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (response.status === 401 || response.status === 403) {
                     localStorage.clear();
-
                     notify("Session expired. Please login again.", "warning");
 
                     setTimeout(() => {
