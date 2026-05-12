@@ -49,11 +49,100 @@ body {
 }
 
 .profile-circle {
-    width: 50px;
-    height: 50px;
-    background: #dcdcdc;
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
-    margin-bottom: 20px;
+    background: linear-gradient(135deg, #1A1F51, #52B6BD);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 20px auto;
+
+    box-shadow: 0 10px 25px rgba(82, 182, 189, 0.25);
+}
+
+.profile-circle i {
+    color: white;
+    font-size: 34px;
+}
+
+.profile-header-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 12px;
+    padding: 18px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 18px;
+    border: 1px solid #eef2f7;
+    box-shadow: 0 8px 24px rgba(26,31,81,0.08);
+    backdrop-filter: blur(8px);
+}
+
+.profile-user-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+}
+
+.profile-user-info h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1A1F51;
+    margin: 0;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+}
+
+.profile-user-info p {
+    font-size: 14px;
+    color: #6b7280;
+    margin-top: 6px;
+    margin-bottom: 10px;
+    font-weight: 500;
+}
+
+#profileInstitution {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #eef6ff, #f0fdff);
+    color: #52B6BD;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgba(82,182,189,0.25);
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+}
+
+.profile-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding: 8px 4px;
+}
+
+/* Kurum adı */
+.profile-institution {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1A1F51;
+    background: #f3f6f9;
+    padding: 6px 12px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    text-align: center;
+    max-width: 90%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .search-input {
@@ -519,4 +608,352 @@ textarea {
         flex-wrap: wrap;
         justify-content: center;
     }
+}
+
+#profilePanelModal.modal-overlay {
+    position: absolute;
+    top: 95px;
+    left: 55px;
+    width: auto;
+    height: auto;
+    background: transparent;
+    display: none;
+    z-index: 1000;
+}
+
+.profile-panel {
+    position: relative;
+    width: 380px;
+    max-width: 90vw;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 14px 35px rgba(0,0,0,0.12);
+    border: 1px solid #e5e7eb;
+    overflow: hidden;
+    animation: slideDown 0.25s ease;
+}
+
+.profile-close-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #f3f4f6;
+    color: #1A1F51;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.2s;
+    z-index: 20;
+}
+
+.profile-close-btn:hover {
+    background: #e5e7eb;
+    transform: scale(1.05);
+}
+
+.profile-close-btn i {
+    font-size: 16px;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-top {
+      padding: 26px 24px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    background: linear-gradient(to bottom, #fafafa, #ffffff);
+}
+
+.profile-avatar {
+    width: 82px;
+    height: 82px;
+    min-width: 82px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1A1F51, #52B6BD);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+        0 12px 28px rgba(82,182,189,0.25),
+        inset 0 2px 8px rgba(255,255,255,0.2);
+    position: relative;
+}
+
+.profile-avatar::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid rgba(82,182,189,0.15);
+}
+
+.profile-avatar i {
+    color: white;
+    font-size: 34px;
+}
+
+.profile-top h3 {
+    color: #1A1F51;
+    font-size: 30px;
+    margin-bottom: 6px;
+}
+
+
+.profile-top p {
+    color: #6b7280;
+    font-size: 15px;
+}
+
+
+.profile-menu {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.profile-menu-item {
+    border: none;
+    background: none;
+    padding: 12px 16px; /* Daha geniş tıklama alanı */
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #1A1F51;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s all;
+    width: 100%;
+    text-align: left;
+    outline: none; /* Kenarlık çizgisini kaldırır */
+}
+
+.profile-menu-item:hover {
+    background: #f0f2f5;
+    color: #52B6BD; /* IntelliRate temasına uygun turkuaz */
+}
+
+.profile-menu-item i {
+    font-size: 18px;
+}
+
+.password-section {
+    padding: 18px;
+}
+
+.password-section h4 {
+    color: #1A1F51;
+    margin-bottom: 14px;
+    font-size: 18px;
+}
+
+.password-rules {
+    margin-top: 6px;
+    margin-bottom: 18px;
+    padding: 12px 14px; /* küçüldü */
+    border-radius: 12px;
+    background: #f7f9fc;
+    border: 1px solid #e5e7eb;
+}
+
+.password-rules p {
+    font-size: 12px;
+    color: #4b5563;
+    margin-bottom: 5px;
+}
+
+.profile-input {
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1px solid #d1d5db;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: #1A1F51;
+    transition: 0.2s;
+}
+
+.profile-input:focus {
+    outline: none;
+    border-color: #52B6BD;
+    box-shadow: 0 0 0 4px rgba(82,182,189,0.12);
+}
+
+.update-password-btn {
+    width: 100%;
+    border: none;
+    padding: 15px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, #2B3B8B 0%, #52B6BD 100%);
+    color: white;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.update-password-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(43,59,139,0.22);
+}
+
+.update-password-btn,
+.logout-btn {
+    padding: 13px;
+}
+
+.logout-btn {
+    width: 100%;
+    margin-top: 16px;
+    border: 1px solid #e5e7eb;
+    background: white;
+    color: #dc2626;
+    padding: 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: 0.2s;
+}
+
+.logout-btn:hover {
+    background: #fef2f2;
+}
+
+.account-settings-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #1A1F51;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 28px;
+}
+
+.account-settings-title i {
+    color: #52B6BD;
+    font-size: 22px;
+}
+
+.change-password-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.change-password-header h4 {
+    margin: 0; /* bunu ekle */
+    line-height: 1; /* bunu ekle */
+    color: #1A1F51;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.change-password-header i {
+    color: #52B6BD;
+    font-size: 20px;
+    display: flex;         /* bunu ekle */
+    align-items: center;   /* bunu ekle */
+}
+
+.rule-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;          /* küçüldü */
+    margin-bottom: 8px; /* küçüldü */
+}
+
+.rule-item:last-child {
+    margin-bottom: 0;
+}
+
+.rule-circle {
+    width: 13px;       /* küçüldü */
+    height: 13px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+}
+
+.rule-item.active .rule-circle {
+    background: #52B6BD;
+    border-color: #52B6BD;
+    box-shadow: 0 0 0 4px rgba(82,182,189,0.15);
+}
+
+.rule-item span {
+    color: #374151;
+    font-size: 11px;   /* asıl küçülten burası */
+    line-height: 1.2;
+}
+
+.sidebar-user-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* İSİM KUTUSU */
+.sidebar-fullname {
+    display: inline-block;
+
+    max-width: 185px; /* kutuyu daralttık */
+    padding: 10px 14px;
+
+    border-radius: 14px;
+
+    background: linear-gradient(
+        135deg,
+        rgba(26,31,81,0.05),
+        rgba(82,182,189,0.08)
+    );
+
+    border: 1px solid rgba(82,182,189,0.14);
+
+    color: #1A1F51;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+
+    box-shadow:
+        0 4px 12px rgba(26,31,81,0.05),
+        inset 0 1px 0 rgba(255,255,255,0.7);
+
+    backdrop-filter: blur(8px);
+
+    /* TEK SATIR */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    cursor: default;
+}
+
+/* hover efektini kaldır */
+.profile-box:hover .sidebar-fullname {
+    transform: none;
+    box-shadow:
+        0 4px 12px rgba(26,31,81,0.05),
+        inset 0 1px 0 rgba(255,255,255,0.7);
 }

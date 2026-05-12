@@ -3,11 +3,33 @@
 // =========================
 const API_BASE_URL = "https://localhost:7007/api/teacher";
 const isLocalhost = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
-const DEV_MODE = isLocalhost && window.location.protocol === "file:"; 
+const DEV_MODE = isLocalhost && window.location.protocol === "file:";
 let globalToken = localStorage.getItem("token");
+
+// =========================
+// HELPERS
+// =========================
+function notify(message, type = "info") {
+    if (typeof showToast === "function") {
+        showToast(message, type);
+    } else {
+        alert(message);
+    }
+}
+
+function logout() {
+    localStorage.removeItem("token");
+    sessionStorage.clear();
+    window.location.replace("log.html");
+}
 
 function getAuthHeaders(json = false) {
     const token = localStorage.getItem("token");
+
+    if (!token && !DEV_MODE) {
+        logout();
+        return {};
+    }
 
     const headers = {
         "Authorization": "Bearer " + token
@@ -20,259 +42,761 @@ function getAuthHeaders(json = false) {
     return headers;
 }
 
-// Takvim Elemanları (Orijinal Yapın)
+function handleUnauthorized() {
+    notify("Session expired. Please login again.", "warning");
+
+    localStorage.removeItem("token");
+
+    setTimeout(() => {
+        window.location.href = "log.html";
+    }, 1200);
+}
+
+async function getErrorMessage(response, fallback = "Unexpected server error.") {
+    try {
+        const data = await response.json();
+        return data.message || data.error || JSON.stringify(data);
+    } catch {
+        const text = await response.text();
+        return text || fallback;
+    }
+}
+
+// =========================
+// CALENDAR
+// =========================
 const calendar = document.querySelector(".calendar");
 const monthYear = document.getElementById("monthYear");
 const prevBtn = document.getElementById("prevMonth");
 const nextBtn = document.getElementById("nextMonth");
+
 let currentDate = new Date();
-const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+];
+
 let activeAssignmentsGlobal = [];
 
 // =========================
 // AUTH & INITIAL LOAD
 // =========================
-document.addEventListener("DOMContentLoaded", async function () {
-    if (!globalToken && !DEV_MODE) {
-        alert("Oturum bulunamadı, lütfen giriş yapın.");
-        window.location.href = "login.html";
-        return;
-    }
+window.addEventListener("load", async () => {
 
-    if (!DEV_MODE) {
-        await fetchHomePageData();
+    console.log("PAGE LOADED");
+
+    if (!globalToken && !DEV_MODE) {
+
+        notify("Session not found. Please login.", "warning");
+
+        setTimeout(() => {
+            window.location.href = "log.html";
+        }, 1000);
+
+        return;
     }
 
     setupEventListeners();
-    renderCalendar(); // İlk açılışta takvimi oluştur
+
+    if (!DEV_MODE) {
+        await Promise.all([
+            fetchHomePageData(),
+            loadProfileInformation()
+        ]);
+    }
+
+    renderCalendar();
 });
 
+// =========================
+// EVENT LISTENERS
+// =========================
 function setupEventListeners() {
-    document.getElementById("openCreateClass")?.addEventListener("click", () => openModal("createClassModal"));
-    document.getElementById("openCreateAssignment")?.addEventListener("click", () => {
-        resetForm("createAssignmentModal");
-        openModal("createAssignmentModal");
-    });
 
-    document.getElementById("classSearch")?.addEventListener("input", function(e) {
-        const term = e.target.value.toLowerCase();
-        const cards = document.querySelectorAll(".class-card");
-        cards.forEach(card => {
-            const name = card.querySelector("strong")?.textContent.toLowerCase() || "";
-            card.style.display = name.includes(term) ? "flex" : "none";
+    document.getElementById("openCreateClass")
+        ?.addEventListener("click", () => {
+            openModal("createClassModal");
         });
-    });
 
-    document.getElementById("cancelModal")?.addEventListener("click", () => closeModal("createClassModal"));
-    document.getElementById("cancelCreateClass")?.addEventListener("click", () => closeModal("createClassModal"));
-    document.getElementById("cancelAssignmentModal")?.addEventListener("click", () => closeModal("createAssignmentModal"));
-    
-    document.querySelectorAll(".modal-overlay .cancel-btn").forEach(btn => {
-        btn.addEventListener("click", function() {
-             this.closest(".modal-overlay").style.display = "none";
+    document.getElementById("openCreateAssignment")
+        ?.addEventListener("click", () => {
+            resetForm("createAssignmentModal");
+            openModal("createAssignmentModal");
         });
+
+    document.getElementById("classSearch")
+        ?.addEventListener("input", function (e) {
+
+            const term = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll(".class-card");
+
+            cards.forEach(card => {
+
+                const name =
+                    card.querySelector("strong")
+                        ?.textContent
+                        .toLowerCase() || "";
+
+                card.style.display =
+                    name.includes(term) ? "flex" : "none";
+            });
+        });
+
+    document.getElementById("cancelModal")
+        ?.addEventListener("click", () => closeModal("createClassModal"));
+
+    document.getElementById("cancelCreateClass")
+        ?.addEventListener("click", () => closeModal("createClassModal"));
+
+    document.getElementById("cancelAssignmentModal")
+        ?.addEventListener("click", () => closeModal("createAssignmentModal"));
+
+    document.querySelectorAll(".modal-overlay .cancel-btn")
+        .forEach(btn => {
+
+            btn.addEventListener("click", function () {
+                this.closest(".modal-overlay").style.display = "none";
+            });
+
+        });
+
+    document.getElementById("closeProfilePanel")
+        ?.addEventListener("click", () => {
+            closeModal("profilePanelModal");
+        });
+
+    document.getElementById("updatePasswordBtn")
+        ?.addEventListener("click", changePassword);
+
+    document.getElementById("logoutBtn")
+        ?.addEventListener("click", logout);
+
+    document.querySelector(".profile-circle")
+        ?.addEventListener("click", async () => {
+
+            openModal("profilePanelModal");
+
+            await loadProfileInformation();
+
+        });
+
+    const profileModal = document.getElementById("profilePanelModal");
+    const profilePanel = document.querySelector(".profile-panel");
+
+    profileModal?.addEventListener("click", (e) => {
+
+        if (!profilePanel.contains(e.target)) {
+            closeModal("profilePanelModal");
+        }
+
     });
 
     window.addEventListener("click", (e) => {
+
         if (e.target.classList.contains("modal-overlay")) {
             e.target.style.display = "none";
         }
+
     });
 
-    prevBtn?.addEventListener("click", () => { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); });
-    nextBtn?.addEventListener("click", () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); });
+    prevBtn?.addEventListener("click", () => {
+        currentDate.setMonth(currentDate.getMonth() - 1);
+        renderCalendar();
+    });
 
-    document.getElementById("saveClassBtn")?.addEventListener("click", createNewClass);
-    document.getElementById("saveAssignmentBtn")?.addEventListener("click", createNewAssignment);
-    document.getElementById("updateAssignmentBtn")?.addEventListener("click", sendUpdateAssignment);
+    nextBtn?.addEventListener("click", () => {
+        currentDate.setMonth(currentDate.getMonth() + 1);
+        renderCalendar();
+    });
+
+    document.getElementById("saveClassBtn")
+        ?.addEventListener("click", createNewClass);
+
+    document.getElementById("saveAssignmentBtn")
+        ?.addEventListener("click", createNewAssignment);
+
+    document.getElementById("updateAssignmentBtn")
+        ?.addEventListener("click", sendUpdateAssignment);
 }
 
 // =========================
-// API FUNCTIONS (GET, POST, PUT, DELETE)
+// API FUNCTIONS
 // =========================
-
 async function fetchHomePageData() {
+
     try {
-        const dashResponse = await fetch(`${API_BASE_URL}/dashboard`, {
-            headers: getAuthHeaders()
-        });
 
-        if (dashResponse.ok) {
-            const dashData = await dashResponse.json();
-            renderDashboard(dashData);
-        } else if (dashResponse.status === 401 || dashResponse.status === 403) {
+        const [dashResponse, classesResponse] = await Promise.all([
+            fetch(`${API_BASE_URL}/dashboard`, {
+                headers: getAuthHeaders()
+            }),
+
+            fetch(`${API_BASE_URL}/classes`, {
+                headers: getAuthHeaders()
+            })
+        ]);
+
+        if (
+            dashResponse.status === 401 ||
+            dashResponse.status === 403 ||
+            classesResponse.status === 401 ||
+            classesResponse.status === 403
+        ) {
             handleUnauthorized();
             return;
         }
 
-        const classesResponse = await fetch(`${API_BASE_URL}/classes`, {
-            headers: getAuthHeaders()
-        });
+        if (!dashResponse.ok || !classesResponse.ok) {
 
-        if (classesResponse.ok) {
-            const classesData = await classesResponse.json();
-            renderClasses(classesData);
-        } else if (classesResponse.status === 401 || classesResponse.status === 403) {
-            handleUnauthorized();
+            const dashError =
+                !dashResponse.ok
+                    ? await getErrorMessage(dashResponse)
+                    : "";
+
+            const classError =
+                !classesResponse.ok
+                    ? await getErrorMessage(classesResponse)
+                    : "";
+
+            notify(
+                dashError || classError || "Failed to load homepage data.",
+                "error"
+            );
+
             return;
         }
+
+        const dashData = await dashResponse.json();
+        const classesData = await classesResponse.json();
+
+        renderDashboard(dashData);
+        renderClasses(classesData);
 
     } catch (error) {
-        console.error("Veri çekme hatası:", error);
+
+        console.error("HOME DATA ERROR:", error);
+
+        notify(
+            "Could not connect to server. Please check backend connection.",
+            "error"
+        );
+
+        document.getElementById("activeAssignmentsContainer").innerHTML =
+            "<p style='color:red'>Failed to load data</p>";
+
+        document.getElementById("classListContainer").innerHTML =
+            "<p style='color:red'>Failed to load classes</p>";
+
+    } finally {
+
+        const loadingEls =
+            document.querySelectorAll(".loading, .spinner, .loader");
+
+        loadingEls.forEach(el => el.remove());
     }
 }
 
-
-
+// =========================
+// CREATE CLASS
+// =========================
 async function createNewClass() {
+
     const payload = {
-        className: document.getElementById("classNameInput")?.value || document.getElementById("className")?.value,
-        enrollmentCode: document.getElementById("enrollmentCodeInput")?.value || document.getElementById("classCode")?.value,
-        cefrLevel: document.getElementById("cefrLevelInput")?.value || document.getElementById("classLevel")?.value
+        className:
+            document.getElementById("classNameInput")?.value.trim()
+            || document.getElementById("className")?.value.trim(),
+
+        enrollmentCode:
+            document.getElementById("enrollmentCodeInput")?.value.trim()
+            || document.getElementById("classCode")?.value.trim(),
+
+        cefrLevel:
+            document.getElementById("cefrLevelInput")?.value
+            || document.getElementById("classLevel")?.value
     };
 
     if (!payload.className || !payload.enrollmentCode) {
-        alert("Please fill in all required fields.");
+
+        notify("Please fill in all required fields.", "warning");
         return;
     }
 
     try {
+
         const response = await fetch(`${API_BASE_URL}/classes`, {
             method: "POST",
             headers: getAuthHeaders(true),
             body: JSON.stringify(payload)
         });
 
-        if (response.ok) {
-            alert("Class successfully created!");
-            closeModal("createClassModal");
-            fetchHomePageData(); 
-        } else {
-            const errorText = await response.text();
-            alert(`Failed: ${errorText}`);
+        if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
         }
+
+        if (response.ok) {
+
+            notify("Class successfully created.", "success");
+
+            closeModal("createClassModal");
+
+            fetchHomePageData();
+
+            return;
+        }
+
+        const errorText = await getErrorMessage(
+            response,
+            "Class could not be created."
+        );
+
+        notify(errorText, "error");
+
     } catch (error) {
-        console.error("Sınıf oluşturma hatası:", error);
+
+        console.error("Class create error:", error);
+
+        notify(
+            "Could not create class. Please check backend connection.",
+            "error"
+        );
     }
 }
 
-//Create Assignment
+// =========================
+// CREATE ASSIGNMENT
+// =========================
 async function createNewAssignment() {
 
-    const deadlineInput = document.getElementById("assignDeadline")?.value;
+    const deadlineInput =
+        document.getElementById("assignDeadline")?.value;
 
     if (!deadlineInput) {
-        showToast("Please select a deadline", "error");
+
+        notify("Please select a deadline.", "warning");
         return;
     }
 
     const parsedDate = new Date(deadlineInput);
 
     if (isNaN(parsedDate)) {
-        showToast("Invalid date", "error");
+
+        notify("Invalid deadline date.", "warning");
         return;
     }
 
     const payload = {
-        AssignmentTitle: document.getElementById("assignTitle")?.value,
-        AssignmentDescription: document.getElementById("assignDesc")?.value,
+        AssignmentTitle:
+            document.getElementById("assignTitle")?.value.trim(),
+
+        AssignmentDescription:
+            document.getElementById("assignDesc")?.value.trim(),
+
         Deadline: parsedDate.toISOString(),
-        MinWordCount: parseInt(document.getElementById("assignMinWords")?.value) || 0,
-        MaxWordCount: parseInt(document.getElementById("assignMaxWords")?.value) || 0,
-        GrammarWeight: parseInt(document.getElementById("weightGrammar")?.value) || 0,
-        VocabWeight: parseInt(document.getElementById("weightVocab")?.value) || 0,
-        OrganizationWeight: parseInt(document.getElementById("weightOrg")?.value) || 0,
-        ContentWeight: parseInt(document.getElementById("weightContent")?.value) || 0
+
+        MinWordCount:
+            parseInt(document.getElementById("assignMinWords")?.value) || 0,
+
+        MaxWordCount:
+            parseInt(document.getElementById("assignMaxWords")?.value) || 0,
+
+        GrammarWeight:
+            parseInt(document.getElementById("weightGrammar")?.value) || 0,
+
+        VocabWeight:
+            parseInt(document.getElementById("weightVocab")?.value) || 0,
+
+        OrganizationWeight:
+            parseInt(document.getElementById("weightOrg")?.value) || 0,
+
+        ContentWeight:
+            parseInt(document.getElementById("weightContent")?.value) || 0
     };
 
+    if (!payload.AssignmentTitle) {
+        notify("Assignment title is required.", "warning");
+        return;
+    }
+
+    if (!payload.AssignmentDescription) {
+        notify("Assignment description is required.", "warning");
+        return;
+    }
+
+    if (payload.MinWordCount > payload.MaxWordCount) {
+        notify(
+            "Minimum word count cannot be greater than maximum word count.",
+            "warning"
+        );
+        return;
+    }
+
     try {
+
         const response = await fetch(`${API_BASE_URL}/assignments`, {
             method: "POST",
             headers: getAuthHeaders(true),
             body: JSON.stringify(payload)
         });
 
-        if (response.ok) {
-            showToast("Assignment successfully created!");
-            closeModal("createAssignmentModal");
-            fetchHomePageData();
-        } else {
-            const errorText = await response.text();
-            showToast(errorText || "Failed to create assignment", "error");
+        if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
         }
 
+        if (response.ok) {
+
+            notify("Assignment successfully created.", "success");
+
+            closeModal("createAssignmentModal");
+
+            fetchHomePageData();
+
+            return;
+        }
+
+        const errorText = await getErrorMessage(
+            response,
+            "Failed to create assignment."
+        );
+
+        notify(errorText, "error");
+
     } catch (error) {
-        console.error("Ödev hatası:", error);
-        showToast("Something went wrong", "error");
+
+        console.error("Assignment create error:", error);
+
+        notify(
+            "Could not create assignment. Please check backend connection.",
+            "error"
+        );
     }
 }
 
+// =========================
+// UPDATE ASSIGNMENT
+// =========================
 async function sendUpdateAssignment() {
-    const assignmentId = document.getElementById("updateAssignId")?.value;
-    if (!assignmentId) return;
+
+    const assignmentId =
+        document.getElementById("updateAssignId")?.value;
+
+    if (!assignmentId) {
+
+        notify("Assignment id not found.", "error");
+        return;
+    }
 
     const payload = {
-        title: document.getElementById("updateAssignTitle")?.value,
-        description: document.getElementById("updateAssignDesc")?.value,
-        deadline: document.getElementById("updateAssignDeadline")?.value,
-        minWordCount: parseInt(document.getElementById("updateAssignMinWords")?.value) || 0,
-        maxWordCount: parseInt(document.getElementById("updateAssignMaxWords")?.value) || 0,
-        grammarWeight: parseInt(document.getElementById("updateWeightGrammar")?.value) || 0,
-        vocabWeight: parseInt(document.getElementById("updateWeightVocab")?.value) || 0,
-        organizationWeight: parseInt(document.getElementById("updateWeightOrg")?.value) || 0,
-        contentWeight: parseInt(document.getElementById("updateWeightContent")?.value) || 0
+        title:
+            document.getElementById("updateAssignTitle")?.value.trim(),
+
+        description:
+            document.getElementById("updateAssignDesc")?.value.trim(),
+
+        deadline:
+            document.getElementById("updateAssignDeadline")?.value,
+
+        minWordCount:
+            parseInt(document.getElementById("updateAssignMinWords")?.value) || 0,
+
+        maxWordCount:
+            parseInt(document.getElementById("updateAssignMaxWords")?.value) || 0,
+
+        grammarWeight:
+            parseInt(document.getElementById("updateWeightGrammar")?.value) || 0,
+
+        vocabWeight:
+            parseInt(document.getElementById("updateWeightVocab")?.value) || 0,
+
+        organizationWeight:
+            parseInt(document.getElementById("updateWeightOrg")?.value) || 0,
+
+        contentWeight:
+            parseInt(document.getElementById("updateWeightContent")?.value) || 0
     };
 
+    if (!payload.title) {
+        notify("Assignment title is required.", "warning");
+        return;
+    }
+
+    if (!payload.description) {
+        notify("Assignment description is required.", "warning");
+        return;
+    }
+
+    if (!payload.deadline) {
+        notify("Deadline is required.", "warning");
+        return;
+    }
+
+    if (payload.minWordCount > payload.maxWordCount) {
+        notify(
+            "Minimum word count cannot be greater than maximum word count.",
+            "warning"
+        );
+        return;
+    }
+
     try {
-        const response = await fetch(`${API_BASE_URL}/assignments/${assignmentId}`, {
-            method: "PUT",
-            headers: getAuthHeaders(true),
-            body: JSON.stringify(payload)
-        });
+
+        const response = await fetch(
+            `${API_BASE_URL}/assignments/${assignmentId}`,
+            {
+                method: "PUT",
+                headers: getAuthHeaders(true),
+                body: JSON.stringify(payload)
+            }
+        );
+
+        if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
+        }
 
         if (response.ok) {
-            alert("Assignment successfully updated!");
+
+            notify("Assignment successfully updated.", "success");
+
             closeModal("updateAssignmentModal");
+
             fetchHomePageData();
+
+            return;
         }
+
+        const errorText = await getErrorMessage(
+            response,
+            "Assignment could not be updated."
+        );
+
+        notify(errorText, "error");
+
     } catch (error) {
-        console.error("Güncelleme hatası:", error);
+
+        console.error("Update error:", error);
+
+        notify(
+            "Could not update assignment. Please check backend connection.",
+            "error"
+        );
     }
 }
 
+// =========================
+// DELETE ASSIGNMENT
+// =========================
 async function deleteAssignment(assignmentId) {
-    if (!confirm('Are you sure you want to close/delete this assignment?')) return;
+
+    const isConfirmed =
+        confirm("Are you sure you want to close/delete this assignment?");
+
+    if (!isConfirmed) return;
+
     try {
-        const response = await fetch(`${API_BASE_URL}/assignments/${assignmentId}`, {
-            method: "DELETE",
-            headers: getAuthHeaders()
-        });
-        if (response.ok) {
-            alert("Assignment closed successfully.");
-            fetchHomePageData();
+
+        const response = await fetch(
+            `${API_BASE_URL}/assignments/${assignmentId}`,
+            {
+                method: "DELETE",
+                headers: getAuthHeaders()
+            }
+        );
+
+        if (response.status === 401 || response.status === 403) {
+            handleUnauthorized();
+            return;
         }
+
+        if (response.ok) {
+
+            notify("Assignment closed successfully.", "success");
+
+            fetchHomePageData();
+
+            return;
+        }
+
+        const errorText = await getErrorMessage(
+            response,
+            "Assignment could not be closed."
+        );
+
+        notify(errorText, "error");
+
     } catch (error) {
-        console.error("Silme hatası:", error);
+
+        console.error("Delete error:", error);
+
+        notify(
+            "Could not close assignment. Please check backend connection.",
+            "error"
+        );
     }
 }
 
 // =========================
-// RENDER FUNCTIONS (HTML'e Basma)
+// PROFILE
 // =========================
+async function loadProfileInformation() {
 
+    try {
+
+        const response = await fetch(
+            "https://localhost:7007/api/UserAuth/me",
+            {
+                headers: getAuthHeaders()
+            }
+        );
+
+        if (
+            response.status === 401 ||
+            response.status === 403
+        ) {
+            handleUnauthorized();
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Profile fetch failed");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("profileFullName").textContent =
+            data.fullName || "Unknown User";
+
+        document.getElementById("profileEmail").textContent =
+            data.email || "No Email";
+
+        document.getElementById("profileInstitution").textContent =
+            data.institutionName || "Institution";
+
+        document.getElementById("sidebarFullName").textContent =
+            data.fullName || "Unknown User";
+
+    } catch (err) {
+
+        console.error(err);
+
+        document.getElementById("profileFullName").textContent =
+            "Profile could not load";
+    }
+}
+
+// =========================
+// CHANGE PASSWORD
+// =========================
+async function changePassword() {
+
+    const currentPassword =
+        document.getElementById("currentPassword").value;
+
+    const newPassword =
+        document.getElementById("newPassword").value;
+
+    const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+
+        notify("Please fill all fields", "error");
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+
+        notify("Passwords do not match", "error");
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "https://localhost:7007/api/UserAuth/change-password",
+            {
+                method: "POST",
+                headers: getAuthHeaders(true),
+                body: JSON.stringify({
+                    currentPassword: currentPassword,
+                    newPassword: newPassword
+                })
+            }
+        );
+
+        if (
+            response.status === 401 ||
+            response.status === 403
+        ) {
+            handleUnauthorized();
+            return;
+        }
+
+        if (response.ok) {
+
+            notify("Password updated successfully", "success");
+
+            document.getElementById("currentPassword").value = "";
+            document.getElementById("newPassword").value = "";
+            document.getElementById("confirmPassword").value = "";
+
+        } else {
+
+            const errorText = await getErrorMessage(
+                response,
+                "Password update failed"
+            );
+
+            notify(errorText, "error");
+        }
+
+    } catch (err) {
+
+        console.error(err);
+
+        notify("Something went wrong", "error");
+    }
+}
+
+// =========================
+// RENDER FUNCTIONS
+// =========================
 function renderDashboard(data) {
-    const activeContainer = document.getElementById("activeAssignmentsContainer");
-    const completedContainer = document.getElementById("completedAssignmentsContainer");
+
+    const activeContainer =
+        document.getElementById("activeAssignmentsContainer");
+
+    const completedContainer =
+        document.getElementById("completedAssignmentsContainer");
 
     if (!activeContainer || !completedContainer) return;
 
     activeContainer.innerHTML = "";
     completedContainer.innerHTML = "";
-    activeAssignmentsGlobal = data.activeAssignments || [];
+
+    activeAssignmentsGlobal =
+        data.activeAssignments || [];
+
+    if (
+        !data.activeAssignments ||
+        data.activeAssignments.length === 0
+    ) {
+
+        activeContainer.innerHTML =
+            "<p style='padding: 15px; color: #666;'>No active assignments found.</p>";
+    }
 
     data.activeAssignments?.forEach(a => {
+
         const deadlineDate = new Date(a.assignmentDeadline);
-        const formattedDeadline = deadlineDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+        const formattedDeadline =
+            deadlineDate.toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short"
+            });
 
         activeContainer.innerHTML += `
             <div class="assignment">
@@ -280,98 +804,208 @@ function renderDashboard(data) {
                     <strong>${a.assignmentTitle}</strong>
                     <p>Due: ${formattedDeadline}</p>
                 </div>
+
                 <div style="display: flex; gap: 10px;">
-                    <button class="draft-btn" style="padding: 5px 10px; font-size: 13px;" 
-                            onclick="openUpdateModalWithData('${a.assignmentId}', '${a.assignmentTitle.replace(/'/g, "\\'")}', '${a.assignmentDescription?.replace(/'/g, "\\'") || ''}', '${a.assignmentDeadline}', ${a.minWordCount}, ${a.maxWordCount}, ${a.grammarWeight}, ${a.vocabWeight}, ${a.organizationWeight}, ${a.contentWeight})">
+
+                    <button 
+                        class="draft-btn"
+                        style="padding: 5px 10px; font-size: 13px;"
+                        onclick="openUpdateModalWithData(
+                            '${a.assignmentId}',
+                            '${String(a.assignmentTitle).replace(/'/g, "\\'")}',
+                            '${String(a.assignmentDescription || "").replace(/'/g, "\\'")}',
+                            '${a.assignmentDeadline}',
+                            ${a.minWordCount},
+                            ${a.maxWordCount},
+                            ${a.grammarWeight},
+                            ${a.vocabWeight},
+                            ${a.organizationWeight},
+                            ${a.contentWeight}
+                        )">
+
                         ✏️ Update
+
                     </button>
-                    <button class="draft-btn" style="padding: 5px 10px; font-size: 13px; color: #dc3545; border-color: #dc3545;" 
-                            onclick="deleteAssignment('${a.assignmentId}')">
+
+                    <button
+                        class="draft-btn"
+                        style="padding: 5px 10px; font-size: 13px; color: #dc3545; border-color: #dc3545;"
+                        onclick="deleteAssignment('${a.assignmentId}')">
+
                         🛑 Close
+
                     </button>
+
                 </div>
-            </div>`;
+            </div>
+        `;
     });
 
+    if (
+        !data.completedAssignments ||
+        data.completedAssignments.length === 0
+    ) {
+
+        completedContainer.innerHTML =
+            "<p style='padding: 15px; color: #666;'>No completed assignments found.</p>";
+    }
+
     data.completedAssignments?.forEach(a => {
+
         completedContainer.innerHTML += `
             <div class="completed">
-                <div>✅ ${a.assignmentTitle} – Completed</div>
-                <button class="grading-btn" onclick="window.location.href='blind-grading.html?assignmentId=${a.assignmentId}'">Start Grading</button>
-            </div>`;
+
+                <div>
+                    ✅ ${a.assignmentTitle} – Completed
+                </div>
+
+                <button
+                    class="grading-btn"
+                    onclick="window.location.href='blind-grading.html?assignmentId=${a.assignmentId}'">
+
+                    Start Grading
+
+                </button>
+
+            </div>
+        `;
     });
 
     renderCalendar();
 }
 
 function renderClasses(data) {
-    const container = document.getElementById("classListContainer") || document.getElementById("classList");
+
+    const container =
+        document.getElementById("classListContainer")
+        || document.getElementById("classList");
+
     if (!container) return;
 
-    container.innerHTML = ""; 
+    container.innerHTML = "";
 
     if (data && data.length > 0) {
+
         data.forEach(c => {
+
             container.innerHTML += `
-                <div class="class-card" onclick="window.location.href='classdetail.html?classId=${c.classId}'" style="cursor: pointer;">
+                <div 
+                    class="class-card"
+                    onclick="window.location.href='classdetail.html?classId=${c.classId}'"
+                    style="cursor: pointer;">
+
                     <div>
                         <strong>${c.className}</strong>
-                        <p>${c.cefrLevel ? 'Level: ' + c.cefrLevel : (c.semester || '')}</p> 
+
+                        <p>
+                            ${
+                                c.cefrLevel
+                                    ? "Level: " + c.cefrLevel
+                                    : (c.semester || "")
+                            }
+                        </p>
                     </div>
-                    <span style="font-size: 13px; font-weight: bold; color: #52B6BD;">View ›</span>
-                </div>`;
+
+                    <span
+                        style="font-size: 13px; font-weight: bold; color: #52B6BD;">
+
+                        View ›
+
+                    </span>
+                </div>
+            `;
         });
+
     } else {
-        container.innerHTML = "<p style='padding: 15px; color: #666;'>No classes found.</p>";
+
+        container.innerHTML =
+            "<p style='padding: 15px; color: #666;'>No classes found.</p>";
     }
 }
 
+// =========================
+// CALENDAR RENDER
+// =========================
 function renderCalendar() {
-    if (!calendar) return;
-    calendar.innerHTML = ""; 
 
-    const daysHeader = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    if (!calendar) return;
+
+    calendar.innerHTML = "";
+
+    const daysHeader =
+        ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
     daysHeader.forEach(day => {
+
         const div = document.createElement("div");
+
         div.classList.add("calendar-day-header");
+
         div.textContent = day;
+
         calendar.appendChild(div);
     });
 
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
-    if(monthYear) monthYear.textContent = `${monthNames[month]} ${year}`;
 
-    const firstDayIndex = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    if (monthYear) {
+        monthYear.textContent = `${monthNames[month]} ${year}`;
+    }
+
+    const firstDayIndex =
+        new Date(year, month, 1).getDay();
+
+    const daysInMonth =
+        new Date(year, month + 1, 0).getDate();
 
     for (let i = 0; i < firstDayIndex; i++) {
+
         const emptyDiv = document.createElement("div");
+
         emptyDiv.classList.add("day", "empty");
+
         calendar.appendChild(emptyDiv);
     }
 
     for (let i = 1; i <= daysInMonth; i++) {
+
         const day = document.createElement("div");
+
         day.classList.add("day");
-        
+
         const dateNum = document.createElement("span");
+
         dateNum.textContent = i;
         dateNum.style.fontSize = "11px";
+
         day.appendChild(dateNum);
 
-        const dayAssignments = activeAssignmentsGlobal.filter(a => {
-            if (!a.assignmentDeadline) return false;
-            const deadline = new Date(a.assignmentDeadline);
-            return deadline.getFullYear() === year &&
-                   deadline.getMonth() === month &&
-                   deadline.getDate() === i;
-        });
+        const dayAssignments =
+            activeAssignmentsGlobal.filter(a => {
+
+                if (!a.assignmentDeadline) return false;
+
+                const deadline =
+                    new Date(a.assignmentDeadline);
+
+                return (
+                    deadline.getFullYear() === year &&
+                    deadline.getMonth() === month &&
+                    deadline.getDate() === i
+                );
+            });
 
         dayAssignments.forEach(a => {
-            const badge = document.createElement("div");
+
+            const badge =
+                document.createElement("div");
+
             badge.classList.add("calendar-assignment");
-            badge.textContent = a.assignmentTitle;
+
+            badge.textContent =
+                a.assignmentTitle;
+
             day.appendChild(badge);
         });
 
@@ -382,28 +1016,59 @@ function renderCalendar() {
 // =========================
 // MODAL & FORM UTILS
 // =========================
-
 function openModal(modalId) {
-    const modal = document.getElementById(modalId);
+
+    const modal =
+        document.getElementById(modalId);
+
     if (modal) {
+
         modal.style.display = "flex";
-        if (modalId.includes("Assignment")) initWeightCalculation(modal);
+
+        if (modalId.includes("Assignment")) {
+            initWeightCalculation(modal);
+        }
     }
 }
 
 function closeModal(modalId) {
-    const modal = document.getElementById(modalId);
-    if (modal) modal.style.display = "none";
+
+    const modal =
+        document.getElementById(modalId);
+
+    if (modal) {
+        modal.style.display = "none";
+    }
 }
 
 function resetForm(modalId) {
-    const modal = document.getElementById(modalId);
+
+    const modal =
+        document.getElementById(modalId);
+
     if (!modal) return;
-    modal.querySelectorAll("input, textarea").forEach(input => input.value = "");
-    initWeightCalculation(modal); 
+
+    modal.querySelectorAll("input, textarea")
+        .forEach(input => {
+            input.value = "";
+        });
+
+    initWeightCalculation(modal);
 }
 
-function openUpdateModalWithData(id, title, desc, deadline, minWords, maxWords, grammar, vocab, org, content) {
+function openUpdateModalWithData(
+    id,
+    title,
+    desc,
+    deadline,
+    minWords,
+    maxWords,
+    grammar,
+    vocab,
+    org,
+    content
+) {
+
     document.getElementById("updateAssignId").value = id;
     document.getElementById("updateAssignTitle").value = title;
     document.getElementById("updateAssignDesc").value = desc;
@@ -414,57 +1079,94 @@ function openUpdateModalWithData(id, title, desc, deadline, minWords, maxWords, 
     document.getElementById("updateWeightVocab").value = vocab;
     document.getElementById("updateWeightOrg").value = org;
     document.getElementById("updateWeightContent").value = content;
+
     openModal("updateAssignmentModal");
 }
 
 function initWeightCalculation(modal) {
+
     if (!modal) return;
-    const weightInputs = modal.querySelectorAll(".weight-input");
-    const isUpdate = modal.id === "updateAssignmentModal";
-    const totalDisplay = modal.querySelector(isUpdate ? "#updateWeightTotalDisplay" : "#weightTotalDisplay");
-    const errorMessage = modal.querySelector(isUpdate ? "#updateWeightErrorMessage" : "#weightErrorMessage");
-    const saveBtn = modal.querySelector(isUpdate ? "#updateAssignmentBtn" : "#saveAssignmentBtn");
+
+    const weightInputs =
+        modal.querySelectorAll(".weight-input");
+
+    const isUpdate =
+        modal.id === "updateAssignmentModal";
+
+    const totalDisplay =
+        modal.querySelector(
+            isUpdate
+                ? "#updateWeightTotalDisplay"
+                : "#weightTotalDisplay"
+        );
+
+    const errorMessage =
+        modal.querySelector(
+            isUpdate
+                ? "#updateWeightErrorMessage"
+                : "#weightErrorMessage"
+        );
+
+    const saveBtn =
+        modal.querySelector(
+            isUpdate
+                ? "#updateAssignmentBtn"
+                : "#saveAssignmentBtn"
+        );
 
     function calculate() {
+
         let total = 0;
-        weightInputs.forEach(input => total += (parseInt(input.value) || 0));
-        if (totalDisplay) totalDisplay.textContent = `Total: ${total}%`;
+
+        weightInputs.forEach(input => {
+            total += parseInt(input.value) || 0;
+        });
+
         const isValid = total === 100;
-        if (totalDisplay) totalDisplay.style.color = isValid ? "#1A1F51" : "red";
-        if (errorMessage) errorMessage.style.display = isValid ? "none" : "block";
+
+        if (totalDisplay) {
+
+            totalDisplay.textContent =
+                `Total: ${total}%`;
+
+            totalDisplay.style.color =
+                isValid ? "#1A1F51" : "red";
+        }
+
+        if (errorMessage) {
+            errorMessage.style.display =
+                isValid ? "none" : "block";
+        }
+
         if (saveBtn) {
+
             saveBtn.disabled = !isValid;
-            saveBtn.style.opacity = isValid ? "1" : "0.5";
-            saveBtn.style.cursor = isValid ? "pointer" : "not-allowed";
+
+            saveBtn.style.opacity =
+                isValid ? "1" : "0.5";
+
+            saveBtn.style.cursor =
+                isValid ? "pointer" : "not-allowed";
         }
     }
+
     weightInputs.forEach(input => {
+
         input.removeEventListener("input", calculate);
+
         input.addEventListener("input", calculate);
     });
+
     calculate();
 }
 
-function handleUnauthorized() {
-    alert("Oturum süreniz doldu.");
-    localStorage.removeItem("token");
-    window.location.href = "login.html";
-}
-
-// CSS Stillendirme (Senin orijinal takvim stilin)
-const style = document.createElement('style');
-style.innerHTML = `
-.calendar-header { display: flex; justify-content: center; align-items: center; gap: 20px; width: 100%; }
-#monthYear { margin: 0; text-align: center; min-width: 150px; }
-.calendar { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid #eee; border-left: 1px solid #eee; }
-.calendar-day-header, .day { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; border-right: 1px solid #eee; border-bottom: 1px solid #eee; padding: 5px; box-sizing: border-box; overflow: hidden; }
-.calendar-day-header { background-color: #f9f9f9; font-weight: bold; height: auto; aspect-ratio: auto; padding: 10px 0; }
-.calendar-assignment { font-size: 8px; color: #fff; background-color: #52B6BD; padding: 1px 2px; margin-top: 1px; border-radius: 2px; width: 95%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-`;
-document.head.appendChild(style);
-
+// =========================
+// TOAST
+// =========================
 function showToast(message, type = "success") {
+
     const toast = document.createElement("div");
+
     toast.textContent = message;
 
     toast.style.position = "fixed";
@@ -479,14 +1181,88 @@ function showToast(message, type = "success") {
     toast.style.transition = "0.3s ease";
 
     toast.style.background =
-        type === "success" ? "#28a745" :
-        type === "error" ? "#dc3545" :
-        "#333";
+        type === "success"
+            ? "#28a745"
+            : type === "error"
+                ? "#dc3545"
+                : type === "warning"
+                    ? "#ff9800"
+                    : "#333";
 
     document.body.appendChild(toast);
 
     setTimeout(() => {
+
         toast.style.opacity = "0";
-        setTimeout(() => toast.remove(), 300);
+
+        setTimeout(() => {
+            toast.remove();
+        }, 300);
+
     }, 2500);
 }
+
+// =========================
+// CSS STYLE INJECTION
+// =========================
+const style = document.createElement("style");
+
+style.innerHTML = `
+.calendar-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+}
+
+#monthYear {
+    margin: 0;
+    text-align: center;
+    min-width: 150px;
+}
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    border-top: 1px solid #eee;
+    border-left: 1px solid #eee;
+}
+
+.calendar-day-header,
+.day {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-right: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    padding: 5px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.calendar-day-header {
+    background-color: #f9f9f9;
+    font-weight: bold;
+    height: auto;
+    aspect-ratio: auto;
+    padding: 10px 0;
+}
+
+.calendar-assignment {
+    font-size: 8px;
+    color: #fff;
+    background-color: #52B6BD;
+    padding: 1px 2px;
+    margin-top: 1px;
+    border-radius: 2px;
+    width: 95%;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+`;
+
+document.head.appendChild(style);
