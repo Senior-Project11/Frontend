@@ -7,7 +7,7 @@
 
 body {
     background-color: #f2f2f2;
-    color: #1A1F51; 
+    color: #1A1F51;
 }
 
 .topbar {
@@ -24,7 +24,7 @@ body {
     align-items: center;
     gap: 15px;
     height: 65px;
-    background: rgba(255, 255, 255, 0.98); 
+    background: rgba(255, 255, 255, 0.98);
     padding: 10px 25px;
     border-radius: 14px;
 }
@@ -41,7 +41,6 @@ body {
     padding: 30px 40px;
 }
 
-/* soldaki bar konteynir */
 .sidebar {
     background: #ffffff;
     padding: 20px;
@@ -53,19 +52,69 @@ body {
     height: 72px;
     border-radius: 50%;
     background: linear-gradient(135deg, #1A1F51, #52B6BD);
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     margin: 0 auto 20px auto;
-
     box-shadow: 0 10px 25px rgba(82, 182, 189, 0.25);
 }
 
 .profile-circle i {
     color: white;
     font-size: 34px;
+}
+
+.profile-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding: 8px 4px;
+}
+
+.sidebar-user-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.sidebar-fullname {
+    display: inline-block;
+    max-width: 185px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(26,31,81,0.05), rgba(82,182,189,0.08));
+    border: 1px solid rgba(82,182,189,0.14);
+    color: #1A1F51;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    box-shadow: 0 4px 12px rgba(26,31,81,0.05), inset 0 1px 0 rgba(255,255,255,0.7);
+    backdrop-filter: blur(8px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: default;
+}
+
+.profile-box:hover .sidebar-fullname {
+    transform: none;
+    box-shadow: 0 4px 12px rgba(26,31,81,0.05), inset 0 1px 0 rgba(255,255,255,0.7);
+}
+
+.profile-institution {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1A1F51;
+    background: #f3f6f9;
+    padding: 6px 12px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    text-align: center;
+    max-width: 90%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .profile-header-row {
@@ -121,30 +170,6 @@ body {
     text-transform: uppercase;
 }
 
-.profile-box {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 24px;
-    padding: 8px 4px;
-}
-
-/* Kurum adı */
-.profile-institution {
-    font-size: 13px;
-    font-weight: 600;
-    color: #1A1F51;
-    background: #f3f6f9;
-    padding: 6px 12px;
-    border-radius: 12px;
-    border: 1px solid #e5e7eb;
-    text-align: center;
-    max-width: 90%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
 .search-input {
     width: 100%;
     padding: 10px;
@@ -154,78 +179,57 @@ body {
     color: #1A1F51;
 }
 
-.classes-header {
+.classes-header,
+.section-header,
+.calendar-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+.classes-header {
     margin-bottom: 15px;
 }
 
-/* Üst barın içindeki butonlar sırıtmaması için şeffaf cam efekti ekledik */
+.calendar-header {
+    margin: 15px 0;
+}
+
 .topbar .create-btn {
     background: rgba(255, 255, 255, 0.2);
     border: 1px solid rgba(255, 255, 255, 0.4);
     color: white;
 }
 
-.create-btn {
+.create-btn,
+.save-btn,
+.update-password-btn {
     background: linear-gradient(90deg, #2B3B8B 0%, #52B6BD 100%);
     color: white;
     border: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.create-btn {
     padding: 6px 12px;
     border-radius: 6px;
-    cursor: pointer;
-    transition: 0.3s;
 }
 
-.create-btn:hover {
-    background: linear-gradient(90deg, #233072 0%, #43969c 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-}
-
-.class-card {
-    background: #f5f5f5;
-    padding: 15px;
-    border-radius: 8px;
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-    cursor: pointer;
-}
-
-/* ortadaki bar konteynir */
-.content .card {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    margin-bottom: 25px;
-}
-
-.assignment {
-    background: #f7f7f7;
-    padding: 15px;
-    border-radius: 8px;
-    margin-top: 15px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.grading-btn {
+.save-btn {
     padding: 8px 14px;
     border-radius: 6px;
-    border: 1px solid #1A1F51; 
-    background: white;
-    color: #1A1F51;
-    cursor: pointer;
-    transition: 0.3s;
 }
 
-.grading-btn:hover {
-    background: #f2f2f2;
+.create-btn:hover,
+.save-btn:hover {
+    background: linear-gradient(90deg, #233072 0%, #43969c 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
 }
 
+.class-card,
+.assignment,
 .completed {
     background: #f7f7f7;
     padding: 15px;
@@ -236,22 +240,42 @@ body {
     align-items: center;
 }
 
-/* sagdaki bar konteynir */
+.class-card {
+    background: #f5f5f5;
+    margin-bottom: 12px;
+    margin-top: 0;
+    cursor: pointer;
+}
+
+.content .card,
 .rightbar .card {
     background: white;
     padding: 20px;
     border-radius: 8px;
 }
 
-.calendar-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 15px 0;
+.content .card {
+    margin-bottom: 25px;
+}
+
+.grading-btn,
+.draft-btn {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid #1A1F51;
+    background: white;
+    color: #1A1F51;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.grading-btn:hover,
+.draft-btn:hover {
+    background: #f2f2f2;
 }
 
 .nav-btn {
-    background: #1A1F51; 
+    background: #1A1F51;
     color: white;
     border: none;
     padding: 5px 10px;
@@ -296,27 +320,20 @@ body {
     background: #e4ffe5;
 }
 
-.section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
+/* ===== MODALS ===== */
 
-/* overlay */
 .modal-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.4);
-    display: none; 
+    background: rgba(0,0,0,0.4);
+    display: none;
     justify-content: center;
     align-items: center;
     z-index: 1000;
 }
 
-/* modal box */
 .modal-box {
     background: white;
     width: 500px;
@@ -332,6 +349,16 @@ body {
     color: #1A1F51;
 }
 
+.large-modal {
+    width: 800px;
+    max-width: 95%;
+}
+
+.evaluation-modal-box {
+    width: 900px;
+    max-width: 95%;
+}
+
 .form-group {
     display: flex;
     flex-direction: column;
@@ -345,11 +372,16 @@ body {
 }
 
 .form-group input,
-.form-group select {
+.form-group select,
+textarea {
     padding: 10px;
     border-radius: 6px;
     border: 1px solid #ccc;
     color: #1A1F51;
+}
+
+textarea {
+    resize: none;
 }
 
 .form-row {
@@ -377,86 +409,34 @@ body {
     cursor: pointer;
 }
 
-.save-btn {
-    background: linear-gradient(90deg, #2B3B8B 0%, #52B6BD 100%);
-    color: white;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.save-btn:hover {
-    background: linear-gradient(90deg, #233072 0%, #43969c 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-}
-
-.draft-btn {
-    background: white;
-    border: 1px solid #1A1F51;
-    color: #1A1F51;
-    padding: 8px 14px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.draft-btn:hover {
-    background: #f2f2f2;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: scale(0.95); }
-    to { opacity: 1; transform: scale(1); }
-}
-
-.large-modal {
-    width: 800px;
-    max-width: 95%;
-}
-
-textarea {
-    padding: 10px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-    resize: none;
-    color: #1A1F51;
-}
-
-/* ... BURADAN SONRAKİ MODAL VE GRID TASARIMLARININ HEPSİ AYNI ŞEKİLDE DURUYOR ... */
-
-.evaluation-modal-box {
-    width: 900px; /* Cizimdeki gibi genis bir ekran */
-    max-width: 95%;
-}
+/* ===== EVALUATION ===== */
 
 .eval-grid {
     display: flex;
     gap: 30px;
 }
 
-.eval-left, .eval-right {
+.eval-left,
+.eval-right {
     flex: 1;
     display: flex;
     flex-direction: column;
 }
 
-.eval-left h3, .eval-right h3 {
+.eval-left h3,
+.eval-right h3 {
     color: #1A1F51;
     margin-bottom: 15px;
     font-size: 16px;
 }
 
-/* Ogrenci odevinin okunacagi metin kutusu */
 .assignment-text-box {
     border: 1px solid #ccc;
     padding: 15px;
     border-radius: 6px;
     background: white;
     height: 350px;
-    overflow-y: auto; /* Metin uzunsa scroll cikar */
+    overflow-y: auto;
     font-size: 13px;
     line-height: 1.6;
     color: #1A1F51;
@@ -475,7 +455,6 @@ textarea {
     font-size: 15px;
 }
 
-/* Checkbox tasarimi */
 .checkbox-label {
     display: flex;
     align-items: center;
@@ -499,7 +478,6 @@ textarea {
     margin-top: 20px;
 }
 
-/* Sağ taraftaki yeni bilgi kutucuklarının tasarımı */
 .info-row {
     display: flex;
     align-items: center;
@@ -511,7 +489,7 @@ textarea {
     font-weight: bold;
     color: #1A1F51;
     font-size: 14px;
-    width: 170px; /* Kutucukların alt alta hizalı durması için sabit genişlik */
+    width: 170px;
 }
 
 .info-box {
@@ -524,36 +502,18 @@ textarea {
     font-size: 14px;
 }
 
-/* readonly olan kutucukların arka planı biraz daha gri olsun ki değiştirilemediği anlaşılsın */
 .info-box[readonly] {
     background-color: #e5e7eb;
     cursor: not-allowed;
 }
 
-/* --- RESPONSIVE AYARLARI --- */
-
-@media (max-width: 1100px) {
-    .layout {
-        grid-template-columns: 1fr;
-        padding: 15px 20px;
-    }
-
-    .sidebar, .rightbar {
-        width: 100%;
-    }
-
-    .topbar {
-        padding: 10px 20px;
-    }
-}
-
-/* --- GRADING WEIGHTS (2x2 GRID) TASARIMI --- */
+/* ===== WEIGHT GRID ===== */
 
 .weight-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr; /* 2 yan yana sütun */
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
-    background-color: #f9fafb; /* Çok hafif gri arka plan */
+    background-color: #f9fafb;
     padding: 15px;
     border-radius: 8px;
     border: 1px solid #e5e7eb;
@@ -568,10 +528,9 @@ textarea {
 .weight-label {
     font-size: 13px;
     font-weight: 600;
-    color: #1A1F51; /* Ana lacivert rengimiz */
+    color: #1A1F51;
 }
 
-/* Yüzde girilecek kutucukların tasarımı */
 .weight-input {
     padding: 8px 12px;
     border-radius: 6px;
@@ -582,16 +541,330 @@ textarea {
     transition: 0.3s border-color;
 }
 
-/* Kutuya tıklanınca etrafında çıkan mavi çerçeve efekti */
 .weight-input:focus {
     outline: none;
-    border-color: #52B6BD; /* Turkuaz tonumuz */
-    box-shadow: 0 0 0 2px rgba(82, 182, 189, 0.2);
+    border-color: #52B6BD;
+    box-shadow: 0 0 0 2px rgba(82,182,189,0.2);
 }
 
-/* Uyarı mesajı varsayılan olarak gizli (Display: none) başlar */
 #weightErrorMessage {
-    display: none; 
+    display: none;
+}
+
+/* ===== PROFILE PANEL ===== */
+
+#profilePanelModal.modal-overlay {
+    position: absolute;
+    top: 95px;
+    left: 55px;
+    width: auto;
+    height: auto;
+    background: transparent;
+    display: none;
+    z-index: 1000;
+}
+
+.profile-panel {
+    position: relative;
+    width: 380px;
+    max-width: 90vw;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 14px 35px rgba(0,0,0,0.12);
+    border: 1px solid #e5e7eb;
+    overflow: hidden;
+    animation: slideDown 0.25s ease;
+}
+
+.profile-close-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #f3f4f6;
+    color: #1A1F51;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.2s;
+    z-index: 20;
+}
+
+.profile-close-btn:hover {
+    background: #e5e7eb;
+    transform: scale(1.05);
+}
+
+.profile-close-btn i {
+    font-size: 16px;
+}
+
+.profile-top {
+    padding: 26px 24px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    background: linear-gradient(to bottom, #fafafa, #ffffff);
+}
+
+.profile-avatar {
+    width: 82px;
+    height: 82px;
+    min-width: 82px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1A1F51, #52B6BD);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 12px 28px rgba(82,182,189,0.25), inset 0 2px 8px rgba(255,255,255,0.2);
+    position: relative;
+}
+
+.profile-avatar::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid rgba(82,182,189,0.15);
+}
+
+.profile-avatar i {
+    color: white;
+    font-size: 34px;
+}
+
+.profile-top h3 {
+    color: #1A1F51;
+    font-size: 30px;
+    margin-bottom: 6px;
+}
+
+.profile-top p {
+    color: #6b7280;
+    font-size: 15px;
+}
+
+.profile-menu {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.profile-menu-item {
+    border: none;
+    background: none;
+    padding: 12px 16px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #1A1F51;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s all;
+    width: 100%;
+    text-align: left;
+    outline: none;
+}
+
+.profile-menu-item:hover {
+    background: #f0f2f5;
+    color: #52B6BD;
+}
+
+.profile-menu-item i {
+    font-size: 18px;
+}
+
+.password-section {
+    padding: 18px;
+}
+
+.password-section h4 {
+    color: #1A1F51;
+    margin-bottom: 14px;
+    font-size: 18px;
+}
+
+.account-settings-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #1A1F51;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 28px;
+}
+
+.account-settings-title i {
+    color: #52B6BD;
+    font-size: 22px;
+}
+
+.change-password-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.change-password-header h4 {
+    margin: 0;
+    line-height: 1;
+    color: #1A1F51;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.change-password-header i {
+    color: #52B6BD;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+}
+
+.profile-input {
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1px solid #d1d5db;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: #1A1F51;
+    transition: 0.2s;
+}
+
+.profile-input:focus {
+    outline: none;
+    border-color: #52B6BD;
+    box-shadow: 0 0 0 4px rgba(82,182,189,0.12);
+}
+
+.password-rules {
+    margin-top: 6px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #f7f9fc;
+    border: 1px solid #e5e7eb;
+}
+
+.password-rules p {
+    font-size: 12px;
+    color: #4b5563;
+    margin-bottom: 5px;
+}
+
+.rule-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.rule-item:last-child {
+    margin-bottom: 0;
+}
+
+.rule-circle {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+}
+
+.rule-item.active .rule-circle {
+    background: #52B6BD;
+    border-color: #52B6BD;
+    box-shadow: 0 0 0 4px rgba(82,182,189,0.15);
+}
+
+.rule-item span {
+    color: #374151;
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+.update-password-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.update-password-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(43,59,139,0.22);
+}
+
+.logout-btn {
+    width: 100%;
+    margin-top: 16px;
+    border: 1px solid #e5e7eb;
+    background: white;
+    color: #dc2626;
+    padding: 13px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: 0.2s;
+}
+
+.logout-btn:hover {
+    background: #fef2f2;
+}
+
+/* ===== ANIMATIONS ===== */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 1100px) {
+    .layout {
+        grid-template-columns: 1fr;
+        padding: 15px 20px;
+    }
+
+    .sidebar,
+    .rightbar {
+        width: 100%;
+    }
+
+    .topbar {
+        padding: 10px 20px;
+    }
 }
 
 @media (max-width: 850px) {
@@ -601,7 +874,7 @@ textarea {
     }
 
     .assignment-text-box {
-        height: 200px; 
+        height: 200px;
     }
 
     .eval-actions-right {

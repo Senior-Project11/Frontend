@@ -3,16 +3,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const AUTH_URL = "https://localhost:7007/api/UserAuth";
     const LOGIN_PAGE = "log.html";
 
+    let studentCalendarDate = new Date();
+
+    const studentMonthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ];
+
     let appState = {
         isEnrolled: false,
         currentTab: "home",
         student: {
-            name: "Öğrenci",
+            name: "Student",
             email: "-",
-            initials: "Ö"
+            initials: "S"
         },
         classInfo: {},
-        assignments: []
+        assignments: [],
+        calendarAssignments: []
     };
 
     const contentArea = document.getElementById("mainContentArea");
@@ -21,6 +29,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const pageSubtitle = document.getElementById("pageSubtitle");
     const currentStudentName = document.getElementById("currentStudent");
     const profileCircles = document.querySelectorAll(".user-profile-circle");
+
+    function notify(message, type = "info") {
+        if (typeof showToast === "function") {
+            showToast(message, type);
+        } else {
+            alert(message);
+        }
+    }
 
     async function apiFetch(endpoint, method = "GET", body = null) {
         const token = localStorage.getItem("token");
@@ -45,7 +61,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (response.status === 401 || response.status === 403) {
                 localStorage.removeItem("token");
-                window.location.href = LOGIN_PAGE;
+                notify("Session expired. Please login again.", "warning");
+
+                setTimeout(() => {
+                    window.location.href = LOGIN_PAGE;
+                }, 1200);
+
                 return null;
             }
 
@@ -60,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 return { success: false, message: errorMessage };
-            } 
+            }
 
             const contentType = response.headers.get("content-type");
 
@@ -69,14 +90,16 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             return await response.text();
+
         } catch (error) {
-            console.error("API Hatası:", error);
+            console.error("API Error:", error);
+            notify("Could not connect to the server. Please check backend connection.", "error");
             return null;
         }
     }
 
     function getInitials(name) {
-        if (!name) return "Ö";
+        if (!name) return "S";
 
         return name
             .trim()
@@ -116,10 +139,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function applyDashboardData(dashData) {
-        if (!dashData) {
+        if (!dashData || dashData.success === false) {
             appState.isEnrolled = false;
             return;
         }
+
+        appState.calendarAssignments = dashData.calendarAssignments || [];
 
         appState.student.name = dashData.studentName || dashData.fullName || appState.student.name;
         appState.student.email = dashData.studentEmail || dashData.email || appState.student.email;
@@ -144,13 +169,17 @@ document.addEventListener("DOMContentLoaded", () => {
         contentArea.innerHTML = `
             <div class="text-center py-5">
                 <div class="spinner-border text-primary"></div>
-                <p class="mt-2 text-muted">Sistem yükleniyor...</p>
+                <p class="mt-2 text-muted">System is loading...</p>
             </div>
         `;
 
         const dashData = await apiFetch("/dashboard");
-        applyDashboardData(dashData);
 
+        if (dashData?.success === false) {
+            notify(dashData.message || "Dashboard could not be loaded.", "error");
+        }
+
+        applyDashboardData(dashData);
         updateProfileUI();
         updateDashboardCards();
         renderTab();
@@ -158,11 +187,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function fetchDashboard() {
         const dashData = await apiFetch("/dashboard");
-        applyDashboardData(dashData);
 
+        if (dashData?.success === false) {
+            notify(dashData.message || "Dashboard could not be refreshed.", "error");
+            return;
+        }
+
+        applyDashboardData(dashData);
         updateProfileUI();
         updateDashboardCards();
         renderTab();
+        renderStudentCalendar();
     }
 
     function updateProfileUI() {
@@ -250,21 +285,30 @@ document.addEventListener("DOMContentLoaded", () => {
                     e.preventDefault();
 
                     const btn = document.getElementById("joinBtn");
+                    const className = document.getElementById("joinClassName").value.trim();
+                    const enrollmentCode = document.getElementById("joinClassCode").value.trim();
+
+                    if (!className || !enrollmentCode) {
+                        notify("Please enter class name and enrollment code.", "warning");
+                        return;
+                    }
+
                     btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Enrolling...`;
                     btn.disabled = true;
 
                     const payload = {
-                        className: document.getElementById("joinClassName").value,
-                        enrollmentCode: document.getElementById("joinClassCode").value
+                        className,
+                        enrollmentCode
                     };
 
                     const response = await apiFetch("/join-class", "POST", payload);
 
-                    if (response) {
+                    if (response && response.success !== false) {
+                        notify("Class enrollment successful.", "success");
                         appState.currentTab = "home";
                         await fetchDashboard();
                     } else {
-                        alert("Class enrollment failed. Please check class name or enrollment code.");
+                        notify(response?.message || "Class enrollment failed. Please check class name or enrollment code.", "error");
                         btn.innerHTML = "Enroll in Class";
                         btn.disabled = false;
                     }
@@ -293,34 +337,46 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function renderHomeTab() {
         contentArea.innerHTML = `
-            <div class="table-header mb-4">
-                <h5 class="section-title">Class Details</h5>
-            </div>
+            <div class="student-dashboard-lower">
+                <div class="student-class-card-enhanced">
+                    <h5>Class Details</h5>
 
-            <div class="table-responsive">
-                <table class="table premium-table align-middle">
-                    <thead>
-                        <tr>
-                            <th>Course Name</th>
-                            <th>Instructor</th>
-                            <th>Level</th>
-                        </tr>
-                    </thead>
+                    <div class="student-class-grid">
+                        <div class="student-class-info-box">
+                            <span>Course Name</span>
+                            <strong>${appState.classInfo.name || "---"}</strong>
+                        </div>
 
-                    <tbody>
-                        <tr>
-                            <td><strong>${appState.classInfo.name || "---"}</strong></td>
-                            <td>${appState.classInfo.teacher || "---"}</td>
-                            <td>
-                                <span class="badge bg-light text-dark border">
-                                    ${appState.classInfo.cefrLevel || "---"}
-                                </span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                        <div class="student-class-info-box">
+                            <span>Instructor</span>
+                            <strong>${appState.classInfo.teacher || "---"}</strong>
+                        </div>
+
+                        <div class="student-class-info-box">
+                            <span>Level</span>
+                            <strong>${appState.classInfo.cefrLevel || "---"}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="student-calendar-card">
+                    <div class="student-calendar-header">
+                        <h3>Calendar & Notifications</h3>
+
+                        <div class="student-calendar-controls">
+                            <button id="studentPrevMonth">‹</button>
+                            <h4 id="studentMonthYear"></h4>
+                            <button id="studentNextMonth">›</button>
+                        </div>
+                    </div>
+
+                    <div id="studentCalendar" class="student-calendar"></div>
+                </div>
             </div>
         `;
+
+        setupStudentCalendarEvents();
+        renderStudentCalendar();
     }
 
     function renderAssignmentsTab() {
@@ -383,13 +439,18 @@ document.addEventListener("DOMContentLoaded", () => {
     async function renderGradesTab() {
         const grades = await apiFetch("/grades");
 
-        if (!grades || grades.length === 0) {
+        if (!grades || grades.success === false || grades.length === 0) {
             contentArea.innerHTML = `
                 <div class="table-header mb-4">
                     <h5 class="section-title">Performance & Grades</h5>
                 </div>
                 <p class="text-muted">You do not have any published grades at the moment.</p>
             `;
+
+            if (grades?.success === false) {
+                notify(grades.message || "Grades could not be loaded.", "error");
+            }
+
             return;
         }
 
@@ -434,8 +495,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function openEditor(assignmentId, isEdit) {
-        const assignment = appState.assignments.find(a => a.id === assignmentId);
-        if (!assignment) return;
+        const assignment = appState.assignments.find(a => Number(a.id) === Number(assignmentId));
+
+        if (!assignment) {
+            notify("Assignment could not be found.", "error");
+            return;
+        }
+
+        closeDayAssignmentsModal();
 
         if (navCardsContainer) navCardsContainer.style.display = "none";
 
@@ -546,71 +613,23 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (response && response.success !== false) {
+                notify(isEdit ? "Submission updated successfully." : "Assignment submitted successfully.", "success");
                 await fetchDashboard();
                 appState.currentTab = "assignments";
                 renderTab();
             } else {
-                alert(response?.message || "Submission failed. Please try again.");
+                notify(response?.message || "Submission failed. Please try again.", "error");
                 submitBtn.innerHTML = btnText;
                 updateWordCount();
             }
         });
     }
 
-    function openFeedback(assignmentId) {
-        const assignment = appState.assignments.find(a => a.id === assignmentId);
-        if (!assignment) return;
-
-        if (navCardsContainer) navCardsContainer.style.display = "none";
-
-        contentArea.innerHTML = `
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div>
-                    <h4 class="fw-bold mb-1" style="color: var(--deep-blue);">${assignment.title}</h4>
-                    <span class="badge bg-light text-success">
-                        <i class="bi bi-check-circle me-1"></i>Graded
-                    </span>
-                </div>
-
-                <button class="btn btn-light" id="backToGradesBtn">
-                    <i class="bi bi-arrow-left me-2"></i>Back to Grades
-                </button>
-            </div>
-
-            <div class="row g-4 flex-md-row-reverse">
-                <div class="col-md-4">
-                    <div class="feedback-card text-center">
-                        <h6 class="req-label mb-4 text-center">Instructor Evaluation</h6>
-                        <div class="score-circle">
-                            <span class="score-val">${assignment.grade ?? "-"}</span>
-                            <span class="score-max">/ 100</span>
-                        </div>
-                        <div class="avg-badge">Class Average: ${assignment.classAverage ?? "-"}</div>
-                        <div class="text-start mt-3">
-                            <span class="req-label">Instructor's Notes:</span>
-                            <div class="feedback-text-box">${assignment.instructorFeedback || "-"}</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-8">
-                    <h6 class="req-label mb-3">Your Submission</h6>
-                    <div class="student-submission-read">${assignment.studentText || "-"}</div>
-                </div>
-            </div>
-        `;
-
-        document.getElementById("backToGradesBtn").onclick = () => {
-            appState.currentTab = "grades";
-            renderTab();
-        };
-    }
-
     async function openGradeDetail(submissionId) {
         const detail = await apiFetch(`/grades/${submissionId}`);
 
-        if (!detail) {
-            alert("Grade detail could not be loaded.");
+        if (!detail || detail.success === false) {
+            notify(detail?.message || "Grade detail could not be loaded.", "error");
             return;
         }
 
@@ -728,32 +747,43 @@ document.addEventListener("DOMContentLoaded", () => {
                     result = await response.json();
                 } catch {
                     result = { message: "Unexpected response from server." };
-                }  
+                }
 
                 if (!response.ok) {
-                    successMsg.classList.remove("d-none", "alert-success");
-                    successMsg.classList.add("alert-warning");
-                    successMsg.innerText = result.message || "Password change failed.";
+                    if (successMsg) {
+                        successMsg.classList.remove("d-none", "alert-success");
+                        successMsg.classList.add("alert-warning");
+                        successMsg.innerText = result.message || "Password change failed.";
+                    }
+
+                    notify(result.message || "Password change failed.", "error");
                     return;
                 }
 
-                successMsg.classList.remove("d-none", "alert-warning");
-                successMsg.classList.add("alert-success");
-                successMsg.innerText = result.message || "Password changed successfully.";
+                if (successMsg) {
+                    successMsg.classList.remove("d-none", "alert-warning");
+                    successMsg.classList.add("alert-success");
+                    successMsg.innerText = result.message || "Password changed successfully.";
+                }
+
+                notify(result.message || "Password changed successfully.", "success");
 
                 securityForm.reset();
                 validatePassword();
 
                 setTimeout(() => {
-                    successMsg.classList.add("d-none");
+                    successMsg?.classList.add("d-none");
                 }, 4000);
 
             } catch (error) {
-                successMsg.classList.remove("d-none", "alert-success");
-                successMsg.classList.add("alert-warning");
-                successMsg.innerText = error.message || "Password change failed.";
+                if (successMsg) {
+                    successMsg.classList.remove("d-none", "alert-success");
+                    successMsg.classList.add("alert-warning");
+                    successMsg.innerText = error.message || "Password change failed.";
+                }
+
+                notify(error.message || "Password change failed.", "error");
             }
-        
         });
     }
 
@@ -799,7 +829,205 @@ document.addEventListener("DOMContentLoaded", () => {
             localStorage.removeItem("token");
             window.location.href = LOGIN_PAGE;
         });
-    }  
+    }
+
+    function setupStudentCalendarEvents() {
+        const prevBtn = document.getElementById("studentPrevMonth");
+        const nextBtn = document.getElementById("studentNextMonth");
+
+        if (prevBtn) {
+            prevBtn.onclick = () => {
+                studentCalendarDate.setMonth(studentCalendarDate.getMonth() - 1);
+                renderStudentCalendar();
+            };
+        }
+
+        if (nextBtn) {
+            nextBtn.onclick = () => {
+                studentCalendarDate.setMonth(studentCalendarDate.getMonth() + 1);
+                renderStudentCalendar();
+            };
+        }
+    }
+
+    function getAssignmentsForDay(year, month, day) {
+        return appState.calendarAssignments.filter(a => {
+            if (!a.deadline) return false;
+
+            const deadlineDate = new Date(a.deadline);
+
+            if (isNaN(deadlineDate)) return false;
+
+            return deadlineDate.getFullYear() === year &&
+                deadlineDate.getMonth() === month &&
+                deadlineDate.getDate() === day;
+        });
+    }
+
+    function renderStudentCalendar() {
+        const calendar = document.getElementById("studentCalendar");
+        const monthYear = document.getElementById("studentMonthYear");
+
+        if (!calendar || !monthYear) return;
+
+        setupStudentCalendarEvents();
+
+        calendar.innerHTML = "";
+
+        const year = studentCalendarDate.getFullYear();
+        const month = studentCalendarDate.getMonth();
+
+        monthYear.textContent = `${studentMonthNames[month]} ${year}`;
+
+        const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+        dayNames.forEach(day => {
+            const dayName = document.createElement("div");
+            dayName.className = "student-calendar-day-name";
+            dayName.textContent = day;
+            calendar.appendChild(dayName);
+        });
+
+        const firstDayIndex = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        for (let i = 0; i < firstDayIndex; i++) {
+            const emptyDay = document.createElement("div");
+            emptyDay.className = "student-calendar-day empty";
+            calendar.appendChild(emptyDay);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dayBox = document.createElement("div");
+            dayBox.className = "student-calendar-day";
+
+            const dayNumber = document.createElement("div");
+            dayNumber.textContent = day;
+            dayNumber.className = "student-calendar-day-number";
+            dayBox.appendChild(dayNumber);
+
+            const dayAssignments = getAssignmentsForDay(year, month, day);
+
+            if (dayAssignments.length > 0) {
+                dayBox.classList.add("has-assignment");
+
+                const countBadge = document.createElement("div");
+                countBadge.className = "calendar-assignment-count";
+                countBadge.textContent = dayAssignments.length === 1
+                    ? "1 assignment"
+                    : `${dayAssignments.length} assignments`;
+
+                dayBox.appendChild(countBadge);
+
+                dayBox.onclick = () => {
+                    openDayAssignmentsModal(year, month, day, dayAssignments);
+                };
+            }
+
+            calendar.appendChild(dayBox);
+        }
+    }
+
+    function openDayAssignmentsModal(year, month, day, dayAssignments) {
+        const modal = document.getElementById("dayAssignmentsModal");
+        const title = document.getElementById("dayAssignmentsTitle");
+        const subtitle = document.getElementById("dayAssignmentsSubtitle");
+        const list = document.getElementById("dayAssignmentsList");
+
+        if (!modal || !title || !list) return;
+
+        const formattedDate = `${studentMonthNames[month]} ${day}, ${year}`;
+
+        title.textContent = formattedDate;
+
+        if (subtitle) {
+            subtitle.textContent = dayAssignments.length === 1
+                ? "1 assignment is due on this day."
+                : `${dayAssignments.length} assignments are due on this day.`;
+        }
+
+        if (!dayAssignments.length) {
+            list.innerHTML = `
+                <div class="no-day-assignment">
+                    No assignments for this day.
+                </div>
+            `;
+        } else {
+            list.innerHTML = dayAssignments.map(a => {
+                const assignmentId = a.assignmentId ?? a.id;
+                const title = a.title ?? a.assignmentTitle ?? "Assignment";
+                const deadline = a.deadline ?? "-";
+
+                return `
+                    <div class="day-assignment-item" data-id="${assignmentId}">
+                        <strong>${title}</strong>
+                        <span>Due: ${formatDate(deadline)}</span>
+                        <small>Click to open</small>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        list.querySelectorAll(".day-assignment-item").forEach(item => {
+            item.onclick = () => {
+                const assignmentId = item.dataset.id;
+                goToCalendarAssignment(assignmentId);
+            };
+        });
+
+        modal.style.display = "flex";
+    }
+
+    function closeDayAssignmentsModal() {
+        const modal = document.getElementById("dayAssignmentsModal");
+
+        if (modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    function goToCalendarAssignment(assignmentId) {
+        const assignment = appState.assignments.find(x =>
+            Number(x.assignmentId) === Number(assignmentId) ||
+            Number(x.id) === Number(assignmentId)
+        );
+
+        if (!assignment) {
+            notify("Assignment could not be found.", "error");
+            return;
+        }
+
+        const isEdit = assignment.status === "Submitted";
+
+        closeDayAssignmentsModal();
+
+        appState.currentTab = "assignments";
+        setActive("navAssignments");
+
+        openEditor(assignment.id, isEdit);
+    }
+
+    function formatDate(dateValue) {
+        if (!dateValue) return "-";
+
+        const date = new Date(dateValue);
+
+        if (isNaN(date)) return dateValue;
+
+        return date.toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        });
+    }
+
+    document.getElementById("closeDayAssignmentsModal")?.addEventListener("click", closeDayAssignmentsModal);
+
+    document.getElementById("dayAssignmentsModal")?.addEventListener("click", e => {
+        if (e.target.id === "dayAssignmentsModal") {
+            closeDayAssignmentsModal();
+        }
+    });
 
     initApp();
 });

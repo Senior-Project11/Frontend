@@ -6,44 +6,96 @@
     <title>IntelliRate | System Admin Panel</title>
     <link rel="stylesheet" href="instructorhomepage.css">
     <link rel="stylesheet" href="system-admin.css">
+    <link rel="stylesheet" href="assets/css/global.css">
 </head>
 <body>
 
 <header class="topbar">
-    <div class="logo">
-        <img src="assets/images/logo.png" alt="IntelliRate Logo" class="logo-img">
-        <span class="logo-text">IntelliRate <small>Global Admin</small></span>
+    <div class="topbar-left">
+        <div class="logo">
+            <img src="assets/images/logo.png" alt="IntelliRate Logo" class="logo-img">
+            <span class="logo-text">IntelliRate <small>Global Admin</small></span>
+        </div>
+    </div>
+
+    <div class="topbar-right">
+        <button class="user-chip" id="openAccountSettings">
+            <span class="user-name" id="topUserName">Admin</span>
+            <span class="user-avatar" id="topUserAvatar">A</span>
+        </button>
     </div>
 </header>
 
 <div class="layout">
     <aside class="sidebar">
-        <div class="profile-circle"></div>
-        <div class="menu-item active" onclick="showSection('dashboard')">📊 Dashboard</div>
-        <div class="menu-item" onclick="showSection('institutions')">🏢 Institutions</div>
-        <div class="menu-item" onclick="showSection('admins')">👨‍💼 Inst. Admins</div>
-        <div class="menu-item" onclick="showSection('users')">👥 All Users</div>
+        <div class="sidebar-brand">
+            <div class="profile-circle"></div>
+            <div>
+                <h3>Admin Panel</h3>
+                <p>Control Center</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <div class="menu-item active" onclick="showSection('dashboard')">
+                <span class="menu-icon">📊</span>
+                <span>Dashboard</span>
+            </div>
+            <div class="menu-item" onclick="showSection('institutions')">
+                <span class="menu-icon">🏢</span>
+                <span>Institutions</span>
+            </div>
+            <div class="menu-item" onclick="showSection('admins')">
+                <span class="menu-icon">👨‍💼</span>
+                <span>Inst. Admins</span>
+            </div>
+            <div class="menu-item" onclick="showSection('users')">
+                <span class="menu-icon">👥</span>
+                <span>All Users</span>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot green"></span>
+            <div>
+                <strong>System Online</strong>
+                <small>All services active</small>
+            </div>
+        </div>
     </aside>
 
     <main class="content">
-        
         <div id="section-dashboard" class="admin-section">
-            <h2 style="margin-bottom: 25px;">Global System Overview</h2>
-            
+            <div class="page-title">
+                <span class="eyebrow">System Dashboard</span>
+                <h2>Global System Overview</h2>
+                <p>Monitor institutions, users and global management actions from one panel.</p>
+            </div>
+
             <div class="stat-grid">
-                <div class="admin-card">
+                <div class="admin-card institution-card">
+                    <div class="stat-icon">🏢</div>
                     <h3>Total Institutions</h3>
                     <div class="value" id="totalInstitutions">0</div>
+                    <p>Registered education entities</p>
                 </div>
-                <div class="admin-card">
+                <div class="admin-card user-card">
+                    <div class="stat-icon">👥</div>
                     <h3>Total Users</h3>
                     <div class="value" id="totalUsers">0</div>
+                    <p>Active users across the platform</p>
                 </div>
             </div>
-        
-            <div class="dashboard-row" style="margin-top: 25px;">
+
+            <div class="dashboard-row">
                 <section class="card">
-                    <h2 style="margin-bottom: 20px;">⚡ Quick Management Actions</h2>
+                    <div class="section-header compact">
+                        <div>
+                            <span class="eyebrow">Management</span>
+                            <h2>Quick Management Actions</h2>
+                        </div>
+                    </div>
+
                     <div class="quick-action-grid">
                         <div class="action-item" onclick="showSection('institutions')">
                             <span class="icon">🏢</span>
@@ -52,6 +104,7 @@
                                 <p>Register and manage school entities</p>
                             </div>
                         </div>
+
                         <div class="action-item" onclick="showSection('admins')">
                             <span class="icon">👨‍💼</span>
                             <div>
@@ -59,6 +112,7 @@
                                 <p>Delegate management to school officials</p>
                             </div>
                         </div>
+
                         <div class="action-item" onclick="exportToExcel('users')">
                             <span class="icon">📊</span>
                             <div>
@@ -74,60 +128,43 @@
         <div id="section-institutions" class="admin-section" style="display:none;">
             <section class="card">
                 <div class="section-header">
-                    <h2>Manage Institutions</h2>
-                    <div style="display: flex; gap: 10px;">
+                    <div>
+                        <span class="eyebrow">Institutions</span>
+                        <h2>Manage Institutions</h2>
+                    </div>
+                    <div class="header-actions">
                         <button class="excel-btn" onclick="exportToExcel('institutions')">📊 Export Excel</button>
                         <button class="create-btn" id="openAddInstModal">+ Add Institution</button>
                     </div>
                 </div>
+
                 <div class="filter-bar">
-                    <input id="institutionSearch" type="text" placeholder="Search institution...">
+                    <div class="search-field">
+                        <span>🔎</span>
+                        <input id="institutionSearch" type="text" placeholder="Search institution...">
+                    </div>
                 </div>
+
                 <div class="admin-table-container">
                     <table class="admin-table" id="instTable">
                         <thead>
-                            <tr><th>Name</th><th>Created Date</th><th>Actions</th></tr>
+                            <tr>
+                                <th>Name</th>
+                                <th>Created Date</th>
+                                <th>Actions</th>
+                            </tr>
                         </thead>
                         <tbody></tbody>
                     </table>
                 </div>
-                <div class="pagination">
-                    <button class="draft-btn" id="instPrevBtn">Prev</button>
-                    <span id="instPageInfo">Page 1 of 1</span>
-                    <button class="draft-btn" id="instNextBtn">Next</button>
-                </div>
-                <div style="margin-top: 8px; font-size: 13px; color: #666;">
-                    <span id="instTotalInfo">Total: 0 records</span>
-                </div>
-            </section>
-        </div>
 
-        <div id="section-users" class="admin-section" style="display:none;">
-            <section class="card">
-                <div class="section-header">
-                    <h2>All Users Management</h2>
-                    <button class="excel-btn" onclick="exportToExcel('users')">📊 Export Users</button>
-                </div>
-                <div class="filter-bar">
-                    <input id="userSearch" type="text" placeholder="Search by name/email...">
-                    <select id="filterInst"><option value="">All Institutions</option></select>
-                    <select id="filterRole"><option value="">All Roles</option></select>
-                </div>
-                <div class="admin-table-container">
-                    <table class="admin-table" id="userTable">
-                        <thead>
-                            <tr><th>Name</th><th>Email</th><th>Inst.</th><th>Role</th><th>Actions</th></tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-                <div class="pagination">
-                    <button class="draft-btn" id="userPrevBtn">Prev</button>
-                    <span id="userPageInfo">Page 1 of 1</span>
-                    <button class="draft-btn" id="userNextBtn">Next</button>
-                </div>
-                <div style="margin-top: 8px; font-size: 13px; color: #666;">
-                    <span id="userTotalInfo">Total: 0 records</span>
+                <div class="table-footer">
+                    <span id="instTotalInfo">Total: 0 records</span>
+                    <div class="pagination">
+                        <button class="draft-btn" id="instPrevBtn">Prev</button>
+                        <span id="instPageInfo">Page 1 of 1</span>
+                        <button class="draft-btn" id="instNextBtn">Next</button>
+                    </div>
                 </div>
             </section>
         </div>
@@ -135,40 +172,111 @@
         <div id="section-admins" class="admin-section" style="display:none;">
             <section class="card">
                 <div class="section-header">
-                    <h2>Institution Admins</h2>
-                    <button class="create-btn" id="openInviteAdminModal">+ Invite Admin</button>
+                    <div>
+                        <span class="eyebrow">Institution Admins</span>
+                        <h2>Institution Admins</h2>
+                    </div>
+                    <div class="header-actions">
+                        <button class="create-btn" id="openInviteAdminModal">+ Invite Admin</button>
+                    </div>
                 </div>
+
                 <div class="filter-bar">
-                    <input id="adminSearch" type="text" placeholder="Search admin...">
-                    <select id="adminFilterInst"><option value="">All Institutions</option></select>
+                    <div class="search-field">
+                        <span>🔎</span>
+                        <input id="adminSearch" type="text" placeholder="Search admin...">
+                    </div>
+                    <select id="adminFilterInst">
+                        <option value="">All Institutions</option>
+                    </select>
                     <button class="excel-btn" onclick="exportToExcel('institution-admins')">📊 Export Excel</button>
                 </div>
+
                 <div class="admin-table-container">
                     <table class="admin-table" id="adminTable">
                         <thead>
-                            <tr><th>Name</th><th>Email</th><th>Institution</th><th>Actions</th></tr>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Institution</th>
+                                <th>Actions</th>
+                            </tr>
                         </thead>
                         <tbody></tbody>
                     </table>
                 </div>
-                <div class="pagination">
-                    <button class="draft-btn" id="adminPrevBtn">Prev</button>
-                    <span id="adminPageInfo">Page 1 of 1</span>
-                    <button class="draft-btn" id="adminNextBtn">Next</button>
-                </div>
-                <div style="margin-top: 8px; font-size: 13px; color: #666;">
+
+                <div class="table-footer">
                     <span id="adminTotalInfo">Total: 0 records</span>
+                    <div class="pagination">
+                        <button class="draft-btn" id="adminPrevBtn">Prev</button>
+                        <span id="adminPageInfo">Page 1 of 1</span>
+                        <button class="draft-btn" id="adminNextBtn">Next</button>
+                    </div>
                 </div>
             </section>
         </div>
 
+        <div id="section-users" class="admin-section" style="display:none;">
+            <section class="card">
+                <div class="section-header">
+                    <div>
+                        <span class="eyebrow">Users</span>
+                        <h2>All Users Management</h2>
+                    </div>
+                    <div class="header-actions">
+                        <button class="excel-btn" onclick="exportToExcel('users')">📊 Export Users</button>
+                    </div>
+                </div>
+
+                <div class="filter-bar">
+                    <div class="search-field">
+                        <span>🔎</span>
+                        <input id="userSearch" type="text" placeholder="Search by name/email...">
+                    </div>
+                    <select id="filterInst">
+                        <option value="">All Institutions</option>
+                    </select>
+                    <select id="filterRole">
+                        <option value="">All Roles</option>
+                    </select>
+                </div>
+
+                <div class="admin-table-container">
+                    <table class="admin-table" id="userTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Inst.</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    <span id="userTotalInfo">Total: 0 records</span>
+                    <div class="pagination">
+                        <button class="draft-btn" id="userPrevBtn">Prev</button>
+                        <span id="userPageInfo">Page 1 of 1</span>
+                        <button class="draft-btn" id="userNextBtn">Next</button>
+                    </div>
+                </div>
+            </section>
+        </div>
     </main>
 </div>
 
 <div id="addInstModal" class="modal-overlay">
     <div class="modal-box">
         <h2>Add New Institution</h2>
-        <div class="form-group"><label>Institution Name</label><input type="text" id="newInstName"></div>
+        <div class="form-group">
+            <label>Institution Name</label>
+            <input type="text" id="newInstName">
+        </div>
         <div class="modal-buttons">
             <button class="cancel-btn" id="cancelAddInst">Cancel</button>
             <button class="save-btn" id="saveInstBtn">Save Institution</button>
@@ -180,7 +288,10 @@
     <div class="modal-box">
         <h2>Update Institution</h2>
         <input type="hidden" id="updateInstId">
-        <div class="form-group"><label>Institution Name</label><input type="text" id="updateInstName"></div>
+        <div class="form-group">
+            <label>Institution Name</label>
+            <input type="text" id="updateInstName">
+        </div>
         <div class="modal-buttons">
             <button class="cancel-btn" id="cancelUpdateInst">Cancel</button>
             <button class="save-btn" id="updateInstBtn">Update Institution</button>
@@ -191,8 +302,14 @@
 <div id="inviteAdminModal" class="modal-overlay">
     <div class="modal-box">
         <h2>Invite Institution Admin</h2>
-        <div class="form-group"><label>Full Name</label><input type="text" id="adminName"></div>
-        <div class="form-group"><label>Email</label><input type="email" id="adminEmail"></div>
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="adminName">
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="adminEmail">
+        </div>
         <div class="form-group">
             <label>Institution</label>
             <select id="targetInstName"></select>
@@ -204,6 +321,39 @@
     </div>
 </div>
 
+<div id="accountSettingsModal" class="account-modal-overlay">
+    <div class="account-modal">
+        <button class="account-close" id="closeAccountSettings">&times;</button>
+
+        <h2>Account Settings</h2>
+
+        <div class="account-profile">
+            <div class="account-avatar" id="modalUserAvatar">A</div>
+            <strong id="modalUserName">Admin</strong>
+            <span id="modalUserEmail">admin@example.com</span>
+        </div>
+
+        <hr>
+
+        <h3>🛡️ Change Password</h3>
+
+        <input type="password" id="currentPassword" placeholder="Current Password">
+        <input type="password" id="newPassword" placeholder="New Password">
+        <input type="password" id="confirmPassword" placeholder="Confirm New Password">
+
+        <div class="password-rules">
+            <p id="ruleLength">○ At least 8 characters</p>
+            <p id="ruleCase">○ One uppercase & one lowercase letter</p>
+            <p id="ruleNumber">○ At least one number</p>
+            <p id="ruleSpecial">○ At least one special character</p>
+        </div>
+
+        <button class="update-password-btn" id="updatePasswordBtn">Update Password</button>
+        <button class="logout-btn" id="logoutBtn">⇱ Log Out</button>
+    </div>
+</div>
+
 <script src="system-admin.js"></script>
+<script src="assets/js/global.js"></script>
 </body>
 </html>
