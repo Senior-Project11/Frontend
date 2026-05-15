@@ -704,7 +704,13 @@ async function updateInstitution() {
 }
 
 async function deleteInstitution(id) {
-    if (!confirm("Are you sure you want to delete this institution?")) return;
+    const isConfirmed = await showConfirm(
+    "Are you sure you want to delete this institution?"
+    );
+
+    if (!isConfirmed) {
+      return;
+    }
 
     const result = await apiFetch(`${API_BASE_URL}/institutions/${id}`, {
         method: "DELETE"
@@ -731,7 +737,13 @@ async function deleteInstitution(id) {
 async function deleteInstitutionAdmin(userId) {
     if (!userId) return;
 
-    if (!confirm("Delete this institution admin?")) return;
+    const isConfirmed = await showConfirm(
+       "Delete this institution admin?"
+    );
+
+    if (!isConfirmed) {
+        return;
+    }
 
     const result = await apiFetch(`${API_BASE_URL}/institution-admins/${userId}`, {
         method: "DELETE"

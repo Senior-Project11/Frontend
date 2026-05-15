@@ -1,6 +1,4 @@
 // instructorhomepage.js
-// FULL MERGED / HARMANLANMIŞ VERSION
-
 // =========================
 // GLOBALS & SETTINGS
 // =========================
@@ -163,22 +161,20 @@ function escapeHtml(value) {
 function normalizeDateTimeLocal(value) {
     if (!value) return "";
 
-    const date =
-        new Date(value);
+    const date = new Date(value);
 
     if (isNaN(date)) {
-        return value;
+        return "";
     }
 
-    const offset =
-        date.getTimezoneOffset();
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
 
-    const localDate =
-        new Date(date.getTime() - offset * 60000);
+    const hours = String(date.getHours()).padStart(2, "0");
+    const minutes = String(date.getMinutes()).padStart(2, "0");
 
-    return localDate
-        .toISOString()
-        .slice(0, 16);
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
 }
 
 function getAssignmentMinWords(a) {
@@ -716,7 +712,7 @@ async function createNewAssignment() {
     const payload = {
         assignmentTitle: assignmentTitle,
         assignmentDescription: assignmentDescription,
-        deadline: parsedDate.toISOString(),
+        deadline: deadlineInput,
         minWords: minWords,
         maxWords: maxWords,
         grammerWeight: grammerWeight,
@@ -727,7 +723,7 @@ async function createNewAssignment() {
 
         AssignmentTitle: assignmentTitle,
         AssignmentDescription: assignmentDescription,
-        Deadline: parsedDate.toISOString(),
+        deadline: deadlineInput,
         MinWordCount: minWords,
         MaxWordCount: maxWords,
         GrammarWeight: grammerWeight,
@@ -897,7 +893,7 @@ async function sendUpdateAssignment() {
     const payload = {
         assignmentTitle: assignmentTitle,
         assignmentDescription: assignmentDescription,
-        deadline: parsedDate.toISOString(),
+        deadline: deadlineInput,
         minWords: minWords,
         maxWords: maxWords,
         classId: 0,

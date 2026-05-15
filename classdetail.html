@@ -606,14 +606,21 @@ async function apiFetch(url, options = {}) {
 }
 
 async function parseError(response) {
+    const responseText = await response.text();
+
+    if (!responseText) {
+        return `HTTP error: ${response.status}`;
+    }
+
     try {
-        const data = await response.json();
+        const data = JSON.parse(responseText);
 
         return data.message || data.error || JSON.stringify(data);
     } catch {
-        return await response.text() || `HTTP error: ${response.status}`;
+        return responseText;
     }
 }
+
 
 async function loadClassDetails() {
     const result = await apiFetch(`${API_BASE}/classes/${classId}`);
@@ -878,8 +885,12 @@ async function updateAssignmentForClass() {
 }
 
 async function deleteAssignment(assignmentId) {
-    if (!confirm("Are you sure you want to close/delete this assignment?")) {
-        return;
+    const isConfirmed = await showConfirm(
+    "Are you sure you want to close/delete this assignment?"
+    );
+
+    if (!isConfirmed) {
+    return;
     }
 
     const result = await apiFetch(`${API_BASE}/assignments/${assignmentId}`, {

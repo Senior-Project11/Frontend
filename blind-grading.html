@@ -895,11 +895,12 @@ async function publishAllGrades() {
         return;
     }
 
-    const isConfirmed =
-        confirm("Are you sure you want to publish all grades? After publishing, grades cannot be edited.");
+    const isConfirmed = await showConfirm(
+    "Are you sure you want to publish all grades? After publishing, grades cannot be edited."
+    );
 
     if (!isConfirmed) {
-        return;
+    return;
     }
 
     const response = await apiFetch(
