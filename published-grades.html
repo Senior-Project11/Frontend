@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Published Grades - IntelliRate</title>
+
+    <link rel="stylesheet" href="instructorhomepage.css">
+    <link rel="stylesheet" href="assets/css/global.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f2f2f2;
+            color: #1A1F51;
+        }
+
+        .published-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 25px;
+            padding: 30px 40px;
+        }
+
+        .published-main {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .published-header-card {
+            background: linear-gradient(90deg, #1A1F51 0%, #2B3B8B 100%);
+            color: white;
+            padding: 28px 32px;
+            border-radius: 14px;
+            box-shadow: 0 8px 22px rgba(26,31,81,0.16);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .published-header-card h2 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .published-header-card p {
+            margin: 8px 0 0 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .soft-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.35);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .soft-btn:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-2px);
+        }
+
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            border-left: 5px solid #52B6BD;
+            box-shadow: 0 5px 16px rgba(0,0,0,0.04);
+        }
+
+        .summary-card span {
+            display: block;
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .summary-card strong {
+            font-size: 30px;
+            color: #1A1F51;
+        }
+
+        .grades-card {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 5px 16px rgba(0,0,0,0.04);
+        }
+
+        .grades-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            gap: 15px;
+        }
+
+        .grades-card-header h3 {
+            margin: 0;
+            font-size: 20px;
+            color: #1A1F51;
+            font-weight: 700;
+        }
+
+        .search-box {
+            width: 280px;
+            max-width: 100%;
+            padding: 10px 13px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            color: #1A1F51;
+            outline: none;
+        }
+
+        .search-box:focus {
+            border-color: #52B6BD;
+            box-shadow: 0 0 0 3px rgba(82,182,189,0.15);
+        }
+
+        .grades-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .grades-table th {
+            background: #f8f9fa;
+            color: #1A1F51;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            padding: 15px;
+            border-bottom: 2px solid #edf2f7;
+            text-align: left;
+        }
+
+        .grades-table td {
+            padding: 15px;
+            vertical-align: middle;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 14px;
+            color: #1A1F51;
+        }
+
+        .student-name {
+            font-weight: 700;
+            color: #050b3d;
+        }
+
+        .email-text {
+            color: #374151;
+        }
+
+        .score-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 54px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: #e6fffa;
+            border: 1px solid #b2f5ea;
+            color: #1A1F51;
+            font-weight: 800;
+        }
+
+        .ai-badge {
+            background: #eef6ff;
+            border-color: #c7dfff;
+        }
+
+        .feedback-cell {
+            max-width: 360px;
+            color: #4b5563;
+            line-height: 1.45;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 38px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .side-tip {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 8px;
+            border-left: 4px solid #1A1F51;
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .error-box {
+            background: #fff5f5;
+            border: 1px solid #fecaca;
+            color: #dc3545;
+            padding: 14px;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        @media (max-width: 1050px) {
+            .published-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-row {
+                grid-template-columns: 1fr;
+            }
+
+            .published-header-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .grades-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="logo">
+        <img src="assets/images/logo.png" alt="IntelliRate Logo" class="logo-img">
+        <span class="logo-text">IntelliRate</span>
+    </div>
+</header>
+
+<div class="published-layout">
+
+    <aside class="sidebar">
+       
+
+        <div class="classes-header">
+          
+
+            <button class="create-btn"
+                    onclick="goBackToGrading()"
+                    style="background:#f0f2f5; color:#1A1F51; border:1px solid #d1d5db; width:100%;">
+                ← Back to Grading
+            </button>
+        </div>
+
+        <div class="side-tip">
+            <strong>Published Grades</strong><br>
+            This page shows student identities and final instructor grades after publishing.
+        </div>
+    </aside>
+
+    <main class="published-main">
+
+        <section class="published-header-card">
+            <div>
+                <h2 id="pageTitle">Published Grades</h2>
+                <p id="pageSubtitle">Loading assignment details...</p>
+            </div>
+
+            <div class="header-actions">
+                <button class="soft-btn" onclick="goBackToGrading()">
+                    ← Blind Grading
+                </button>
+
+                <button class="soft-btn" onclick="window.location.href='instructorhomepage.html'">
+                    Dashboard
+                </button>
+            </div>
+        </section>
+
+        <section class="summary-row">
+            <div class="summary-card">
+                <span>Total Published Grades</span>
+                <strong id="totalGrades">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Class Average</span>
+                <strong id="classAverage">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <span>Highest Grade</span>
+                <strong id="highestGrade">0</strong>
+            </div>
+        </section>
+
+        <section class="grades-card">
+            <div class="grades-card-header">
+                <h3>Student Grade List</h3>
+
+                <input type="text"
+                       id="gradeSearchInput"
+                       class="search-box"
+                       placeholder="Search by name or email...">
+            </div>
+
+            <div class="error-box" id="errorBox"></div>
+
+            <div class="table-responsive">
+                <table class="grades-table">
+                    <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th>Email Address</th>
+                        <th>Submission Date</th>
+                        <th>AI Score</th>
+                        <th>Instructor Grade</th>
+                        <th>Feedback</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="gradesTableBody">
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            Loading published grades...
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="assets/js/global.js"></script>
+
+<script>
+const API_BASE_URL = "https://localhost:7007/api/teacher";
+const token = localStorage.getItem("token");
+const assignmentId = new URLSearchParams(window.location.search).get("assignmentId");
+
+let publishedGrades = [];
+
+document.addEventListener("DOMContentLoaded", async () => {
+    if (!token) {
+        window.location.href = "log.html";
+        return;
+    }
+
+    if (!assignmentId) {
+        showError("Assignment id not found.");
+        return;
+    }
+
+    document.getElementById("gradeSearchInput")
+        ?.addEventListener("input", handleSearch);
+
+    await loadPublishedGrades();
+});
+
+function notify(message, type = "info") {
+    if (typeof showToast === "function") {
+        showToast(message, type);
+    } else {
+        alert(message);
+    }
+}
+
+async function apiFetch(url, options = {}) {
+    try {
+        const response = await fetch(url, {
+            ...options,
+            headers: {
+                "Authorization": "Bearer " + token,
+                ...(options.headers || {})
+            }
+        });
+
+        const rawText = await response.text();
+
+        let parsedData = null;
+
+        try {
+            parsedData = rawText ? JSON.parse(rawText) : null;
+        } catch {
+            parsedData = rawText;
+        }
+
+        if (response.status === 401 || response.status === 403) {
+            localStorage.removeItem("token");
+            notify("Session expired. Please login again.", "warning");
+
+            setTimeout(() => {
+                window.location.href = "log.html";
+            }, 1000);
+
+            return {
+                success: false,
+                message: "Unauthorized"
+            };
+        }
+
+        if (!response.ok) {
+            const message =
+                parsedData?.message ||
+                parsedData?.error ||
+                parsedData ||
+                `HTTP error: ${response.status}`;
+
+            return {
+                success: false,
+                message
+            };
+        }
+
+        return {
+            success: true,
+            data: parsedData
+        };
+
+    } catch (error) {
+        console.error("API Error:", error);
+
+        return {
+            success: false,
+            message: error.message || "Unexpected error."
+        };
+    }
+}
+
+async function loadPublishedGrades() {
+    const result = await apiFetch(
+        `${API_BASE_URL}/assignments/${assignmentId}/published-grades`
+    );
+
+    if (!result.success) {
+        showError(result.message || "Published grades could not be loaded.");
+        renderGrades([]);
+        return;
+    }
+
+    const data = result.data;
+
+    document.getElementById("pageTitle").textContent =
+        `${data.className || "Class"} - ${data.assignmentTitle || "Assignment"}`;
+
+    document.getElementById("pageSubtitle").textContent =
+        `Level: ${data.classLevel || "N/A"} | Published Grade List`;
+
+    publishedGrades = data.grades || [];
+
+    renderSummary(publishedGrades);
+    renderGrades(publishedGrades);
+}
+
+function renderSummary(grades) {
+    const total = grades.length;
+
+    const gradeValues = grades
+        .map(x => Number(x.instructorScore))
+        .filter(x => !isNaN(x));
+
+    const average =
+        gradeValues.length > 0
+            ? Math.round(
+                gradeValues.reduce((sum, value) => sum + value, 0) / gradeValues.length
+            )
+            : 0;
+
+    const highest =
+        gradeValues.length > 0
+            ? Math.max(...gradeValues)
+            : 0;
+
+    document.getElementById("totalGrades").textContent = total;
+    document.getElementById("classAverage").textContent = average;
+    document.getElementById("highestGrade").textContent = highest;
+}
+
+function renderGrades(grades) {
+    const tbody = document.getElementById("gradesTableBody");
+    tbody.innerHTML = "";
+
+    if (!grades || grades.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-state">
+                    No published grades found.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    grades.forEach(item => {
+        tbody.innerHTML += `
+            <tr>
+                <td>${item.studentId ?? "-"}</td>
+
+                <td>
+                    <span class="student-name">
+                        ${escapeHtml(item.fullName || "-")}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="email-text">
+                        ${escapeHtml(item.email || "-")}
+                    </span>
+                </td>
+
+                <td>${formatDate(item.submissionDate)}</td>
+
+                <td>
+                    <span class="score-badge ai-badge">
+                        ${item.aiScore != null ? item.aiScore : "-"}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="score-badge">
+                        ${item.instructorScore != null ? item.instructorScore : "-"}
+                    </span>
+                </td>
+
+                <td class="feedback-cell">
+                    ${escapeHtml(item.feedback || "-")}
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function handleSearch(e) {
+    const term = e.target.value.toLowerCase().trim();
+
+    if (!term) {
+        renderGrades(publishedGrades);
+        return;
+    }
+
+    const filtered = publishedGrades.filter(item => {
+        const fullName = String(item.fullName || "").toLowerCase();
+        const email = String(item.email || "").toLowerCase();
+
+        return fullName.includes(term) || email.includes(term);
+    });
+
+    renderGrades(filtered);
+}
+
+function goBackToGrading() {
+    window.location.href =
+        `blind-grading.html?assignmentId=${assignmentId}`;
+}
+
+function showError(message) {
+    const errorBox = document.getElementById("errorBox");
+
+    if (!errorBox) {
+        notify(message, "error");
+        return;
+    }
+
+    errorBox.textContent = message;
+    errorBox.style.display = "block";
+}
+
+function formatDate(value) {
+    if (!value) return "-";
+
+    const date = new Date(value);
+
+    if (isNaN(date)) return "-";
+
+    return date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+</script>
+
+</body>
+</html>
