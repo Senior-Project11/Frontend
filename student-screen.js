@@ -541,6 +541,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             <div class="col-6"><div class="weight-box"><small class="text-muted d-block">Vocab</small><strong>${assignment.weights.vocabulary}%</strong></div></div>
                             <div class="col-6"><div class="weight-box"><small class="text-muted d-block">Organization</small><strong>${assignment.weights.organization}%</strong></div></div>
                             <div class="col-6"><div class="weight-box"><small class="text-muted d-block">Content</small><strong>${assignment.weights.content}%</strong></div></div>
+                            <div class="col-6"><div class="weight-box"><small class="text-muted d-block">Mechanics</small><strong>${assignment.weights.mechanics}%</strong></div></div>
                         </div>
                     </div>
                 </div>

@@ -2,88 +2,166 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>IntelliRate | Instructor Home</title>
 
     <link rel="stylesheet" href="instructorhomepage.css">
     <link rel="stylesheet" href="assets/css/global.css">
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 </head>
 
 <body>
 
 <header class="topbar">
+
     <div class="logo">
-        <img src="assets/images/logo.png" alt="IntelliRate Logo" class="logo-img">
-        <span class="logo-text">IntelliRate</span>
+        <img src="assets/images/logo.png"
+             alt="IntelliRate Logo"
+             class="logo-img">
+
+        <span class="logo-text">
+            IntelliRate
+        </span>
     </div>
+
 </header>
 
 <div class="layout">
 
+    <!-- SIDEBAR -->
+
     <aside class="sidebar">
+
         <div class="profile-box">
+
             <div class="profile-circle">
                 <i class="bi bi-person-fill"></i>
             </div>
 
             <div class="sidebar-user-info">
-                <div class="sidebar-fullname" id="sidebarFullName">
+
+                <div class="sidebar-fullname"
+                     id="sidebarFullName">
+
                     Loading...
+
                 </div>
+
             </div>
+
         </div>
 
-        <input type="text" placeholder="Search classes" class="search-input" id="classSearch">
+        <input type="text"
+               placeholder="Search classes"
+               class="search-input"
+               id="classSearch">
 
         <div class="classes-header">
+
             <h3>My Classes</h3>
-            <button class="create-btn" id="openCreateClass">+ Create</button>
+
+            <button class="create-btn"
+                    id="openCreateClass">
+
+                + Create
+
+            </button>
+
         </div>
 
         <div id="classListContainer">
+
             <div id="classList">
-                <p style="padding: 10px; font-size: 13px; color: #666;">Loading classes...</p>
+
+                <p style="
+                    padding:10px;
+                    font-size:13px;
+                    color:#666;">
+
+                    Loading classes...
+
+                </p>
+
             </div>
 
-            <div class="class-card" onclick="window.location.href='classdetail.html?id=ENG102'" style="cursor:pointer;">
-                <div>
-                    <strong>ENG 102</strong>
-                    <p>Fall 2026</p>
-                </div>
-                <span style="font-size:13px; font-weight:bold; color:#52B6BD;">View ›</span>
-            </div>
         </div>
+
     </aside>
 
+    <!-- MAIN CONTENT -->
+
     <main class="content">
-        <section class="card">
-            <div class="section-header">
-                <h2>Active Assignments</h2>
-                <button class="create-btn" id="openCreateAssignment">+ Create</button>
-            </div>
-            <div id="activeAssignmentsContainer"></div>
-        </section>
+
+        <!-- ACTIVE ASSIGNMENTS -->
 
         <section class="card">
-            <h2>Completed Assignments</h2>
-            <div id="completedAssignmentsContainer"></div>
+
+            <div class="section-header">
+
+                <h2>Active Assignments</h2>
+
+            </div>
+
+            <div id="activeAssignmentsContainer"></div>
+
+            <div id="activePagination"
+                 class="pagination"></div>
+
         </section>
+
+        <!-- COMPLETED ASSIGNMENTS -->
+
+        <section class="card">
+
+            <h2>Completed Assignments</h2>
+
+            <div id="completedAssignmentsContainer"></div>
+
+            <div id="completedPagination"
+                 class="pagination"></div>
+
+        </section>
+
     </main>
 
+    <!-- RIGHTBAR -->
+
     <aside class="rightbar">
+
         <div class="card">
+
             <h2>Calendar & Notifications</h2>
 
             <div class="calendar-header">
-                <button class="nav-btn" id="prevMonth">‹</button>
+
+                <button class="nav-btn"
+                        id="prevMonth">
+
+                    ‹
+
+                </button>
+
                 <h3 id="monthYear"></h3>
-                <button class="nav-btn" id="nextMonth">›</button>
+
+                <button class="nav-btn"
+                        id="nextMonth">
+
+                    ›
+
+                </button>
+
             </div>
 
-            <div class="calendar" id="calendarGrid">
+            <div class="calendar"
+                 id="calendarGrid">
+
                 <div>Sun</div>
                 <div>Mon</div>
                 <div>Tue</div>
@@ -91,273 +169,655 @@
                 <div>Thu</div>
                 <div>Fri</div>
                 <div>Sat</div>
+
             </div>
+
         </div>
+
     </aside>
 
 </div>
 
 <!-- CREATE CLASS MODAL -->
 
-<div id="createClassModal" class="modal-overlay">
+<div id="createClassModal"
+     class="modal-overlay">
+
     <div class="modal-box">
+
         <h2>Create a New Class</h2>
 
         <div class="form-group">
+
             <label>Class Name</label>
-            <input type="text" id="className" placeholder="Enter the course name">
+
+            <input type="text"
+                   id="className"
+                   placeholder="Enter the course name">
+
         </div>
 
         <div class="form-row">
+
             <div class="form-group">
+
                 <label>Enrollment Code</label>
-                <input type="text" id="classCode" placeholder="*password*">
+
+                <input type="text"
+                       id="classCode"
+                       placeholder="*password*">
+
             </div>
 
             <div class="form-group">
+
                 <label>CEFR Level</label>
-                <input type="text" id="classLevel" placeholder="e.g. B2">
+
+                <input type="text"
+                       id="classLevel"
+                       placeholder="e.g. B2">
+
             </div>
+
         </div>
 
         <div class="modal-buttons">
-            <button id="cancelModal" class="cancel-btn">Cancel</button>
-            <button id="saveClassBtn" class="save-btn">Save Class</button>
+
+            <button id="cancelModal"
+                    class="cancel-btn">
+
+                Cancel
+
+            </button>
+
+            <button id="saveClassBtn"
+                    class="save-btn">
+
+                Save Class
+
+            </button>
+
         </div>
+
     </div>
+
 </div>
 
 <!-- CREATE ASSIGNMENT MODAL -->
 
-<div id="createAssignmentModal" class="modal-overlay">
+<div id="createAssignmentModal"
+     class="modal-overlay">
+
     <div class="modal-box large-modal">
+
         <h2>Create a New Assignment Package</h2>
 
-        <div class="form-group" style="margin-bottom:20px;">
+        <div class="form-group"
+             style="margin-bottom:20px;">
+
             <label>Assignment Title</label>
-            <input type="text" id="assignTitle" placeholder="Enter the assignment title">
+
+            <input type="text"
+                   id="assignTitle"
+                   placeholder="Enter the assignment title">
+
         </div>
 
-        <div class="form-row" style="align-items:flex-start; gap:30px;">
-            <div style="flex:2; display:flex; flex-direction:column; gap:25px;">
+        <div class="form-row"
+             style="align-items:flex-start; gap:30px;">
+
+            <!-- LEFT -->
+
+            <div style="
+                flex:2;
+                display:flex;
+                flex-direction:column;
+                gap:25px;">
+
                 <div class="form-group">
+
                     <label>Assignment Description</label>
-                    <textarea rows="6" id="assignDesc" placeholder="Write assignment description..."></textarea>
+
+                    <textarea rows="6"
+                              id="assignDesc"
+                              placeholder="Write assignment description..."></textarea>
+
                 </div>
 
                 <div class="form-group">
+
                     <label>Grading Weights (%)</label>
 
                     <div class="weight-grid">
+
                         <div class="weight-item">
                             <span class="weight-label">Grammar</span>
-                            <input type="number" id="weightGrammar" class="weight-input" placeholder="0" min="0" max="100">
+
+                            <input type="number"
+                                   id="weightGrammar"
+                                   class="weight-input"
+                                   placeholder="0"
+                                   min="0"
+                                   max="100">
                         </div>
 
                         <div class="weight-item">
                             <span class="weight-label">Vocabulary</span>
-                            <input type="number" id="weightVocab" class="weight-input" placeholder="0" min="0" max="100">
+
+                            <input type="number"
+                                   id="weightVocab"
+                                   class="weight-input"
+                                   placeholder="0"
+                                   min="0"
+                                   max="100">
                         </div>
 
                         <div class="weight-item">
                             <span class="weight-label">Organization</span>
-                            <input type="number" id="weightOrg" class="weight-input" placeholder="0" min="0" max="100">
+
+                            <input type="number"
+                                   id="weightOrg"
+                                   class="weight-input"
+                                   placeholder="0"
+                                   min="0"
+                                   max="100">
                         </div>
 
                         <div class="weight-item">
                             <span class="weight-label">Content</span>
-                            <input type="number" id="weightContent" class="weight-input" placeholder="0" min="0" max="100">
+
+                            <input type="number"
+                                   id="weightContent"
+                                   class="weight-input"
+                                   placeholder="0"
+                                   min="0"
+                                   max="100">
                         </div>
+
+                        <div class="weight-item">
+                            <span class="weight-label">Mechanics</span>
+
+                            <input type="number"
+                                   id="weightMechanics"
+                                   class="weight-input"
+                                   placeholder="0"
+                                   min="0"
+                                   max="100">
+                        </div>
+
                     </div>
 
-                    <div class="weight-status" style="margin-top:10px;">
-                        <strong id="weightTotalDisplay" style="color:#1A1F51; font-size:14px;">Total: 0%</strong>
-                        <p id="weightErrorMessage" style="color:red; font-size:12px; margin-top:5px; display:none;">
+                    <div class="weight-status"
+                         style="margin-top:10px;">
+
+                        <strong id="weightTotalDisplay"
+                                style="
+                                color:#1A1F51;
+                                font-size:14px;">
+
+                            Total: 0%
+
+                        </strong>
+
+                        <p id="weightErrorMessage"
+                           style="
+                           color:red;
+                           font-size:12px;
+                           margin-top:5px;
+                           display:none;">
+
                             The total weight must be exactly 100%!
+
                         </p>
+
                     </div>
+
                 </div>
+
             </div>
 
-            <div style="flex:1; display:flex; flex-direction:column; gap:25px;">
+            <!-- RIGHT -->
+
+            <div style="
+                flex:1;
+                display:flex;
+                flex-direction:column;
+                gap:25px;">
+
                 <div class="form-group">
+
                     <label>Deadline (Date & Time)</label>
-                    <input type="datetime-local" id="assignDeadline" style="cursor:pointer;">
+
+                    <input type="datetime-local"
+                           id="assignDeadline"
+                           style="cursor:pointer;">
+
                 </div>
 
                 <div class="form-group">
+
                     <label>Word Count</label>
+
                     <div style="display:flex; gap:10px;">
-                        <input type="number" id="assignMinWords" placeholder="Min">
-                        <input type="number" id="assignMaxWords" placeholder="Max">
+
+                        <input type="number"
+                               id="assignMinWords"
+                               placeholder="Min">
+
+                        <input type="number"
+                               id="assignMaxWords"
+                               placeholder="Max">
+
                     </div>
+
                 </div>
+
             </div>
+
         </div>
 
-        <div class="modal-buttons" style="margin-top:30px;">
-            <button id="cancelAssignmentModal" class="cancel-btn">Cancel</button>
-            <button id="saveAssignmentBtn" class="save-btn" disabled style="opacity:0.5; cursor:not-allowed;">
-                Save Assignment
+        <div class="modal-buttons"
+             style="margin-top:30px;">
+
+            <button id="cancelAssignmentModal"
+                    class="cancel-btn">
+
+                Cancel
+
             </button>
+
+            <button id="saveAssignmentBtn"
+                    class="save-btn"
+                    disabled
+                    style="
+                    opacity:0.5;
+                    cursor:not-allowed;">
+
+                Save Assignment
+
+            </button>
+
         </div>
+
     </div>
+
 </div>
 
 <!-- UPDATE ASSIGNMENT MODAL -->
 
-<div id="updateAssignmentModal" class="modal-overlay">
+<div id="updateAssignmentModal"
+     class="modal-overlay">
+
     <div class="modal-box large-modal">
+
         <h2>Update Assignment Package</h2>
 
-        <input type="hidden" id="updateAssignId">
+        <input type="hidden"
+               id="updateAssignId">
 
-        <div class="form-group" style="margin-bottom:20px;">
+        <div class="form-group"
+             style="margin-bottom:20px;">
+
             <label>Assignment Title</label>
-            <input type="text" id="updateAssignTitle">
+
+            <input type="text"
+                   id="updateAssignTitle">
+
         </div>
 
-        <div class="form-row" style="align-items:flex-start; gap:30px;">
-            <div style="flex:2; display:flex; flex-direction:column; gap:25px;">
+        <div class="form-row"
+             style="align-items:flex-start; gap:30px;">
+
+            <!-- LEFT -->
+
+            <div style="
+                flex:2;
+                display:flex;
+                flex-direction:column;
+                gap:25px;">
+
                 <div class="form-group">
+
                     <label>Assignment Description</label>
-                    <textarea rows="6" id="updateAssignDesc"></textarea>
+
+                    <textarea rows="6"
+                              id="updateAssignDesc"></textarea>
+
                 </div>
 
                 <div class="form-group">
+
                     <label>Grading Weights (%)</label>
 
                     <div class="weight-grid">
+
                         <div class="weight-item">
                             <span class="weight-label">Grammar</span>
-                            <input type="number" id="updateWeightGrammar" class="weight-input" min="0" max="100">
+
+                            <input type="number"
+                                   id="updateWeightGrammar"
+                                   class="weight-input"
+                                   min="0"
+                                   max="100">
                         </div>
 
                         <div class="weight-item">
                             <span class="weight-label">Vocabulary</span>
-                            <input type="number" id="updateWeightVocab" class="weight-input" min="0" max="100">
+
+                            <input type="number"
+                                   id="updateWeightVocab"
+                                   class="weight-input"
+                                   min="0"
+                                   max="100">
                         </div>
 
                         <div class="weight-item">
                             <span class="weight-label">Organization</span>
-                            <input type="number" id="updateWeightOrg" class="weight-input" min="0" max="100">
+
+                            <input type="number"
+                                   id="updateWeightOrg"
+                                   class="weight-input"
+                                   min="0"
+                                   max="100">
                         </div>
 
                         <div class="weight-item">
                             <span class="weight-label">Content</span>
-                            <input type="number" id="updateWeightContent" class="weight-input" min="0" max="100">
+
+                            <input type="number"
+                                   id="updateWeightContent"
+                                   class="weight-input"
+                                   min="0"
+                                   max="100">
                         </div>
+
+                        <div class="weight-item">
+                            <span class="weight-label">Mechanics</span>
+
+                            <input type="number"
+                                   id="updateWeightMechanics"
+                                   class="weight-input"
+                                   min="0"
+                                   max="100">
+                        </div>
+
                     </div>
 
-                    <div class="weight-status" style="margin-top:10px;">
-                        <strong id="updateWeightTotalDisplay" style="color:#1A1F51; font-size:14px;">Total: 0%</strong>
-                        <p id="updateWeightErrorMessage" style="color:red; font-size:12px; margin-top:5px; display:none;">
+                    <div class="weight-status"
+                         style="margin-top:10px;">
+
+                        <strong id="updateWeightTotalDisplay"
+                                style="
+                                color:#1A1F51;
+                                font-size:14px;">
+
+                            Total: 0%
+
+                        </strong>
+
+                        <p id="updateWeightErrorMessage"
+                           style="
+                           color:red;
+                           font-size:12px;
+                           margin-top:5px;
+                           display:none;">
+
                             The total weight must be exactly 100%!
+
                         </p>
+
                     </div>
+
                 </div>
+
             </div>
 
-            <div style="flex:1; display:flex; flex-direction:column; gap:25px;">
+            <!-- RIGHT -->
+
+            <div style="
+                flex:1;
+                display:flex;
+                flex-direction:column;
+                gap:25px;">
+
                 <div class="form-group">
+
                     <label>Deadline (Date & Time)</label>
-                    <input type="datetime-local" id="updateAssignDeadline" style="cursor:pointer;">
+
+                    <input type="datetime-local"
+                           id="updateAssignDeadline"
+                           style="cursor:pointer;">
+
                 </div>
 
                 <div class="form-group">
+
                     <label>Word Count</label>
+
                     <div style="display:flex; gap:10px;">
-                        <input type="number" id="updateAssignMinWords" placeholder="Min">
-                        <input type="number" id="updateAssignMaxWords" placeholder="Max">
+
+                        <input type="number"
+                               id="updateAssignMinWords"
+                               placeholder="Min">
+
+                        <input type="number"
+                               id="updateAssignMaxWords"
+                               placeholder="Max">
+
                     </div>
+
                 </div>
+
             </div>
+
         </div>
 
-        <div class="modal-buttons" style="margin-top:30px;">
-            <button class="cancel-btn" onclick="document.getElementById('updateAssignmentModal').style.display='none'">
+        <div class="modal-buttons"
+             style="margin-top:30px;">
+
+            <button class="cancel-btn"
+                    onclick="document.getElementById('updateAssignmentModal').style.display='none'">
+
                 Cancel
+
             </button>
-            <button id="updateAssignmentBtn" class="save-btn" disabled style="opacity:0.5; cursor:not-allowed;">
+
+            <button id="updateAssignmentBtn"
+                    class="save-btn"
+                    disabled
+                    style="
+                    opacity:0.5;
+                    cursor:not-allowed;">
+
                 Update Assignment
+
             </button>
+
         </div>
+
     </div>
+
 </div>
 
-<!-- PROFILE PANEL MODAL -->
+<!-- PROFILE PANEL -->
 
-<div id="profilePanelModal" class="modal-overlay">
+<div id="profilePanelModal"
+     class="modal-overlay">
+
     <div class="profile-panel">
-        <button class="profile-close-btn" id="closeProfilePanel">
+
+        <button class="profile-close-btn"
+                id="closeProfilePanel">
+
             <i class="bi bi-x-lg"></i>
+
         </button>
 
         <div class="profile-top">
+
             <div class="account-settings-title">
+
                 <i class="bi bi-gear-fill"></i>
-                <span>Account Settings</span>
+
+                <span>
+                    Account Settings
+                </span>
+
             </div>
 
             <div class="profile-header-row">
+
                 <div class="profile-avatar">
                     <i class="bi bi-person-fill"></i>
                 </div>
 
                 <div class="profile-user-info">
-                    <h3 id="profileFullName">Loading...</h3>
-                    <p id="profileEmail">Loading...</p>
-                    <span id="profileInstitution">Loading...</span>
+
+                    <h3 id="profileFullName">
+                        Loading...
+                    </h3>
+
+                    <p id="profileEmail">
+                        Loading...
+                    </p>
+
+                    <span id="profileInstitution">
+                        Loading...
+                    </span>
+
                 </div>
+
             </div>
+
         </div>
 
         <div class="password-section">
+
             <div class="change-password-header">
+
                 <i class="bi bi-shield-lock-fill"></i>
-                <h4>Change Password</h4>
+
+                <h4>
+                    Change Password
+                </h4>
+
             </div>
 
-            <input type="password" id="currentPassword" class="profile-input" placeholder="Current Password">
-            <input type="password" id="newPassword" class="profile-input" placeholder="New Password">
-            <input type="password" id="confirmPassword" class="profile-input" placeholder="Confirm New Password">
+            <input type="password"
+                   id="currentPassword"
+                   class="profile-input"
+                   placeholder="Current Password">
+
+            <input type="password"
+                   id="newPassword"
+                   class="profile-input"
+                   placeholder="New Password">
+
+            <input type="password"
+                   id="confirmPassword"
+                   class="profile-input"
+                   placeholder="Confirm New Password">
 
             <div class="password-rules">
-                <div class="rule-item" id="ruleLength">
+
+                <div class="rule-item"
+                     id="ruleLength">
+
                     <div class="rule-circle"></div>
-                    <span>At least 8 characters</span>
+
+                    <span>
+                        At least 8 characters
+                    </span>
+
                 </div>
 
-                <div class="rule-item" id="ruleUpperLower">
+                <div class="rule-item"
+                     id="ruleUpperLower">
+
                     <div class="rule-circle"></div>
-                    <span>One uppercase & one lowercase letter</span>
+
+                    <span>
+                        One uppercase & one lowercase letter
+                    </span>
+
                 </div>
 
-                <div class="rule-item" id="ruleNumber">
+                <div class="rule-item"
+                     id="ruleNumber">
+
                     <div class="rule-circle"></div>
-                    <span>At least one number</span>
+
+                    <span>
+                        At least one number
+                    </span>
+
                 </div>
 
-                <div class="rule-item" id="ruleSpecial">
+                <div class="rule-item"
+                     id="ruleSpecial">
+
                     <div class="rule-circle"></div>
-                    <span>At least one special character</span>
+
+                    <span>
+                        At least one special character
+                    </span>
+
                 </div>
+
             </div>
 
-            <button id="updatePasswordBtn" class="update-password-btn">
+            <button id="updatePasswordBtn"
+                    class="update-password-btn">
+
                 Update Password
+
             </button>
 
-            <button id="logoutBtn" class="logout-btn">
+            <button id="logoutBtn"
+                    class="logout-btn">
+
                 <i class="bi bi-box-arrow-right"></i>
+
                 Logout
+
             </button>
+
         </div>
+
     </div>
+
 </div>
 
-<script src="instructorhomepage.js"></script>
+<!-- TEACHER CALENDAR POPUP -->
+
+<div id="teacherCalendarPopup"
+     class="teacher-calendar-popup-overlay">
+
+    <div class="teacher-calendar-popup">
+
+        <button class="teacher-popup-close"
+                onclick="closeTeacherCalendarPopup()">
+
+            ×
+
+        </button>
+
+        <h2 id="teacherPopupTitle">
+            May 14, 2026
+        </h2>
+
+        <p id="teacherPopupSubtitle">
+            1 assignment is due on this day.
+        </p>
+
+        <div id="teacherPopupList"></div>
+
+    </div>
+
+</div>
+
 <script src="assets/js/global.js"></script>
+<script src="instructorhomepage.js"></script>
 
 </body>
 </html>
