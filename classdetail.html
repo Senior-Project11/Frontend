@@ -283,12 +283,14 @@
                         <input
                             type="number"
                             id="assignMinWords"
-                            placeholder="Min">
+                            placeholder="Min"
+                            min="1">
 
                         <input
                             type="number"
                             id="assignMaxWords"
-                            placeholder="Max">
+                            placeholder="Max"
+                                min="1">
 
                     </div>
 
@@ -963,6 +965,12 @@ function buildAssignmentPayload(mode) {
         notify("Deadline is required.", "warning");
         return null;
     }
+
+    if (minWords <= 0 || maxWords <= 0) {
+    notify("Word count fields are required.", "warning");
+    return null;
+}
+
 
     if (minWords > maxWords) {
         notify("Minimum word count cannot be greater than maximum word count.", "warning");
