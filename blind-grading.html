@@ -207,19 +207,15 @@
         }
 
         .evaluation-modal-box {
-            width: 920px;
-            max-width: 94vw;
+            width: 980px;
+            max-width: 96vw;
+            height: 88vh;
             max-height: 88vh;
             overflow: hidden;
-            border-radius: 22px;
-            padding: 0;
-            background: #ffffff;
         }
 
         .eval-grid {
-            display: grid;
-            grid-template-columns: 1.25fr 0.85fr;
-            gap: 0;
+            height: 88vh;
             max-height: 88vh;
         }
 
@@ -231,9 +227,8 @@
         }
 
         .eval-right {
-            padding: 28px;
-            background: #ffffff;
-            overflow-y: auto;
+            display: flex;
+            flex-direction: column;;
         }
 
         .eval-left h3,
@@ -312,11 +307,13 @@
         }
 
         .eval-actions-right {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 20px;
-            flex-wrap: wrap;
+            position: sticky;
+            bottom: 0;
+            background: white;
+            padding-top: 14px;
+            padding-bottom: 4px;
+            border-top: 1px solid #e5e7eb;
+            z-index: 5;
         }
 
         .eval-actions-right button {
@@ -341,6 +338,59 @@
         .eval-actions-right .cancel-btn {
             background: #e5e7eb;
             color: #1A1F51;
+        }
+
+        .ai-issue-highlight {
+            text-decoration: underline wavy #dc3545;
+            text-decoration-thickness: 2px;
+            background: rgba(220,53,69,0.12);
+            border-radius: 5px;
+            padding: 1px 3px;
+            cursor: help;
+       }
+
+        .ai-issue-index {
+           width: 26px;
+           height: 26px;
+           min-width: 26px;
+           border-radius: 50%;
+           background: #1A1F51;
+           color: white;
+           display: inline-flex;
+           align-items: center;
+           justify-content: center;
+           font-size: 12px;
+           font-weight: 800;
+           margin-right: 8px;
+     }
+
+        .ai-feedback-box {
+            margin-top: 18px;
+            margin-bottom: 18px;
+            padding: 14px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .ai-feedback-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1A1F51;
+            margin-bottom: 8px;
+        }
+
+        .ai-issue-item {
+            padding: 10px;
+            border-radius: 10px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 10px;
+        }
+
+        .ai-issue-item strong {
+           color: #dc3545;
+           display: inline;
         }
 
         @media (max-width: 1000px) {
@@ -383,8 +433,6 @@
 <div class="grading-layout">
 
     <aside class="sidebar">
-        
-
         <div class="classes-header">
             <h3>Back to Home</h3>
 
@@ -472,11 +520,13 @@
                     <input type="text" class="info-box" placeholder="Enter score">
                 </div>
 
+                <div id="aiIssuesContainer"></div>
+
                 <h4>Feedback:</h4>
                 <textarea rows="7" placeholder="Write your feedback here..."></textarea>
 
                 <label class="checkbox-label">
-                    <input type="checkbox"> See AI Feedbacks
+                    <input type="checkbox" id="toggleAiFeedback" checked> See AI Feedbacks
                 </label>
 
                 <div class="eval-actions-right">
@@ -729,7 +779,6 @@ async function openEvaluation(submissionId) {
     currentSubmissionId = submissionId;
 
     const modal = document.getElementById("evaluationModal");
-
     modal.style.display = "flex";
 
     const data = await apiFetch(`${API_BASE_URL}/submissions/${submissionId}/evaluation`);
@@ -740,16 +789,25 @@ async function openEvaluation(submissionId) {
         return;
     }
 
-    document.getElementById("studentAssignmentContent").textContent =
-        data.submissionText ?? "";
+    const aiData = parseAiFeedback(data.feedback);
+
+    const highlightedEssay = renderHighlightedEssay(
+        data.submissionText ?? "",
+        aiData?.issues || []
+    );
+
+    document.getElementById("studentAssignmentContent").innerHTML =
+        highlightedEssay;
+
+    renderAiIssues(aiData);
 
     const infoBoxes = document.querySelectorAll("#evaluationModal .info-box");
 
     if (infoBoxes[0]) infoBoxes[0].value = data.studentCode ?? "";
-    if (infoBoxes[1]) infoBoxes[1].value = data.aiScore ?? "";
+    if (infoBoxes[1]) infoBoxes[1].value = data.aiScore != null ? data.aiScore : "";
 
     document.querySelector("#evaluationModal textarea").value =
-        data.feedback ?? "";
+        aiData?.feedback || data.feedback || "";
 
     document.querySelector("#evaluationModal input[placeholder='Enter score']").value =
         data.instructorScore ?? "";
@@ -759,6 +817,42 @@ async function openEvaluation(submissionId) {
 
     if (draftBtn) draftBtn.disabled = false;
     if (saveBtn) saveBtn.disabled = false;
+}
+
+function renderAiIssues(aiData) {
+    const aiIssuesContainer = document.getElementById("aiIssuesContainer");
+
+    if (!aiIssuesContainer) return;
+
+    if (aiData?.issues?.length) {
+        aiIssuesContainer.innerHTML = `
+            <div class="ai-feedback-box">
+                <div class="ai-feedback-title">
+                    AI Writing Analysis
+                </div>
+
+                ${aiData.issues.map((issue, index) => `
+                    <div class="ai-issue-item">
+                        <div>
+                            <span class="ai-issue-index">${index + 1}</span>
+                            <strong>${escapeHtml(issue.text || "")}</strong>
+                        </div>
+
+                        <div style="margin-top:8px;">
+                            ${escapeHtml(issue.problem || "")}
+                        </div>
+
+                        <small style="display:block; margin-top:8px; color:#555;">
+                            Suggestion:
+                            ${escapeHtml(issue.suggestion || "")}
+                        </small>
+                    </div>
+                `).join("")}
+            </div>
+        `;
+    } else {
+        aiIssuesContainer.innerHTML = "";
+    }
 }
 
 async function saveEvaluation(saveAsDraft) {
@@ -896,11 +990,11 @@ async function publishAllGrades() {
     }
 
     const isConfirmed = await showConfirm(
-    "Are you sure you want to publish all grades? After publishing, grades cannot be edited."
+        "Are you sure you want to publish all grades? After publishing, grades cannot be edited."
     );
 
     if (!isConfirmed) {
-    return;
+        return;
     }
 
     const response = await apiFetch(
@@ -952,6 +1046,18 @@ function setupModal() {
     if (draftBtn) {
         draftBtn.onclick = () => saveEvaluation(true);
     }
+
+    const toggleAiFeedback = document.getElementById("toggleAiFeedback");
+
+    if (toggleAiFeedback) {
+        toggleAiFeedback.addEventListener("change", function () {
+            const box = document.getElementById("aiIssuesContainer");
+
+            if (box) {
+                box.style.display = this.checked ? "block" : "none";
+            }
+        });
+    }
 }
 
 function formatDate(dateString) {
@@ -966,6 +1072,79 @@ function formatDate(dateString) {
         month: "short",
         year: "numeric"
     });
+}
+
+function parseAiFeedback(feedbackText) {
+    if (!feedbackText) return null;
+
+    try {
+        const parsed = JSON.parse(feedbackText);
+
+        if (
+            typeof parsed === "object" &&
+            parsed !== null &&
+            (
+                Object.prototype.hasOwnProperty.call(parsed, "feedback") ||
+                Object.prototype.hasOwnProperty.call(parsed, "issues")
+            )
+        ) {
+            return parsed;
+        }
+
+        return null;
+    } catch {
+        return null;
+    }
+}
+
+function renderHighlightedEssay(text, issues) {
+    if (!text) return "";
+
+    if (!issues || !Array.isArray(issues) || issues.length === 0) {
+        return escapeHtml(text).replace(/\n/g, "<br>");
+    }
+
+    let result = "";
+    let currentIndex = 0;
+
+    const validIssues = issues
+        .filter(issue => issue?.text && text.includes(issue.text))
+        .map((issue, index) => ({
+            ...issue,
+            index: index + 1,
+            start: text.indexOf(issue.text)
+        }))
+        .sort((a, b) => a.start - b.start);
+
+    validIssues.forEach(issue => {
+        if (issue.start < currentIndex) return;
+
+        result += escapeHtml(text.substring(currentIndex, issue.start));
+
+        result += `
+            <span class="ai-issue-highlight"
+                  title="${escapeHtml(issue.problem || "")}">
+                ${escapeHtml(issue.text)}
+            </span>
+        `;
+
+        currentIndex = issue.start + issue.text.length;
+    });
+
+    result += escapeHtml(text.substring(currentIndex));
+
+    return result.replace(/\n/g, "<br>");
+}
+
+function escapeHtml(text) {
+    if (!text) return "";
+
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 </script>
 
