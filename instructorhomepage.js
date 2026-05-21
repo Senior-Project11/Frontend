@@ -161,21 +161,25 @@ function escapeHtml(value) {
 function normalizeDateTimeLocal(value) {
     if (!value) return "";
 
-    const date = new Date(value);
+    let raw = String(value).trim();
 
-    if (isNaN(date)) {
-        return "";
+    if (!raw.endsWith("Z")) {
+        raw += "Z";
     }
+
+    const date = new Date(raw);
+
+    if (isNaN(date)) return "";
 
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
-
     const hours = String(date.getHours()).padStart(2, "0");
     const minutes = String(date.getMinutes()).padStart(2, "0");
 
     return `${year}-${month}-${day}T${hours}:${minutes}`;
 }
+
 
 function getAssignmentMinWords(a) {
     return (
@@ -723,7 +727,7 @@ async function createNewAssignment() {
 
         AssignmentTitle: assignmentTitle,
         AssignmentDescription: assignmentDescription,
-        deadline: deadlineInput,
+       
         MinWordCount: minWords,
         MaxWordCount: maxWords,
         GrammarWeight: grammerWeight,
@@ -970,8 +974,7 @@ async function sendUpdateAssignment() {
 // =========================
 
 async function deleteAssignment(assignmentId) {
-    const isConfirmed =
-        confirm(
+    const isConfirmed = await showConfirm(
             "Are you sure you want to close/delete this assignment?"
         );
 

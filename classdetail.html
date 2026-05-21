@@ -1072,7 +1072,13 @@ function resetAssignmentForm(mode) {
 function toDateTimeLocal(value) {
     if (!value) return "";
 
-    const date = new Date(value);
+    let raw = String(value).trim();
+
+    if (!raw.endsWith("Z")) {
+        raw += "Z";
+    }
+
+    const date = new Date(raw);
 
     if (isNaN(date)) return "";
 
