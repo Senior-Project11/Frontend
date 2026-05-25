@@ -636,12 +636,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (navCardsContainer) navCardsContainer.style.display = "none";
 
+        const aiData = parseAiFeedback(detail.feedback);
+        const issues = aiData?.issues || [];
+        const finalFeedback = aiData?.feedback || detail.feedback || "-";
+        const highlightedSubmission = renderHighlightedEssay(detail.submissionText || "-", issues);
+        const aiAnalysisHtml = renderStudentAiAnalysis(aiData);
+
         contentArea.innerHTML = `
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div>
-                    <h4 class="fw-bold mb-1" style="color: var(--deep-blue);">${detail.assignmentTitle ?? "-"}</h4>
+                    <h4 class="fw-bold mb-1" style="color: var(--deep-blue);">
+                        ${escapeHtml(detail.assignmentTitle ?? "-")}
+                    </h4>
+
                     <span class="badge bg-light text-success">
-                        <i class="bi bi-check-circle me-1"></i>${detail.status ?? "Published"}
+                        <i class="bi bi-check-circle me-1"></i>
+                        ${escapeHtml(detail.status ?? "Published")}
                     </span>
                 </div>
 
@@ -650,8 +660,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 </button>
             </div>
 
-            <div class="row g-4 flex-md-row-reverse">
-                <div class="col-md-4">
+            <div class="student-grade-detail-layout">
+                <div class="student-grade-main-card">
+                    <h6 class="req-label mb-3">Your Submission</h6>
+
+                    <div class="student-submission-read highlighted-submission-read">
+                        ${highlightedSubmission}
+                    </div>
+                </div>
+
+                <div class="student-grade-side-card">
                     <div class="feedback-card text-center">
                         <h6 class="req-label mb-4 text-center">Instructor Evaluation</h6>
 
@@ -660,26 +678,156 @@ document.addEventListener("DOMContentLoaded", () => {
                             <span class="score-max">/ 100</span>
                         </div>
 
-                        <div class="avg-badge">Class Average: ${detail.classAverage ?? "-"}</div>
+                        <div class="avg-badge">
+                            Class Average: ${detail.classAverage ?? "-"}
+                        </div>
 
                         <div class="text-start mt-3">
                             <span class="req-label">Instructor's Notes:</span>
-                            <div class="feedback-text-box">${detail.feedback || "-"}</div>
+
+                            <div class="feedback-text-box">
+                                ${escapeHtml(finalFeedback)}
+                            </div>
                         </div>
+
+                        ${aiAnalysisHtml}
                     </div>
                 </div>
-
-                <div class="col-md-8">
-                    <h6 class="req-label mb-3">Your Submission</h6>
-                    <div class="student-submission-read">${detail.submissionText || "-"}</div>
-                </div>
-            </div>
+            </div>    
         `;
+
+        bindStudentIssueClicks();
+        bindStudentTextIssueClicks();
 
         document.getElementById("backToGradesBtn").onclick = () => {
             appState.currentTab = "grades";
             renderTab();
         };
+    }
+
+    function parseAiFeedback(feedbackText) {
+        if (!feedbackText) return null;
+
+        try {
+            const parsed = JSON.parse(feedbackText);
+
+            if (
+                typeof parsed === "object" &&
+                parsed !== null &&
+                (
+                    Object.prototype.hasOwnProperty.call(parsed, "feedback") ||
+                    Object.prototype.hasOwnProperty.call(parsed, "issues")
+                )
+            ) {
+                return parsed;
+            }
+
+            return null;
+        } catch {
+            return null;
+        }
+    }
+
+    function renderHighlightedEssay(text, issues) {
+        if (!text) return "";
+
+        if (!issues || !Array.isArray(issues) || issues.length === 0) {
+            return escapeHtml(text).replace(/\n/g, "<br>");
+        }
+
+        let result = "";
+        let currentIndex = 0;
+
+        const validIssues = issues
+        .filter(issue => issue?.text && text.includes(issue.text))
+        .map((issue, index) => ({
+            ...issue,
+            index: index + 1,
+            start: text.indexOf(issue.text)
+        }))
+        .sort((a, b) => a.start - b.start);
+
+        validIssues.forEach(issue => {
+            if (issue.start < currentIndex) return;
+
+            result += escapeHtml(text.substring(currentIndex, issue.start));
+
+            result += `<span id="student-issue-${issue.index}" class="student-ai-issue-highlight clickable-issue-highlight" data-issue-index="${issue.index}">${escapeHtml(issue.text)}</span>`;
+
+            currentIndex = issue.start + issue.text.length;
+        });
+
+        result += escapeHtml(text.substring(currentIndex));
+
+        return result.replace(/\n/g, "<br>");
+    }
+
+    function renderStudentAiAnalysis(aiData) {
+        if (!aiData?.issues?.length) return "";
+
+        return `
+            <div class="student-ai-analysis-box text-start">
+                <div class="student-ai-analysis-title">
+                    AI Writing Analysis
+                </div>
+
+                <div class="student-ai-analysis-list">
+                    ${aiData.issues.map((issue, index) => `
+                        <div id="student-ai-card-${index + 1}"
+                          class="student-ai-issue-item clickable-student-ai-issue" data-target-issue="${index + 1}">
+                            <div class="student-ai-issue-heading">
+                                <span class="student-ai-issue-index">${index + 1}</span>
+                                <strong>${escapeHtml(issue.text || "")}</strong>
+                            </div>
+
+                            <div class="student-ai-issue-problem">
+                                ${escapeHtml(issue.problem || "")}
+                            </div>
+
+                            <small class="student-ai-issue-suggestion">
+                                Suggestion: ${escapeHtml(issue.suggestion || "")}
+                            </small>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+        `;
+    }
+
+    function bindStudentIssueClicks() {
+        document.querySelectorAll(".clickable-student-ai-issue").forEach(item => {
+               item.onclick = () => {
+                  scrollToStudentIssue(item.dataset.targetIssue);
+                };
+        });
+    }
+
+    function scrollToStudentIssue(issueIndex) {
+        const target = document.getElementById(`student-issue-${issueIndex}`);
+
+        if (!target) return;
+
+        target.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        target.classList.add("issue-pulse");
+
+        setTimeout(() => {
+            target.classList.remove("issue-pulse");
+        }, 3000);
+    }
+
+    function escapeHtml(text) {
+        if (!text) return "";
+
+        return String(text)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
     }
 
     const currentPwd = document.getElementById("currentPwd");
@@ -1020,6 +1168,31 @@ document.addEventListener("DOMContentLoaded", () => {
             month: "short",
             day: "numeric"
         });
+    }
+
+    function bindStudentTextIssueClicks() {
+        document.querySelectorAll(".clickable-issue-highlight").forEach(item => {
+            item.onclick = () => {
+                  scrollToStudentAiCard(item.dataset.issueIndex);
+            };
+        });
+    }
+
+    function scrollToStudentAiCard(issueIndex) {
+        const target = document.getElementById(`student-ai-card-${issueIndex}`);
+
+        if (!target) return;
+
+        target.scrollIntoView({
+           behavior: "smooth",
+           block: "center"
+        });
+
+        target.classList.add("issue-pulse");
+
+        setTimeout(() => {
+            target.classList.remove("issue-pulse");
+        }, 1200);
     }
 
     document.getElementById("closeDayAssignmentsModal")?.addEventListener("click", closeDayAssignmentsModal);
