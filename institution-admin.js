@@ -1,3 +1,26 @@
+const token = localStorage.getItem("token");
+
+if (!token) {
+    window.location.replace("log.html");
+}
+
+try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+
+    const role =
+        payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
+        payload["role"];
+
+    if (role !== "Admin" && role !== "Kurum Admini") {
+        localStorage.removeItem("token");
+        window.location.replace("log.html");
+    }
+
+} catch {
+    localStorage.removeItem("token");
+    window.location.replace("log.html");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     const BASE_URL = "https://localhost:7007/api/institution-admin";
     const AUTH_URL = "https://localhost:7007/api/UserAuth";

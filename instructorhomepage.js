@@ -1,14 +1,44 @@
-// instructorhomepage.js
-// =========================
-// GLOBALS & SETTINGS
-// =========================
-
 const API_BASE_URL = "https://localhost:7007/api/teacher";
+
+// AUTH CHECK
+const token = localStorage.getItem("token");
+
+if (!token) {
+    window.location.replace("log.html");
+}
+
+try {
+
+    const payload =
+        JSON.parse(
+            atob(token.split(".")[1])
+        );
+
+    const role =
+        payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
+        payload["role"];
+
+    // sadece Teacher ve Admin
+    if (
+        role !== "ÃÄretmen" &&
+        role !== "Admin"
+    ) {
+
+        localStorage.removeItem("token");
+
+        window.location.replace("log.html");
+    }
+
+} catch {
+
+    localStorage.removeItem("token");
+
+    window.location.replace("log.html");
+}
 
 const isLocalhost =
     ["localhost", "127.0.0.1", ""]
         .includes(window.location.hostname);
-
 const DEV_MODE =
     isLocalhost &&
     window.location.protocol === "file:";

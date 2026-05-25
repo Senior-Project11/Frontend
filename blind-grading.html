@@ -206,17 +206,24 @@
             background: #52B6BD;
         }
 
+        /* --- Güncellenmiş ve Yeni Eklenen Modal Yapısı --- */
         .evaluation-modal-box {
-            width: 980px;
+            width: 1100px;
             max-width: 96vw;
             height: 88vh;
             max-height: 88vh;
             overflow: hidden;
+            border-radius: 22px;
+            padding: 0;
+            background: #ffffff;
         }
 
         .eval-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
             height: 88vh;
             max-height: 88vh;
+            overflow: hidden;
         }
 
         .eval-left {
@@ -224,18 +231,23 @@
             background: #f8fafc;
             border-right: 1px solid #e5e7eb;
             overflow-y: auto;
+            min-height: 0;
         }
 
         .eval-right {
+            padding: 28px;
+            background: #ffffff;
             display: flex;
-            flex-direction: column;;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
         }
 
-        .eval-left h3,
-        .eval-right h3 {
-            color: #1A1F51;
-            font-size: 22px;
-            margin-bottom: 16px;
+        .eval-right-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 8px;
+            min-height: 0;
         }
 
         .assignment-text-box {
@@ -243,12 +255,43 @@
             border: 1px solid #dbeafe;
             border-radius: 16px;
             padding: 18px;
-            max-height: 520px;
+            height: calc(88vh - 110px);
             overflow-y: auto;
-            line-height: 1.6;
+            line-height: 1.7;
             color: #1A1F51;
             font-size: 15px;
             white-space: pre-wrap;
+        }
+
+        .ai-feedback-box {
+            margin-top: 18px;
+            margin-bottom: 18px;
+            padding: 14px;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            max-height: 330px;
+            overflow-y: auto;
+        }
+
+        .eval-actions-right {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            background: white;
+            padding-top: 14px;
+            margin-top: 14px;
+            border-top: 1px solid #e5e7eb;
+            z-index: 5;
+        }
+        /* --- /Modal Yapısı Sonu --- */
+
+        .eval-left h3,
+        .eval-right h3 {
+            color: #1A1F51;
+            font-size: 22px;
+            margin-bottom: 16px;
         }
 
         .info-row {
@@ -306,16 +349,6 @@
             font-weight: 600;
         }
 
-        .eval-actions-right {
-            position: sticky;
-            bottom: 0;
-            background: white;
-            padding-top: 14px;
-            padding-bottom: 4px;
-            border-top: 1px solid #e5e7eb;
-            z-index: 5;
-        }
-
         .eval-actions-right button {
             padding: 10px 15px;
             border-radius: 9px;
@@ -347,30 +380,21 @@
             border-radius: 5px;
             padding: 1px 3px;
             cursor: help;
-       }
+        }
 
         .ai-issue-index {
-           width: 26px;
-           height: 26px;
-           min-width: 26px;
-           border-radius: 50%;
-           background: #1A1F51;
-           color: white;
-           display: inline-flex;
-           align-items: center;
-           justify-content: center;
-           font-size: 12px;
-           font-weight: 800;
-           margin-right: 8px;
-     }
-
-        .ai-feedback-box {
-            margin-top: 18px;
-            margin-bottom: 18px;
-            padding: 14px;
-            border-radius: 14px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            width: 26px;
+            height: 26px;
+            min-width: 26px;
+            border-radius: 50%;
+            background: #1A1F51;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            margin-right: 8px;
         }
 
         .ai-feedback-title {
@@ -389,8 +413,65 @@
         }
 
         .ai-issue-item strong {
-           color: #dc3545;
-           display: inline;
+            color: #dc3545;
+            display: inline;
+        }
+
+        .issue-number-badge {
+            display: inline-flex;
+            align-items: center;
+           justify-content: center;
+            width: 19px;
+             height: 19px;
+            min-width: 19px;
+           margin-right: 6px;
+            border-radius: 50%;
+             background: #1A1F51;
+           color: #ffffff;
+             font-size: 11px;
+            font-weight: 800;
+            vertical-align: middle;
+        }
+
+        .clickable-issue-highlight {
+            cursor: pointer;
+        }
+
+        .clickable-ai-issue {
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .clickable-ai-issue:hover {
+            transform: translateY(-2px);
+            border-color: #52B6BD;
+            box-shadow: 0 10px 24px rgba(26,31,81,0.10);
+        }
+
+        .issue-pulse {
+            animation: issuePulse 3s ease;
+        }
+
+        @keyframes issuePulse {
+            0% {
+                background: rgba(36, 44, 123, 0.20);
+                box-shadow: 0 0 0 0 rgba(100, 199, 203, 0.55);
+            }
+
+            45% {
+               background: rgba(100, 199, 203, 0.18);
+               box-shadow: 0 0 0 10px rgba(100, 199, 203, 0.18);
+            }
+
+            75% {
+               background: rgba(36, 44, 123, 0.12);
+               box-shadow: 0 0 0 18px rgba(100, 199, 203, 0);
+            }
+
+            100% {
+                background: rgba(36, 44, 123, 0.06);
+                box-shadow: none;
+            }
         }
 
         @media (max-width: 1000px) {
@@ -418,7 +499,7 @@
                 border-bottom: 1px solid #e5e7eb;
             }
         }
-    </style>
+</style>
 </head>
 
 <body>
@@ -491,54 +572,56 @@
 </div>
 
 <div id="evaluationModal" class="modal-overlay">
-
     <div class="modal-box evaluation-modal-box">
-
         <div class="eval-grid">
 
+            <!-- SOL BÖLÜM: Öğrenci Ödevi -->
             <div class="eval-left">
                 <h3>Student Assignment:</h3>
                 <div class="assignment-text-box" id="studentAssignmentContent"></div>
             </div>
 
+            <!-- SAĞ BÖLÜM: Değerlendirme ve Butonlar -->
             <div class="eval-right">
+                <div class="eval-right-scroll">
+                    <h3>Evaluation & Feedback:</h3>
 
-                <h3>Evaluation & Feedback:</h3>
+                    <div class="info-row">
+                        <label>Anonymous Student ID:</label>
+                        <input type="text" class="info-box" readonly>
+                    </div>
 
-                <div class="info-row">
-                    <label>Anonymous Student ID:</label>
-                    <input type="text" class="info-box" readonly>
+                    <div class="info-row">
+                        <label>AI Score:</label>
+                        <input type="text" class="info-box" readonly>
+                    </div>
+
+                    <div class="info-row">
+                        <label>Instructor Score:</label>
+                        <input type="text" class="info-box" placeholder="Enter score">
+                    </div>
+
+                    <div id="aiIssuesContainer"></div>
+
+                    <h4>Feedback:</h4>
+                    <textarea rows="7" placeholder="Write your feedback here..."></textarea>
+
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="toggleAiFeedback" checked> See AI Feedbacks
+                    </label>
                 </div>
 
-                <div class="info-row">
-                    <label>AI Score:</label>
-                    <input type="text" class="info-box" readonly>
-                </div>
-
-                <div class="info-row">
-                    <label>Instructor Score:</label>
-                    <input type="text" class="info-box" placeholder="Enter score">
-                </div>
-
-                <div id="aiIssuesContainer"></div>
-
-                <h4>Feedback:</h4>
-                <textarea rows="7" placeholder="Write your feedback here..."></textarea>
-
-                <label class="checkbox-label">
-                    <input type="checkbox" id="toggleAiFeedback" checked> See AI Feedbacks
-                </label>
-
+                <!-- Butonlar sağ bölümün altında düzgünce hizalansın diye içerde toplandı -->
                 <div class="eval-actions-right">
                     <button class="draft-btn">Save as Draft</button>
                     <button class="save-btn">Save & Send</button>
                     <button id="cancelEvalModal" class="cancel-btn">Cancel</button>
                 </div>
+            </div> <!-- .eval-right Bitiş -->
 
-            </div>
-        </div>
-    </div>
-</div>
+        </div> <!-- .eval-grid Bitiş -->
+    </div> <!-- .modal-box Bitiş -->
+</div> <!-- #evaluationModal Bitiş -->
 
 <script src="assets/js/global.js"></script>
 
@@ -548,6 +631,7 @@ const globalToken = localStorage.getItem("token");
 
 let currentAssignmentId = null;
 let currentSubmissionId = null;
+let currentAiFeedbackData = null;
 
 document.addEventListener("DOMContentLoaded", function () {
     const urlParams = new URLSearchParams(window.location.search);
@@ -777,6 +861,7 @@ function renderTable(submissions) {
 
 async function openEvaluation(submissionId) {
     currentSubmissionId = submissionId;
+    
 
     const modal = document.getElementById("evaluationModal");
     modal.style.display = "flex";
@@ -790,6 +875,7 @@ async function openEvaluation(submissionId) {
     }
 
     const aiData = parseAiFeedback(data.feedback);
+    currentAiFeedbackData = aiData;
 
     const highlightedEssay = renderHighlightedEssay(
         data.submissionText ?? "",
@@ -817,6 +903,8 @@ async function openEvaluation(submissionId) {
 
     if (draftBtn) draftBtn.disabled = false;
     if (saveBtn) saveBtn.disabled = false;
+
+    bindTeacherTextIssueClicks();
 }
 
 function renderAiIssues(aiData) {
@@ -832,7 +920,9 @@ function renderAiIssues(aiData) {
                 </div>
 
                 ${aiData.issues.map((issue, index) => `
-                    <div class="ai-issue-item">
+                        <div  id="teacher-ai-card-${index + 1}"
+                          class="ai-issue-item clickable-ai-issue"
+                          data-target-issue="${index + 1}">
                         <div>
                             <span class="ai-issue-index">${index + 1}</span>
                             <strong>${escapeHtml(issue.text || "")}</strong>
@@ -853,6 +943,14 @@ function renderAiIssues(aiData) {
     } else {
         aiIssuesContainer.innerHTML = "";
     }
+
+    setTimeout(() => {
+    document.querySelectorAll(".clickable-ai-issue").forEach(item => {
+        item.onclick = () => {
+            scrollToTeacherIssue(item.dataset.targetIssue);
+        };
+    });
+}, 0);
 }
 
 async function saveEvaluation(saveAsDraft) {
@@ -878,9 +976,17 @@ async function saveEvaluation(saveAsDraft) {
         return;
     }
 
+    let feedbackToSend = feedbackValue;
+    
+    if (currentAiFeedbackData) {
+    currentAiFeedbackData.feedback = feedbackValue;
+    feedbackToSend = JSON.stringify(currentAiFeedbackData);
+    }
+
+
     const payload = {
         instructorScore: scoreValue ? Number(scoreValue) : null,
-        feedback: feedbackValue,
+        feedback: feedbackToSend,
         saveAsDraft: saveAsDraft
     };
 
@@ -1108,12 +1214,12 @@ function renderHighlightedEssay(text, issues) {
     let currentIndex = 0;
 
     const validIssues = issues
-        .filter(issue => issue?.text && text.includes(issue.text))
         .map((issue, index) => ({
             ...issue,
             index: index + 1,
-            start: text.indexOf(issue.text)
+            start: issue?.text ? text.indexOf(issue.text) : -1
         }))
+        .filter(issue => issue.text && issue.start >= 0)
         .sort((a, b) => a.start - b.start);
 
     validIssues.forEach(issue => {
@@ -1121,12 +1227,7 @@ function renderHighlightedEssay(text, issues) {
 
         result += escapeHtml(text.substring(currentIndex, issue.start));
 
-        result += `
-            <span class="ai-issue-highlight"
-                  title="${escapeHtml(issue.problem || "")}">
-                ${escapeHtml(issue.text)}
-            </span>
-        `;
+        result += `<span id="teacher-issue-${issue.index}" class="ai-issue-highlight clickable-issue-highlight" data-issue-index="${issue.index}"><span class="issue-number-badge">${issue.index}</span>${escapeHtml(issue.text)}</span>`;
 
         currentIndex = issue.start + issue.text.length;
     });
@@ -1145,6 +1246,49 @@ function escapeHtml(text) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
+}
+
+function scrollToTeacherIssue(issueIndex) {
+    const target = document.getElementById(`teacher-issue-${issueIndex}`);
+
+    if (!target) return;
+
+    target.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+    target.classList.add("issue-pulse");
+
+    setTimeout(() => {
+        target.classList.remove("issue-pulse");
+    }, 3000);
+}
+
+
+function bindTeacherTextIssueClicks() {
+    document.querySelectorAll(".clickable-issue-highlight").forEach(item => {
+        item.onclick = () => {
+            scrollToTeacherAiCard(item.dataset.issueIndex);
+        };
+    });
+}
+
+function scrollToTeacherAiCard(issueIndex) {
+    const target = document.getElementById(`teacher-ai-card-${issueIndex}`);
+
+    if (!target) return;
+
+    target.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+    target.classList.add("issue-pulse");
+
+    setTimeout(() => {
+        target.classList.remove("issue-pulse");
+    }, 1200);
 }
 </script>
 
