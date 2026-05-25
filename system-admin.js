@@ -1,10 +1,30 @@
 const API_BASE_URL = "https://localhost:7007/api/admin";
 const AUTH_API_URL = "https://localhost:7007/api/UserAuth";
 
-let globalToken = localStorage.getItem("token");
+const globalToken = localStorage.getItem("token");
+
+if (!globalToken) {
+    window.location.replace("log.html");
+}
+
+try {
+    const payload = JSON.parse(atob(globalToken.split(".")[1]));
+
+    const role =
+        payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
+        payload["role"];
+
+    if (role !== "Admin") {
+        localStorage.removeItem("token");
+        window.location.replace("log.html");
+    }
+}
+catch {
+    localStorage.removeItem("token");
+    window.location.replace("log.html");
+}
 
 let currentSection = "dashboard";
-
 let usersPage = 1;
 let institutionsPage = 1;
 let adminsPage = 1;

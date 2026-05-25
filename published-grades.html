@@ -543,7 +543,7 @@ function renderGrades(grades) {
                 </td>
 
                 <td class="feedback-cell">
-                    ${escapeHtml(item.feedback || "-")}
+                    ${escapeHtml(getCleanFeedback(item.feedback))}
                 </td>
             </tr>
         `;
@@ -597,6 +597,24 @@ function formatDate(value) {
         month: "short",
         year: "numeric"
     });
+}
+
+
+function getCleanFeedback(feedback) {
+
+    if (!feedback)
+        return "-";
+
+    try {
+
+        const parsed = JSON.parse(feedback);
+
+        return parsed.feedback || "-";
+
+    } catch {
+
+        return feedback;
+    }
 }
 
 function escapeHtml(value) {
