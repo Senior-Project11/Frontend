@@ -789,10 +789,18 @@ async function inviteNewAdmin() {
     const email = document.getElementById("adminEmail")?.value.trim();
     const institutionSelect = document.getElementById("targetInstName");
     const institutionId = institutionSelect?.value;
-    const institutionName = institutionSelect?.selectedOptions[0]?.dataset?.name || "";
 
     if (!fullName || !email || !institutionId) {
         notify("Full name, email and institution are required.", "warning");
+        return;
+    }
+
+    const nameParts = fullName.split(/\s+/);
+    const name = nameParts[0];
+    const surname = nameParts.slice(1).join(" ");
+
+    if (!surname) {
+        notify("Please enter both name and surname.", "warning");
         return;
     }
 
@@ -802,11 +810,10 @@ async function inviteNewAdmin() {
             "Content-Type": "application/json"
         },
         body: JSON.stringify({
-            fullName,
-            email,
-            institutionId: Number(institutionId),
-            institutionName,
-            roleId: 2
+            name: name,
+            surname: surname,
+            email: email,
+            institutionId: Number(institutionId)
         })
     });
 

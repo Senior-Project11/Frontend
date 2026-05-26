@@ -1203,5 +1203,22 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    window.history.pushState({ page: appState.currentTab }, "", window.location.href);
+
+window.addEventListener("popstate", () => {
+    if (appState.currentTab !== "home") {
+        appState.currentTab = "home";
+
+        if (navCardsContainer) {
+            navCardsContainer.style.display = "flex";
+        }
+
+        setActive("navHome");
+        renderTab();
+
+        window.history.pushState({ page: "home" }, "", window.location.href);
+    }
+});
+
     initApp();
 });
